@@ -96,7 +96,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   const carga=aura(scene,p.x+Math.sin(y)*.65,p.y+1.35,p.z+Math.cos(y)*.65,.2,m.cor,0);clarao(carga.position,m.cor,2.4,.6);let t=0;
   efeito(dt=>{t+=dt;const q=t/.45;carga.position.set(p.x+Math.sin(heroi.rotation.y)*.65,p.y+1.35,p.z+Math.cos(heroi.rotation.y)*.65);carga.scale.setScalar(.2+Math.sin(Math.min(1,q)*Math.PI)*.7);carga.material.opacity=.7*Math.sin(Math.min(1,q)*Math.PI);if(q>=1){solta(carga);return false}return true});
   pendente={t:.26,f:FEITIOS[m.id]}}
- const disparo=(i,cor)=>projetil(cor,i===2?.3:.17,22,ARMAS[J.arma].alcance,(p,e)=>{ctx.atingir(p,1);explosaoDe(p,cor,i===2?20:9,i===2?5:3,i===2?1:.6);clarao(p,cor,2,.35);if(i===2){onda(p,cor,2.4,.55);for(const o of vivos())if(Math.hypot(o.h.position.x-p.x,o.h.position.z-p.z)<2.2)machucar(o,ARMAS[J.arma].dano[2]*poder())}else if(e)machucar(e,ARMAS[J.arma].dano[i]*poder())});
+ const disparo=(i,cor)=>projetil(cor,i===2?.3:.17,22,ARMAS[J.arma].alcance,(p,e)=>{ctx.atingir(p,1);explosaoDe(p,cor,i===2?20:9,i===2?5:3,i===2?1:.6);clarao(p,cor,2,.35);if(i===2){onda(p,cor,2.4,.55);for(const o of vivos())if(Math.hypot(o.h.position.x-p.x,o.h.position.z-p.z)<2.2){const q=ARMAS[J.arma].dano[2]*poder()*(J.armaK||1);ctx.golpeArma(o,q);machucar(o,q)}}else if(e){const q=ARMAS[J.arma].dano[i]*poder()*(J.armaK||1);ctx.golpeArma(e,q);machucar(e,q)}});
  function faiscasDe(p,forte){explosaoDe(p,forte?0xffb050:0xdff6ff,forte?18:8,forte?5:3,forte?.8:.45);clarao(p,forte?0xffa040:0xbfefff,forte?2.6:1.2,.3)}
  // ---------- itens no chão ----------
  const molde=sobrevivente({blusa:BLUSAS[0],short:SHORTS[0]}).userData.armas;

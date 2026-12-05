@@ -47,3 +47,29 @@ const BALANCO={
  cristais:{inicio:0,fim:5,intervalo:40,maximo:3,vida:90},
  corrupcao:{escuro:.32,noite:.035,entidade:.22,sangue:.14,capela:-1.6,dia:-.09,pocao:-8,elixir:-35,altar:-30,custoAltar:25,porMagia:{nova:3,meteoro:1.5},entidades:['fantasma','chorona','demonio','bruxa']},
  luaDeSangue:{aPartirDoDia:2,chance:.22,garantidaCada:5,intervalo:24,extras:6,percepcao:1.45,raridade:2.4,saque:2,essencia:1.5,chanceCristal:.35}};
+
+// ---------- equipamentos ----------
+// base: [nome, lugar, atributo principal, valor comum, conjunto]
+const PECAS={
+ facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
+ capuz_cacador:['Capuz de Caçador','cabeca','crit',.02,'cacador'],couro_cacador:['Gibão de Caçador','peito','defesa',.05,'cacador'],botas_cacador:['Botas de Caçador','botas','vel',.025,'cacador'],
+ mascara_coveiro:['Máscara de Coveiro','cabeca','vida',12,'coveiro'],casaco_coveiro:['Casaco de Coveiro','peito','vida',22,'coveiro'],botas_coveiro:['Coturnos de Coveiro','botas','defesa',.03,'coveiro'],
+ veu_vigilia:['Véu da Vigília','cabeca','mana',14,'vigilia'],manto_vigilia:['Manto da Vigília','peito','espirito',.1,'vigilia'],sandalias_vigilia:['Sandálias da Vigília','botas','mana',10,'vigilia'],
+ amuleto_osso:['Amuleto de Osso','amuleto','vida',14],amuleto_olho:['Olho Enfrascado','amuleto','captura',.04],amuleto_vela:['Medalha da Vela','amuleto','espirito',.12],
+ anel_ferro:['Anel de Ferro','anel','dano',.05],anel_runa:['Anel Rúnico','anel','magia',.06],anel_corvo:['Anel do Corvo','anel','saque',.1]};
+const LUGARES={arma:'Arma',cabeca:'Cabeça',peito:'Peito',botas:'Pés',amuleto:'Amuleto',anel:'Anel'};
+// atributo: [rótulo, é porcentagem, mínimo e máximo quando sorteado]
+const AFIXOS={dano:['dano com armas',1,.03,.08],magia:['dano mágico',1,.03,.08],vida:['vida',0,6,18],mana:['mana',0,6,18],defesa:['defesa',1,.01,.04],crit:['crítico',1,.01,.04],vel:['velocidade',1,.01,.035],captura:['captura',1,.015,.04],espirito:['resistência à corrupção',1,.03,.1],saque:['sorte no saque',1,.04,.12]};
+const CONJUNTOS={cacador:['Caçador',{2:{vel:.06},3:{crit:.1}}],coveiro:['Coveiro',{2:{defesa:.06},3:{vida:45}}],vigilia:['Vigília',{2:{espirito:.18},3:{magia:.15,mana:30}}]};
+// encanto: [nome, descrição, onde cabe]
+const ENCANTOS={chama:['Chama','golpes podem incendiar','arma'],geada:['Geada','golpes podem congelar','arma'],sanguessuga:['Sanguessuga','golpes devolvem vida','arma'],trovao:['Trovão','golpes podem atordoar','arma'],
+ espinhos:['Espinhos','quem bate em você se fere','armadura'],luz:['Luz Benta','segura a corrupção','armadura'],vigor:['Fôlego','vigor volta mais rápido','armadura']};
+// poder próprio das peças lendárias e abissais
+const ESPECIAIS={ceifa:['Ceifa','cada morte cura 7% da vida',4],fortuna:['Fortuna','saque de materiais muito maior',4],guardiao:['Guardião','uma vez por noite, sobrevive a um golpe fatal',4],
+ abismo:['Voz do Abismo','+20% de dano mágico e físico, mas a corrupção cresce sozinha',5]};
+const EQUIP={
+ // multiplicador do atributo principal e número de atributos sorteados, por raridade
+ forca:[1,1.35,1.8,2.4,3.2,4.2],sorteios:[0,1,2,3,3,4],durabilidade:[110,130,160,200,260,320],
+ // arma: dano extra por raridade
+ arma:[0,.08,.18,.3,.46,.65],
+ melhoriaMax:10,porMelhoria:.08,mochila:40,chanceSaque:.055,chanceBau:.35};

@@ -275,3 +275,5 @@ body.filme:has(#hud:not([hidden])) #camera{opacity:.35}
 .toque #corrupcao{left:auto;bottom:46%;right:10px;width:120px;font-size:8px}
 @media(max-width:560px){#mcorpo dl{grid-template-columns:1fr auto}}
 #mcorpo li .rotulo{letter-spacing:.03em;text-transform:none;font-size:12px}
+#mcorpo li.peca,#mcorpo li.detalhe{border-left:3px solid var(--rar);padding-left:10px}#mcorpo li.peca .info{cursor:pointer}#mcorpo li.peca.aberta{border-bottom:0}
+#mcorpo li.detalhe{background:rgba(10,6,22,.6)}#mcorpo li.detalhe p{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}#mcorpo li em{font-style:normal}

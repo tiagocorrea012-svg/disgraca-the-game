@@ -114,4 +114,5 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - anim2.js: camadas extras de animação (pulo, rolamento, coldre da arma, molas, reação a golpe). Primeira pessoa dentro das casas (botão na pausa).
 - pos.js: profundidade em 24 bits e oclusão amostrada no centro do ponto (corrige listras pretas horizontais). Não voltar com linhas de varredura.
 - Expansão sandbox/survival/RPG (documento do usuário com 18 itens), feita por etapas. **Etapa 1 pronta**: ilha/dados.js (balanceamento e dados: raridades, traços, materiais, saque, receitas, atributos, corrupção, Lua de Sangue) e ilha/rpg.js (lógica, tela da mochila com tecla O). Save em h.dados.rpg.
-- Próximas etapas: equipamentos com raridade; magias por escola e captura avançada/bestiário; companheiros com funções, evolução e fusão; IAs especiais e mais eventos; exploração; construção e defesa; bosses; penalidade de morte.
+- **Etapa 2 pronta**: ilha/equip.js (peças com raridade, atributos sorteados, conjuntos, encantos, melhoria +10, durabilidade/reparo, desmonte, poderes lendários/abissais, quedas no chão). Dados em dados.js; save em h.dados.eq; aba Equipamentos na mochila.
+- Próximas etapas: magias por escola e captura avançada/bestiário; companheiros com funções, evolução e fusão; IAs especiais e mais eventos; exploração; construção e defesa; bosses; penalidade de morte.
