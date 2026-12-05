@@ -1,4 +1,4 @@
-# Disgraça The Game
+﻿# Disgraça The Game
 
 Jogo de terror 3D no navegador (Three.js, sem build).
 
@@ -8,6 +8,5 @@ Jogo de terror 3D no navegador (Three.js, sem build).
 - Rede local sem internet para as salas: `SERVIDOR.bat` (precisa de Node).
 
 ## Publicação
-Site estático (`vercel.json` leva `/` ao jogo). Os arquivos fotográficos originais (`recursos/`) ficam fora do repositório; o jogo usa `ilha/recursos.js`.
+Site estático (`vercel.json` leva `/` ao jogo). Estilo cartoon feito em código (`ilha/halloween.js`), sem arquivos de textura ou modelo.
 
-Texturas e modelos: Poly Haven (CC0).

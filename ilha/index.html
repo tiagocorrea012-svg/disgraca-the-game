@@ -2,10 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0714">
 <title>Disgraça The Game</title>
 <link rel="stylesheet" href="../identidade/tema.css">
 <link rel="stylesheet" href="jogo.css">
+<link rel="stylesheet" href="toque.css">
 </head>
 <body>
 <div id="vinheta"></div>
@@ -14,8 +18,8 @@
 <div id="camera"><i></i><i></i><i></i><i></i><span>REC</span></div>
 
 <div id="hud" hidden>
+ <div id="bussola"><canvas id="bcv" width="260" height="260"></canvas></div>
  <div id="topo">
-  <div id="bussola"><canvas id="bcv" width="1000" height="48"></canvas></div>
   <div id="alvo"><div class="vidaalvo"><i id="avida"></i></div><div id="anome"></div><div class="rotulo" id="achance"></div></div>
   <div id="objetivo" class="rotulo"></div>
  </div>
@@ -28,10 +32,9 @@
  <div id="convocados"></div>
  <div id="base">
   <div id="recursos">
-   <div id="escudo"></div>
-   <div class="rec mana"><i id="mana"></i><span id="nmana"></span></div>
-   <div class="rec vida"><i id="vida"></i><span id="nvida"></span></div>
-   <div class="rec vigor"><i id="vigor"></i><span id="nvigor"></span></div>
+   <div class="rec vida"><b><i id="vida"></i><u id="escudo"></u></b><span id="nvida"></span><small>Vida</small></div>
+   <div class="rec mana"><b><i id="mana"></i></b><span id="nmana"></span><small>Mana</small></div>
+   <div class="rec vigor"><b><i id="vigor"></i></b><span id="nvigor"></span><small>Vigor</small></div>
   </div>
   <div id="linha"><div id="barra"></div><span class="sep"></span><div id="acoes"></div></div>
  </div>
@@ -98,11 +101,11 @@
 <script src="config.js"></script>
 <script src="otimiza.js"></script>
 <script src="semente.js"></script>
-<script src="recursos.js"></script>
-<script src="real.js"></script>
 <script src="mundo.js"></script>
 <script src="objetos.js"></script>
 <script src="cenario.js"></script>
+<script src="halloween.js"></script>
+<script src="fauna.js"></script>
 <script src="anim.js"></script>
 <script src="pos.js"></script>
 <script src="som.js"></script>
@@ -112,5 +115,7 @@
 <script src="sala.js"></script>
 <script src="online.js"></script>
 <script src="jogo.js"></script>
+<script src="toque.js"></script>
+<script src="cheia.js"></script>
 </body>
 </html>

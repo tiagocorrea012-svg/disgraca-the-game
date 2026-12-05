@@ -88,3 +88,17 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - Pela internet (sem VPN): ilha/sala.js (PeerJS/WebRTC), link ?sala=CODIGO (&dono=1 para quem criou); semente.js deriva o mapa do código. Publicação: GitHub privado + Vercel (vercel.json).
 - servidor.js (Node, sem dependências) + SERVIDOR.bat; ilha/online.js. Primeiro cliente local é o anfitrião e simula as criaturas; convidados usam ?codigo=. comSemente() gera a mesma ilha.
 - Teste: `ENDERECO=127.0.0.1 SEM_NAVEGADOR=1 PORTA=8123 node servidor.js`.
+
+## v9 (05/12/2026): estilo cartoon de terror
+- Referências do usuário: low poly tipo Unturned / kits de Halloween, noite índigo, brilho verde e laranja. Realismo removido (recursos.js, real.js); backup em versoes/v8.
+- ilha/halloween.js: árvores, cabanas, torre, cemitérios, abóboras, móveis, caldeirão etc.; assombrar() distribui.
+- ilha/som.js: garganta() sintetiza gritos, choro, sussurros, gemidos; sons soltos na noite (assombro()).
+- Ainda NÃO publicado: só dar push quando o usuário mandar.
+
+## v10: paleta escura e quente + ilha/fauna.js (ratos, baratas, aranhas, morcegos, corvos; só ambiente, instanciados). Backup da v9 em versoes/v9. Não publicado.
+
+## v11 (05/12/2026)
+- O usuario reprovou o tom quente: paleta roxa/azulada, escura e contrastada, luz escassa; ambar so como detalhe (aboboras, lampioes, velas).
+- Interface propria, sem cara de The Elder Scrolls (mecanicas iguais): olho-bussola circular, bilhete de missao, cristais de vida/mana/vigor que esvaziam, runas lascadas para armas e magias; fontes Jolly Lodger e Barlow Semi Condensed. Versao anterior em versoes/v10.
+- Controles de toque em ilha/toque.js + toque.css (ativos com window.TOQUE, definido em config.js; ?toque=1 forca no PC). Analogico usa jogo.eixo; camera usa jogo.virar.
+- Botao de tela cheia em ilha/cheia.js (menu, pausa e HUD do celular). Nao da para testar em navegador headless (permissao negada).

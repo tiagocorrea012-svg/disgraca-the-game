@@ -3,7 +3,7 @@ const R=(a,b)=>a+Math.random()*(b-a);
 // materiais e utilitários
 const mats={};
 let PONTA=false; // true enquanto um personagem é montado: quinas chanfradas e textura suja
-function M(c,o){const tx=PONTA&&!(o&&(o.emissive||o.transparent||o.map||o.costura||o.side||o.metalness>.4)),k=c+'|'+tx+'|'+JSON.stringify(o||{});if(mats[k])return mats[k];
+function M(c,o){const tx=false,k=c+'|'+tx+'|'+JSON.stringify(o||{});if(mats[k])return mats[k];
  const p=Object.assign({color:c,flatShading:true,roughness:.88,metalness:0},tx?{map:texSujo()}:{},o);if(p.costura){delete p.costura;p.map=texCostura()}return mats[k]=new THREE.MeshStandardMaterial(p)}
 // texturas pintadas: sujeira com respingos, retalho costurado, sangue com escorrido
 let _sujo=null,_cost=null;

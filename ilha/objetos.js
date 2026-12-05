@@ -1,7 +1,7 @@
 'use strict';
 // Adereços da ilha: o que é só cenário (fundido no mundo) e o que o jogador usa.
 const ferro=c=>MT('metal',c),tabua=c=>MT('madeira',c);
-function barril(g,x=0,z=0,cor=0x7a5636){if(typeof barrilReal==='function'&&barrilReal(g,x,z,cor))return;peca(g,cil(.34,.34,.92,9),cor===0x7a5636?tabua(cor):ferro(cor),x,.46,z);for(const y of[.12,.46,.8])peca(g,cil(.37,.37,.07,9),ferro(0x6a6058),x,y,z);peca(g,cil(.3,.3,.03,9),tabua(0x4a3420),x,.93,z)}
+function barril(g,x=0,z=0,cor=0x7a5636){peca(g,cil(.34,.34,.92,9),cor===0x7a5636?tabua(cor):ferro(cor),x,.46,z);for(const y of[.12,.46,.8])peca(g,cil(.37,.37,.07,9),ferro(0x6a6058),x,y,z);peca(g,cil(.3,.3,.03,9),tabua(0x4a3420),x,.93,z)}
 function caixote(g,x,y,z,t){const m=peca(g,new THREE.BoxGeometry(t,t,t),tabua(0x8a6a42),x,y+t/2,z);m.rotation.y=R(-.4,.4);for(const s of[-1,1]){const r=peca(m,new THREE.BoxGeometry(t*1.04,t*.12,t*1.04),tabua(0x5a3e24),0,s*t*.42,0);r.castShadow=false}peca(m,new THREE.BoxGeometry(t*1.25,t*.1,t*1.05),tabua(0x5a3e24),0,0,0).rotation.z=.78}
 function palete(g){for(let i=-2;i<=2;i++)peca(g,new THREE.BoxGeometry(.2,1.7,.06),tabua(0x9a7448),i*.27,.85,0).rotation.z=R(-.025,.025);for(const y of[.2,.85,1.5])peca(g,new THREE.BoxGeometry(1.36,.15,.07),tabua(0x6a4a2a),0,y,.06)}
 const ADERECOS=[

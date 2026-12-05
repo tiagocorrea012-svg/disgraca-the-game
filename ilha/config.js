@@ -6,12 +6,14 @@ const TIPOS={zumbi:['Zumbi',zumbi,60,8,1.7,0,'ZU',1.1],esqueleto:['Esqueleto',es
  palhaco:['Palhaço assustador',palhaco,75,12,2.8,.09,'PA',1.1],chorona:['Chorona',chorona,90,15,7.4,.14,'CH',1.2],enfermeira:['Enfermeira Sem Rosto',enfermeira,70,12,2.2,.1,'EN',1.1],
  lobisomem:['Lobisomem',lobisomem,110,15,4.2,.15,'LO',1.5],vampiro:['Vampiro',vampiro,95,14,3,.15,'VA',1.2],lenhador:['Lenhador da Motosserra',lenhador,120,17,2.6,.17,'LE',1.3],
  remendado:['Remendado',remendado,135,16,2.1,.17,'RE',1.4],demonio:['Demônio',demonio,160,20,2.5,.24,'DE',1.8],carrasco:['Carrasco de Ferro',carrasco,200,23,1.7,.28,'CA',1.5]};
+// celular ou tablet (?toque=1 força, ?toque=0 desliga)
+{const q=new URLSearchParams(location.search).get('toque');window.TOQUE=q?q==='1':matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0;document.documentElement.classList.toggle('toque',window.TOQUE)}
 const BLUSAS=[0x4b5236,0x7a2428,0x1f3f52,0x3b2c4e,0x8a6a2c,0x22262a,0xb9bcb4],SHORTS=[0x26324a,0x1c1e20,0x4a3a28,0x2f4638,0x55181c,0x6d727a];
 const PERSONAGENS=[{nome:'O Sobrevivente',fem:false},{nome:'A Sobrevivente',fem:true}];
 
 const guardar={ler(k,padrao){try{const v=localStorage.getItem(k);return v?JSON.parse(v):padrao}catch(e){return padrao}},
  gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){try{localStorage.removeItem(k)}catch(e){}}};
-const UI_PADRAO={escala:1,topo:18,bussola:460,barras:220,casa:46,base:16,cor:'#7fd4e0',mira:true,objetivo:true,convocados:true,dica:true,desfoque:true};
+const UI_PADRAO={escala:1,topo:18,bussola:460,barras:220,casa:46,base:16,cor:'#b48cff',mira:true,objetivo:true,convocados:true,dica:true,desfoque:true};
 function aplicarUI(ui){const u=Object.assign({},UI_PADRAO,ui),s=document.documentElement.style;
  s.setProperty('--ui-escala',u.escala);s.setProperty('--ui-topo',u.topo+'px');s.setProperty('--ui-bussola',u.bussola+'px');s.setProperty('--ui-barras',u.barras+'px');s.setProperty('--ui-casa',u.casa+'px');s.setProperty('--ui-base',u.base+'px');s.setProperty('--magia',u.cor);
  for(const k of['mira','objetivo','convocados','dica'])document.documentElement.classList.toggle('sem-'+k,!u[k])}

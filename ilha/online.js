@@ -17,7 +17,7 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
   capturou(e){if(!ligado)return;if(!anfitriao){sumidos.set(e.rid,4);porId.delete(e.rid);mandar({t:'captura',id:e.rid})}},
   morreu(e){if(ligado&&anfitriao)mandar({t:'morte',id:e.rid,nivel:e.nivel,nome:e.nome})},
   atualizar};
- function etiqueta(nome){const t=texturaCanvas(256,(g,n)=>{g.clearRect(0,0,n,n);g.font='600 30px Cinzel,serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=8;g.fillStyle='#f0dca8';g.fillText(nome,128,138)});
+ function etiqueta(nome){const t=texturaCanvas(256,(g,n)=>{g.clearRect(0,0,n,n);g.font='600 30px "Barlow Semi Condensed",sans-serif';g.textAlign='center';g.shadowColor='#000';g.shadowBlur=8;g.fillStyle='#d9c8ff';g.fillText(nome,128,138)});
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false}));s.scale.set(2,2,1);s.position.y=2.25;return s}
  function avatar(id,m){const v=m.vis||{},i=(x,l)=>clamp(x|0,0,l.length-1),b=enxugar(boneco(sobrevivente({blusa:BLUSAS[i(v.blusa,BLUSAS)],short:SHORTS[i(v.short,SHORTS)],fem:PERSONAGENS[i(v.quem,PERSONAGENS)].fem}),'heroi'));
   const nome=String(m.nome||'Sobrevivente').slice(0,18),h=b.h;h.add(etiqueta(nome));const luz=aura(h,-.35,1.15,.4,.7,0xd8e8ff,.7);scene.add(h);h.position.set(num(m.x),0,num(m.z));

@@ -7,8 +7,8 @@ function iniciar(){if(c){if(c.state==='suspended')c.resume();return}const A=wind
  saida=c.createDynamicsCompressor();const geral=c.createGain();geral.gain.value=mudo?0:.85;saida.connect(geral);geral.connect(c.destination);c.geral=geral;
  efx=c.createGain();efx.connect(saida);mus=c.createGain();mus.gain.value=.8;mus.connect(saida);
  ruido=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ruido.getChannelData(0);let u=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;u=u*.6+w*.4;d[i]=u*1.5}
- const L=c.sampleRate*2.6,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
- reverb=c.createConvolver();reverb.buffer=ir;envio=c.createGain();envio.gain.value=.45;envio.connect(reverb);reverb.connect(saida);
+ const L=c.sampleRate*4.2,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
+ reverb=c.createConvolver();reverb.buffer=ir;envio=c.createGain();envio.gain.value=.55;envio.connect(reverb);reverb.connect(saida);
  // vento da ilha
  const vf=c.createBiquadFilter();vf.type='bandpass';vf.frequency.value=340;vf.Q.value=.7;const vg=c.createGain();vg.gain.value=.11;laco().connect(vf);vf.connect(vg);vg.connect(mus);vento={f:vf,g:vg};
  // base grave e cordas dissonantes que crescem com o perigo
@@ -45,18 +45,49 @@ const EFEITOS={
  beber:d=>{for(let i=0;i<3;i++)tom({dest:d,f:300+i*60,ate:180,d:.12,v:.22,at:i*.13})},
  nivel:d=>{for(const[i,f]of[262,330,392,523,659].entries())tom({dest:d,tipo:'triangle',f,d:1,v:.2,at:i*.09})},
  clique:d=>tom({dest:d,tipo:'triangle',f:620,d:.06,v:.1}),
- lanterna:d=>chiado({dest:d,f:3500,q:8,d:.03,v:.35})};
+ lanterna:d=>chiado({dest:d,f:3500,q:8,d:.03,v:.35}),
+ rato:d=>{for(let i=0,n=2+(Math.random()*3|0);i<n;i++)tom({dest:d,tipo:'triangle',f:R_(2600,3600),ate:R_(1700,2300),d:R_(.04,.09),v:.2,at:i*R_(.07,.12),vib:40,prof:.08});for(let i=0;i<8;i++)chiado({dest:d,f:R_(1800,3200),q:3,d:.015,v:.12,at:i*.035})},
+ patinhas:d=>{for(let i=0;i<14;i++)chiado({dest:d,f:R_(3800,6500),q:6,d:.012,v:.14,at:i*R_(.022,.034)})},
+ asas:d=>{for(let i=0;i<7;i++)chiado({dest:d,f:R_(500,900),q:1,d:.06,v:.3,at:i*.085,filtro:'lowpass'})},
+ corvo:d=>{for(let i=0;i<3;i++){tom({dest:d,tipo:'sawtooth',f:R_(620,700),ate:430,d:.22,v:.3,at:i*.3,vib:46,prof:.2,filtro:'bandpass',corte:1500,q:2});chiado({dest:d,f:1700,q:2,d:.2,v:.18,at:i*.3})}}};
+// ---------- vozes humanas: cordas vocais + sopro passando pelas ressonâncias da boca ----------
+const VOGAL={a:[850,1350,2800],o:[520,920,2650],u:[360,780,2450],e:[560,1850,2650],i:[330,2300,3050]};
+let _curva=null;
+function curva(){if(_curva)return _curva;_curva=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;_curva[i]=Math.tanh(x*3.2)}return _curva}
+// o: dest, f (contorno de alturas), d, v, boca (vogais em sequência), vib, prof, sopro, rouco, at, a
+function garganta(o){const t=c.currentTime+(o.at||0),d=o.d,fim=t+d+.15,g=c.createGain(),fonte=c.createGain();
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.v,t+(o.a||.06));g.gain.setValueAtTime(o.v,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);g.connect(o.dest);
+ if(!o.mudo){const s=c.createOscillator();s.type='sawtooth';s.frequency.setValueAtTime(o.f[0],t);o.f.forEach((f,i)=>{if(i)s.frequency.linearRampToValueAtTime(f,t+d*i/(o.f.length-1))});
+  for(const[hz,q]of[[o.vib||5.5,o.prof===undefined?.035:o.prof],[R_(17,29),o.rouco||.012]]){const l=c.createOscillator(),k=c.createGain();l.frequency.value=hz;k.gain.value=o.f[0]*q;l.connect(k);k.connect(s.frequency);l.start(t);l.stop(fim)}
+  let saidaF=s;if(o.rouco){const w=c.createWaveShaper();w.curve=curva();s.connect(w);saidaF=w}saidaF.connect(fonte);s.start(t);s.stop(fim)}
+ const n=laco(),ng=c.createGain();ng.gain.value=o.sopro===undefined?.25:o.sopro;n.connect(ng);ng.connect(fonte);n.stop(fim);
+ const boca=o.boca||'a';for(let k=0;k<3;k++){const f=c.createBiquadFilter(),q=c.createGain();f.type='bandpass';f.Q.value=7+k*3;f.frequency.setValueAtTime(VOGAL[boca[0]][k],t);for(let i=1;i<boca.length;i++)f.frequency.linearRampToValueAtTime(VOGAL[boca[i]][k],t+d*i/(boca.length-1));q.gain.value=[1.9,1.25,.7][k];fonte.connect(f);f.connect(q);q.connect(g)}}
+function gritar(d,v=1,at=0){const a=R_(.85,1.2);garganta({dest:d,at,f:[520*a,1080*a,1180*a,980*a,640*a],d:R_(1.2,1.9),v:.55*v,boca:'eaao',vib:R_(9,13),prof:.06,rouco:.09,sopro:.45,a:.04})}
+function chorar(d,v=1,at=0){const a=R_(.9,1.15);let q=at;for(let i=0,n=3+(Math.random()*3|0);i<n;i++){const dur=R_(.28,.62);garganta({dest:d,at:q,f:[470*a,520*a-i*14,330*a-i*10],d:dur,v:.34*v,boca:i%2?'ou':'uo',vib:R_(6,8),prof:.055,sopro:.2,a:.09});
+  q+=dur+R_(.12,.3);if(i%2){garganta({dest:d,at:q,mudo:true,f:[300],d:.22,v:.2*v,boca:'ei',sopro:.9,a:.12});q+=.32}}}
+function sussurrar(d,v=1){let q=0;for(let i=0,n=7+(Math.random()*6|0);i<n;i++){const dur=R_(.08,.24);garganta({dest:d,at:q,mudo:true,f:[200],d:dur,v:R_(.18,.36)*v,boca:['ae','iu','oa','ei'][i%4],sopro:1,a:.03});q+=dur+R_(.02,.14)}}
+function rirCrianca(d){const a=R_(.95,1.1);for(let i=0;i<7;i++)garganta({dest:d,at:i*.17+(i>3?.18:0),f:[(700-i*22)*a,(560-i*20)*a],d:.12,v:.24,boca:i%2?'ie':'ei',sopro:.35,a:.015})}
+function gemer(d){garganta({dest:d,f:[110,150,128,82],d:R_(1.8,2.8),v:.5,boca:'uoau',vib:R_(4,7),prof:.08,rouco:.07,sopro:.3,a:.5})}
+function ranger(d){let q=0;for(let i=0;i<3;i++){tom({dest:d,tipo:'sawtooth',at:q,f:R_(34,52),ate:R_(70,120),d:R_(.35,.7),v:.5,a:.1,filtro:'bandpass',corte:R_(700,1400),q:14});q+=R_(.3,.6)}}
+function sino(d){for(let i=0;i<3;i++)for(const[f,v]of[[196,.22],[233.5,.1],[392.6,.08],[523,.05]])tom({dest:d,f,d:3.4,v,at:i*2.1,a:.008})}
+function coruja(d){for(const[at,dur]of[[0,.35],[.55,.16],[.8,.5]])tom({dest:d,f:390,ate:330,d:dur,v:.2,at,a:.07,vib:5,prof:.02})}
+function uivar(d){garganta({dest:d,f:[260,520,540,500,300],d:3.2,v:.34,boca:'uouu',vib:5,prof:.025,sopro:.08,a:.7})}
+// sons soltos na escuridão, ao longe
+const NOITE=[[chorar,3],[gritar,2],[sussurrar,3],[gemer,2],[ranger,2],[rirCrianca,1],[sino,1],[coruja,2],[uivar,2]];
+let espera=7,ultimo=null;
+function longe(dist){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=dist;f.connect(rota(R_(.34,.62),R_(-.9,.9),1.5));return f}
+function assombro(){const l=NOITE.filter(x=>x[0]!==ultimo),total=l.reduce((s,x)=>s+x[1],0);let k=Math.random()*total;for(const[f,p]of l)if((k-=p)<=0){ultimo=f;f(longe(f===sussurrar?4200:R_(1300,2600)));return f.name}}
 // voz de cada criatura
 const VOZES={
- zumbi:d=>{tom({dest:d,tipo:'sawtooth',f:R_(70,95),ate:55,d:1.3,v:.5,a:.25,corte:520,vib:7,prof:.1,q:6});chiado({dest:d,f:420,q:3,d:1,v:.12,a:.3})},
+ zumbi:d=>{gemer(d);chiado({dest:d,f:420,q:3,d:1,v:.1,a:.3})},
  esqueleto:d=>{for(let i=0;i<9;i++)chiado({dest:d,f:R_(1600,3200),q:9,d:.03,v:.6,at:i*R_(.05,.09)})},
  aranha:d=>{chiado({dest:d,f:5200,ate:3000,q:2,d:.7,v:.3,a:.1});for(let i=0;i<7;i++)tom({dest:d,tipo:'square',f:R_(900,1400),d:.025,v:.08,at:i*.06})},
  mumia:d=>{tom({dest:d,tipo:'sawtooth',f:58,ate:80,d:1.6,v:.45,a:.5,corte:300,q:8});chiado({dest:d,f:900,q:1,d:1.2,v:.1,a:.4})},
- fantasma:d=>{tom({dest:d,f:420,ate:660,d:1.9,v:.2,a:.7,vib:5,prof:.05});tom({dest:d,f:445,ate:610,d:1.9,v:.16,a:.8,vib:6})},
- bruxa:d=>{for(let i=0;i<7;i++)tom({dest:d,tipo:'sawtooth',f:760-i*45,ate:520-i*30,d:.1,v:.22,at:i*.12,corte:2600,q:5})},
+ fantasma:d=>{garganta({dest:d,f:[420,660,610,400],d:2.4,v:.3,boca:'uou',vib:5,prof:.05,sopro:.5,a:.8});sussurrar(d,.5)},
+ bruxa:d=>{for(let i=0;i<8;i++)garganta({dest:d,at:i*.13,f:[720-i*40,520-i*28],d:.11,v:.36,boca:i%2?'ie':'ei',rouco:.05,sopro:.3,a:.012})},
  palhaco:d=>{for(let i=0;i<6;i++)tom({dest:d,tipo:'square',f:i%2?330:440,ate:i%2?280:520,d:.13,v:.14,at:i*.16,corte:1800,q:6})},
- chorona:d=>{for(let i=0;i<3;i++)tom({dest:d,tipo:'triangle',f:560-i*50,ate:330-i*20,d:.55,v:.24,a:.12,at:i*.62,vib:7,prof:.045})},
- grito:d=>{tom({dest:d,tipo:'sawtooth',f:700,ate:1500,d:1.1,v:.45,a:.03,vib:19,prof:.09,corte:4200,q:3});chiado({dest:d,f:2600,q:1.5,d:1,v:.35})},
+ chorona:d=>chorar(d,1.25),
+ grito:d=>{gritar(d,1.2);gritar(d,.8,.06);chiado({dest:d,f:2600,q:1.5,d:1,v:.2})},
  enfermeira:d=>{for(let i=0;i<5;i++)chiado({dest:d,f:R_(500,900),q:12,d:.09,v:.7,at:i*R_(.12,.2)});tom({dest:d,tipo:'sawtooth',f:300,ate:180,d:.6,v:.14,vib:23,corte:1200})},
  lobisomem:d=>{tom({dest:d,tipo:'sawtooth',f:190,ate:520,d:.8,v:.35,a:.2,vib:6,corte:1500,q:4});tom({dest:d,tipo:'sawtooth',f:520,ate:240,d:1.1,v:.3,at:.8,vib:7,corte:1300,q:4})},
  vampiro:d=>{chiado({dest:d,f:3800,ate:1200,q:2,d:.6,v:.35,a:.05});tom({dest:d,tipo:'sawtooth',f:130,ate:90,d:.7,v:.22,corte:600})},
@@ -70,9 +101,10 @@ function voz(tipo,vol=1,pan=0){if(!c||mudo||vol<.02)return;const f=VOZES[tipo];i
 function atualizar(dt,perigo,tema){if(!c)return;nivel+=(perigo-nivel)*Math.min(1,dt*(perigo>nivel?1.8:.5));const t=c.currentTime,n=nivel;
  corda.gain.setTargetAtTime(n*n*.17,t,.25);drone.gain.setTargetAtTime(.05+n*.13,t,.3);vento.g.gain.setTargetAtTime(.1+Math.sin(t*.23)*.04,t,.5);vento.f.frequency.setTargetAtTime(330+Math.sin(t*.11)*140+n*200,t,.5);
  batida-=dt;if(batida<=0&&n>.18){batida=1.15-n*.7;const d=rota(.35+n*.65,0,0);tom({dest:d,f:64,ate:34,d:.16,v:.8});tom({dest:d,f:56,ate:30,d:.2,v:.6,at:.19})}
+ espera-=dt;if(espera<=0){espera=R_(8,19)-n*3;assombro()}
  prox-=dt;if(prox<=0){prox=R_(3.5,8)-n*2.5;const d=rota(.5,R_(-.8,.8),1);if(n>.4)tom({dest:d,tipo:'sawtooth',f:R_(600,900),ate:R_(300,500),d:1.6,v:.07,a:.6,vib:9,corte:2400});
   else if(Math.random()<.5){const f=[110,116.5,164.8,155.6][Math.random()*4|0];tom({dest:d,tipo:'triangle',f:f*2,d:3,v:.07,a:.02});tom({dest:d,f:f*4.02,d:2,v:.03})}else{tom({dest:d,f:R_(330,420),ate:R_(250,300),d:.5,v:.06,a:.1,vib:8});tom({dest:d,f:R_(330,400),ate:260,d:.6,v:.05,at:.65,a:.1,vib:8})}}}
 function alternar(){mudo=!mudo;if(c)c.geral.gain.setTargetAtTime(mudo?0:.85,c.currentTime,.1);return mudo}
-return{iniciar,tocar,voz,atualizar,alternar,get tensao(){return nivel},get ligado(){return!!c}}})();
+return{iniciar,tocar,voz,atualizar,alternar,assombro,get tensao(){return nivel},get ligado(){return!!c}}})();
 for(const e of['pointerdown','keydown'])addEventListener(e,()=>som.iniciar());
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))som.tocar('clique',.7)});

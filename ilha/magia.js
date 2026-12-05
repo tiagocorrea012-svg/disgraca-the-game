@@ -107,7 +107,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
    if(e.queima>0)e.vida=Math.max(1,e.vida-4*dt*poder())}
   const hp=heroi.position;
   for(let i=itens.length-1;i>=0;i--){const it=itens[i];it.t+=dt;it.k=Math.min(1,it.k+dt*1.5);const d=Math.hypot(it.x-hp.x,it.z-hp.z);it.g.visible=it.selo.visible=d<40;
-   if(it.tipo==='pocao'&&!it.saindo&&d<1.5&&J.pocoes<9){it.saindo=.001;J.pocoes++;som.tocar('pegar');ctx.aviso('Poção recolhida · H para beber',2);materializar(scene,it.corpo,'some',.7,0xff5070);ctx.pintar()}
+   if(it.tipo==='pocao'&&!it.saindo&&d<1.5&&J.pocoes<9){it.saindo=.001;J.pocoes++;som.tocar('pegar');ctx.aviso(window.TOQUE?'Poção recolhida · toque no frasco':'Poção recolhida · H para beber',2);materializar(scene,it.corpo,'some',.7,0xff5070);ctx.pintar()}
    if(it.saindo){it.saindo+=dt;if(it.tipo==='pocao')it.g.position.lerp(_v.set(hp.x,hp.y+1.1,hp.z),Math.min(1,dt*6))}
    const vis=it.k*Math.max(0,1-it.saindo/.9);it.corpo.rotation.y=it.t*1.2;it.corpo.position.y=Math.sin(it.t*2.2)*.09;it.auras[0].material.opacity=.55*vis*(1+Math.sin(it.t*3)*.18);it.auras[1].material.opacity=.3*vis;it.selo.material.opacity=.75*vis;it.selo.rotation.y=it.t*.5;
    if(d<14&&!it.saindo&&Math.random()<dt*5)particula(new THREE.Vector3(it.x+R(-.5,.5),it.g.position.y-R(.4,.8),it.z+R(-.5,.5)),it.auras[0].material.color.getHex(),R(.06,.14),R(.9,1.6),new THREE.Vector3(0,R(.4,.9),0));

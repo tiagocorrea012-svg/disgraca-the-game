@@ -14,8 +14,8 @@ function criarPos(renderer){
   vec2 dc=vUv-.5;float r2=dot(dc,dc);vec2 ab=dc*(.002+tensao*.012+dor*.02)*r2*4.;vec3 c=vec3(0.);
   if(mov>0.){for(int i=0;i<6;i++){vec2 q=u+v*(float(i)/5.-.5);c+=texture2D(tCor,q).rgb;}c/=6.;c.r=mix(c.r,texture2D(tCor,u+ab).r,.4);c.b=mix(c.b,texture2D(tCor,u-ab).b,.4);}else{c=texture2D(tCor,u).rgb;c.r=texture2D(tCor,u+ab).r;c.b=texture2D(tCor,u-ab).b;}
   c+=texture2D(b0,u).rgb*.65+texture2D(b1,u).rgb*.7+texture2D(b2,u).rgb*.7;
-  c=c/(1.+max(vec3(0.),c-.8)*.6);c=clamp(c,0.,1.);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1-tensao*.3);c=(c-.5)*(1.06+tensao*.08)+.5;
-  float vi=smoothstep(.08,.62,r2*(1.+tensao*.75));c*=1.-vi*(.72+tensao*.26);
+  c*=vec3(.95,.94,1.1);c=c/(1.+max(vec3(0.),c-.8)*.6);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.3);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1-tensao*.3);c=(c-.5)*(1.06+tensao*.08)+.5;
+  float vi=smoothstep(.07,.6,r2*(1.+tensao*.75));c*=1.-vi*(.78+tensao*.2);
   c=mix(c,vec3(.34,.01,.02),clamp(smoothstep(.05,.5,r2)*(dor*.95+tensao*tensao*.2),0.,1.));
   float g=fract(sin(dot(vUv*vec2(1234.5,987.6)+tempo,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*(.025+tensao*.05);
   if(filme>0.){vec2 px=vec2(.0011,.0016);vec3 macio=(texture2D(tCor,u+px).rgb+texture2D(tCor,u-px).rgb+texture2D(tCor,u+vec2(px.x,-px.y)).rgb+texture2D(tCor,u-vec2(px.x,-px.y)).rgb)*.25;c+=(macio-texture2D(tCor,u).rgb)*.35;
