@@ -100,11 +100,12 @@ function fisica(b,dt){const rg=b.rg;
   const d=.09*esc-baixo;b.eixo.position.y+=(d>0?d:d*.8)/(b.h.scale.y||1)}}
 // armas apontadas por direção (sem torcer o braço) e balão com mola
 const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qh=new THREE.Quaternion(),_d=new THREE.Vector3(),_e=new THREE.Vector3(),_Y=new THREE.Vector3(0,1,0),_pa=new THREE.Vector3(),_pb=new THREE.Vector3(),_pc=new THREE.Vector3();
-function apontarMundo(g,dw){g.parent.getWorldQuaternion(_q1);_d.copy(dw).normalize().applyQuaternion(_q1.invert());_e.copy(_Y).applyQuaternion(g.quaternion);g.quaternion.premultiply(_q2.setFromUnitVectors(_e,_d))}
+const _mi=new THREE.Matrix4();
+function apontarMundo(g,dw){g.parent.updateWorldMatrix(true,false);_d.copy(dw).transformDirection(_mi.copy(g.parent.matrixWorld).invert());_e.copy(_Y).applyQuaternion(g.quaternion);g.quaternion.premultiply(_q2.setFromUnitVectors(_e,_d))}
 function armas(b,dt,t,op){b.h.updateWorldMatrix(true,true);b.h.getWorldQuaternion(_qh);
  if(b.arma){let dir=null;const rep=b.repouso&&b.repouso.dir&&!(op.morte>0)?_pc.fromArray(b.repouso.dir).normalize():null,m=b.mira;
-  if(b.golpe>0&&m){const atual=rep?rep.clone():_e.copy(_Y).applyQuaternion(b.arma.getWorldQuaternion(_q1)).applyQuaternion(_q2.copy(_qh).invert()).clone();
-   const va=m.A?_pa.fromArray(m.A).normalize():atual,vb=m.B?_pb.fromArray(m.B).normalize():atual;dir=va.clone().lerp(vb,m.q);dir.y+=Math.sin(m.q*Math.PI)*Math.max(0,.3-va.dot(vb))*1.4;dir.normalize()}
+  if(b.golpe>0&&m){const atual=rep?rep.clone():_e.copy(_Y).transformDirection(b.arma.matrixWorld).applyQuaternion(_q2.copy(_qh).invert()).clone();
+   const va=m.A?_pa.fromArray(m.A).normalize():atual,vb=m.B?_pb.fromArray(m.B).normalize():atual;if(b.espelho){if(m.A)va.x*=-1;if(m.B)vb.x*=-1}dir=va.clone().lerp(vb,m.q);dir.y+=Math.sin(m.q*Math.PI)*Math.max(0,.3-va.dot(vb))*1.4;dir.normalize()}
   else dir=rep;if(b.golpe<=0)b.mira=null;if(dir)apontarMundo(b.arma,dir.applyQuaternion(_qh))}
  if(b.balao){const g=b.balao;g.getWorldPosition(_pa);const bl=b.bal||(b.bal={p:_pa.clone(),dir:new THREE.Vector3(0,1,0),v:new THREE.Vector3()});
   const vel=_pb.copy(_pa).sub(bl.p).divideScalar(Math.max(dt,1e-3));bl.p.copy(_pa);if(vel.length()>10)vel.setLength(10);
@@ -147,12 +148,12 @@ const _amortece=(a,b,dt,v)=>a+(b-a)*(1-Math.exp(-dt*v));
 function mirarCorpo(b,dt,f,w,op){const rg=b.rg,m=op.olhar,E=b.eixo;
  b.ok=_amortece(b.ok||0,m?1:0,dt,9);b.ag=_amortece(b.ag||0,op.agachado?1:0,dt,10);
  // passinhos no lugar para o quadril alcançar a mira
- b.gk=_amortece(b.gk||0,op.giro&&w<.5?1:0,dt,11);if(op.giro)b.gs=op.giro>0?1:-1;
+ b.gk=_amortece(b.gk||0,op.giro&&w<.5?1:0,dt,11);if(op.giro)b.gs=(op.giro>0)!==!!b.espelho?1:-1;
  if(b.gk>.01){b.gf=(b.gf||0)+dt*10.5;for(const[p,fa]of[[rg.legL,0],[rg.legR,Math.PI]]){const l=Math.max(0,Math.sin(b.gf+fa))*b.gk*(1-w);p.hp.rotation.x-=.5*l;p.kn.rotation.x+=.95*l;p.ft.rotation.x-=.4*l;p.hp.rotation.y+=b.gs*.3*l}
   E.position.y+=Math.abs(Math.sin(b.gf))*.028*b.gk;rg.hips.rotation.y+=Math.sin(b.gf)*.05*b.gk;rg.spine.rotation.z+=Math.sin(b.gf)*.035*b.gk}
  // agachado: joelhos dobrados, tronco baixo, passo curto
  const a=b.ag;if(a>.01){rg.hips.position.y-=.3*a;for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=.92*a;p.kn.rotation.x+=1.5*a;p.ft.rotation.x-=.55*a}rg.spine.rotation.x+=.42*a;rg.head.rotation.x-=.3*a;rg.armR.sh.rotation.x-=.3*a;rg.armR.el.rotation.x-=.45*a;rg.armR.sh.rotation.z+=.14*a}
- if(m){b.orel=_amortece(b.orel||0,clamp(m.rel,-1.9,1.9),dt,15);b.opit=_amortece(b.opit===undefined?m.pitch:b.opit,m.pitch,dt,15);b.olz=_amortece(b.olz||0,m.luz?1:0,dt,8)}
+ if(m){b.orel=_amortece(b.orel||0,clamp(b.espelho?-m.rel:m.rel,-1.9,1.9),dt,15);b.opit=_amortece(b.opit===undefined?m.pitch:b.opit,m.pitch,dt,15);b.olz=_amortece(b.olz||0,m.luz?1:0,dt,3.4)}
  const k=b.ok;if(k<.01)return;
  const rel=b.orel||0,el=(b.opit||0)-.1,luz=b.olz||0,tronco=.18+.2*luz,peito=.2+.17*luz;
  rg.spine.rotation.y+=rel*tronco*k;rg.chest.rotation.y+=rel*peito*k;
@@ -161,7 +162,7 @@ function mirarCorpo(b,dt,f,w,op){const rg=b.rg,m=op.olhar,E=b.eixo;
  rg.head.rotation.y+=(cy-rg.head.rotation.y)*k;rg.head.rotation.x+=(cx-rg.head.rotation.x*.45)*k;rg.head.rotation.z*=1-.75*k;
  rg.spine.rotation.x+=el*.22*luz*k;rg.spine.rotation.z-=rel*el*.08*luz*k;
  const l=luz*k;if(l>.01){const br=rg.armL,mix=(o,e,v)=>o.rotation[e]+=(v-o.rotation[e])*l;
-  mix(br.sh,'x',-1.02+el*.68+Math.sin(f)*.05*w-.18*a);mix(br.sh,'y',clamp(rel*.12,-.2,.2));mix(br.sh,'z',-.07);mix(br.el,'x',-.55);mix(br.el,'y',0);mix(br.el,'z',0);mix(br.hn,'x',0);mix(br.hn,'z',0)}}
+  mix(br.sh,'x',-1.02+el*.68+Math.sin(f)*.05*w-.18*a-(op.olhos?.32:0));mix(br.sh,'y',clamp(rel*.12,-.2,.2));mix(br.sh,'z',op.olhos?-.24:-.07);mix(br.el,'x',-.55);mix(br.el,'y',0);mix(br.el,'z',0);mix(br.hn,'x',0);mix(br.hn,'z',0)}}
 // op: vel (m/s), corre 0..1, conj 0..1, ler 0..1, rolar 0..1, de_pe 0..1 (Chorona)
 function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
  b.peso+=((vel>.15?1:0)-b.peso)*Math.min(1,dt*8);b.corre+=((op.corre||0)-b.corre)*Math.min(1,dt*6);
@@ -171,6 +172,8 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
  for(const[o,r,p]of b.juntas){o.rotation.copy(r);o.position.copy(p)}
  if(b.patas)b.patas.forEach((p,i)=>p.rotation.copy(b.patasBase[i]));
  b.raiz.userData.tick(t+b.pe);
+ // o sobrevivente é montado espelhado: luz na mão esquerda, arma e magia na direita (na bike não, o guidão usa o rig direto)
+ if(b.tipo==='heroi'){b.espelho=!op.bike;b.raiz.scale.x=Math.abs(b.raiz.scale.x)*(b.espelho?-1:1)}
  const E=b.eixo;E.position.set(0,.85,0);E.rotation.set(0,0,0);E.scale.set(1,1,1);
  // respiração para ninguém ficar duro
  E.scale.y=1+Math.sin(t*1.9+b.pe)*.006*(1-w);
@@ -194,6 +197,7 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   for(const p of[rg.legL,rg.legR]){p.hp.rotation.y-=s*e.torce*w;p.ft.rotation.x+=(-(p.hp.rotation.x+p.kn.rotation.x)*.85-p.ft.rotation.x)*.7*w}
   if(e.manca)E.position.y-=Math.max(0,s)*e.manca*.09*w}
  if(rg&&!e.voa&&!(op.morte>0)&&!op.bike&&!(op.rolar>0)&&!op.longe){descanso(b,t,w,op);embalo(b,dt,vel,w,c)}
+ if(rg&&b.tipo==='heroi'&&op.armado!==undefined&&!(op.morte>0)&&!op.bike&&!(op.rolar>0))maosDoHeroi(b,dt,op);
  // a Chorona nunca anda agachada: ao se mover, levanta (também quando é uma alma sua)
  if(b.tipo==='chorona'&&w>(op.de_pe||0))op=Object.assign({},op,{de_pe:w});
  // Chorona: levanta do choro para correr
@@ -225,7 +229,7 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
    else if(tp==='garras'){const a=alt>0?R_:L_;a.sh.rotation.x+=-prep*1.9-bate*1.0;a.sh.rotation.z+=alt*(-prep*.8+bate*.8);rg.chest.rotation.y+=alt*(-prep*.7+bate*.75);rg.spine.rotation.x+=bate*.2}
    else if(tp==='serra'){rg.spine.rotation.y+=-prep*.6+bate*.75;rg.spine.rotation.x+=-prep*.12+bate*.35;rg.spine.rotation.z+=bate*Math.sin(t*60)*.03;if(b.serra){b.serra.position.z+=bate*.28;b.serra.rotation.x+=prep*.35-bate*.2}}
    
-   else if(tp==='feitico'){for(const a of[R_,L_]){a.sh.rotation.x+=-prep*1.4-bate*1.0;a.sh.rotation.z+=(a===R_?-1:1)*prep*.5}E.position.y+=prep*.3}
+   else if(tp==='feitico'){for(const a of b.tipo==='heroi'?[R_]:[R_,L_]){a.sh.rotation.x+=-prep*1.4-bate*1.0;a.sh.rotation.z+=(a===R_?-1:1)*prep*.5}E.position.y+=prep*.3}
    E.position.z+=bate*.4-prep*.12;E.rotation.x+=bate*.1}}
  if(rg&&b.tipo!=='heroi'&&!(op.morte>0))terror(b,t,dt,w,c,f);
  // a bruxa chora com o rosto nas mãos, sacudindo os ombros

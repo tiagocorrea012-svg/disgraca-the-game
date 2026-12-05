@@ -19,7 +19,7 @@ function criarEquip(ctx){
  const nome=i=>PECAS[i.base][0]+(i.nv?' +'+i.nv:'');
  function guardar_(i){if(itens.length>=Q.mochila){const pior=itens.filter(x=>!emUso(x)).sort((a,b)=>a.rar-b.rar||a.nv-b.nv)[0];if(pior&&pior.rar<=i.rar)desmontar(pior.id,true);else{render_(i);return false}}itens.push(i);return true}
  // toda arma que o herói carrega tem uma peça correspondente
- function sincronizar(){for(const a of J.armas){if(!achar(uso['arma_'+a])){let i=itens.find(x=>x.base===a);if(!i){i=nova(a,0);itens.push(i)}uso['arma_'+a]=i.id}}}
+ function sincronizar(){for(const a of J.armas){if(a==='maos')continue;if(!achar(uso['arma_'+a])){let i=itens.find(x=>x.base===a);if(!i){i=nova(a,0);itens.push(i)}uso['arma_'+a]=i.id}}}
 
  // ---------- soma dos efeitos ----------
  const principal=i=>{const P=PECAS[i.base];return P[1]==='arma'?[P[2],Q.arma[i.rar]]:[P[2],P[3]*Q.forca[i.rar]]};
@@ -57,7 +57,7 @@ function criarEquip(ctx){
  function forjar(){const c={essencia:25,mat:{ferro:3,couro:2}};if(!tem(c)||itens.length>=Q.mochila)return;pagar(c);const l=Object.keys(PECAS).filter(k=>PECAS[k][1]!=='arma'),i=nova(um_(l),ctx.sortear(0));guardar_(i);sel=i.id;som.tocar('nivel');aviso('Forjado: '+nome(i)+' ('+RARIDADES[i.rar].nome+')',3);ctx.registrar('Forjou '+nome(i)+' ('+RARIDADES[i.rar].nome+')');ctx.salvar()}
 
  // ---------- quedas no chão ----------
- function largar(x,z,rar,base){const i=nova(base||um_(Object.keys(PECAS)),rar),r=RARIDADES[rar],g=new THREE.Group();g.position.set(x,Math.max(0,altura(x,z)),z);
+ function largar(x,z,rar,base){const i=nova(base||um_(Object.keys(PECAS).filter(k=>PECAS[k][1]!=='arma'||J.armas.includes(k))),rar),r=RARIDADES[rar],g=new THREE.Group();g.position.set(x,Math.max(0,altura(x,z)),z);
   const caixa=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),new THREE.MeshBasicMaterial({color:r.cor}));caixa.position.y=.6;g.add(caixa);
   const raio=new THREE.Mesh(new THREE.CylinderGeometry(.03,.1,2.6,6,1,true),new THREE.MeshBasicMaterial({color:r.cor,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));raio.position.y=1.3;g.add(raio);
   aura(g,0,.6,0,1.3,r.cor,.5);scene.add(g);quedas.push({g,caixa,i,t:0});if(quedas.length>14)tirar(0);return i}
@@ -78,7 +78,7 @@ function criarEquip(ctx){
  function apanhou(){const l=equipados().filter(i=>lugar(i)!=='arma'&&lugar(i)!=='anel'&&lugar(i)!=='amuleto'&&i.dur>0);if(l.length)gastar(um_(l),1)}
  function salvarDaMorte(){if(!atual().especiais.guardiao||guardaNoite)return false;guardaNoite=true;J.vida=ctx.maxVida()*.35;aviso('O Guardião segurou o golpe fatal',3);som.tocar('escudo');return true}
 
- function atualizar(dt,t){bateuT=Math.max(0,bateuT-dt);if(J.arma!==armaVista||J.armas.some(a=>!uso['arma_'+a])){armaVista=J.arma;sincronizar();mudou()}
+ function atualizar(dt,t){bateuT=Math.max(0,bateuT-dt);if(J.arma!==armaVista||J.armas.some(a=>a!=='maos'&&!uso['arma_'+a])){armaVista=J.arma;sincronizar();mudou()}
   if(!ctx.noite())guardaNoite=false;
   if(atual().vigor)J.vigor=Math.min(100,J.vigor+17*atual().vigor*dt);
   if(atual().especiais.abismo&&Math.hypot(heroi.position.x,heroi.position.z)>SEGURO)ctx.corromper(.09*dt);

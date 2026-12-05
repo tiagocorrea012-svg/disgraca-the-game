@@ -109,7 +109,10 @@ function sobrevivente(op={}){
  add(mac,Box(.035,.13,.03),0x3a2416,0,0,0);add(mac,Box(.06,.015,.04),0x555,0,.07,0);
  add(mac,Box(.015,.48,.07),0x8a8f96,0,.31,.015,{roughness:.35,metalness:.6});blood(mac,.012,.4,.02,.07,.16,Math.PI/2);
  // as outras armas vivem na mesma mão e aparecem quando equipadas
- const armas={facao:G(mac),machado:G(mac),cajado:G(mac),grimorio:G(mac)};for(const m of mac.children.filter(o=>o.isMesh))armas.facao.add(m);
+ const armas={facao:G(mac),faca:G(mac),pau:G(mac),taco:G(mac),machado:G(mac),cajado:G(mac),grimorio:G(mac)};for(const m of mac.children.filter(o=>o.isMesh))armas.facao.add(m);
+ {const g=armas.faca,F={metalness:.65,roughness:.35};add(g,Box(.03,.1,.028),0x3a2416,0,0,0);add(g,Box(.05,.012,.036),0x555,0,.055,0);add(g,Box(.01,.19,.042),0x9aa0a6,0,.155,.008,F);add(g,Cone(.022,.07,4),0x9aa0a6,0,.285,.008,F)}
+ {const g=armas.pau;seg(g,[0,-.09,0],[.012,.3,0],.022,.03,0x5a3e26);seg(g,[.012,.3,0],[-.008,.62,.01],.03,.036,0x6a4a2e);seg(g,[.008,.33,0],[.09,.42,.02],.014,.006,0x4a3220);add(g,Box(.07,.05,.07),0x3a2a1a,-.008,.62,.01)}
+ {const g=armas.taco;add(g,prism(.032,.026,.03,8),0x3c2818,0,-.1,0);add(g,prism(.02,.022,.2,8),0x2a2a30,0,.01,0);add(g,prism(.048,.022,.34,8),0xc89458,0,.28,0);add(g,prism(.05,.048,.22,8),0xd2a064,0,.56,0);add(g,prism(.03,.05,.03,8),0xb88450,0,.685,0)}
  {const g=armas.machado,F={metalness:.65,roughness:.4};add(g,prism(.022,.028,.85,6),0x4a3020,0,.24,0);for(let i=0;i<4;i++)add(g,prism(.033,.033,.025,6),0x1c120c,0,-.1+i*.05,0);add(g,Box(.07,.15,.08),0x34343a,0,.6,0,F);
   for(const s of[1])for(const x of[.012,-.012]){const l=membrana(g,[[0,-.06],[.14,-.15],[.27,-.12],[.31,.06],[.24,.17],[.12,.09],[0,.06]],0x8a9098,F);l.rotation.y=-Math.PI/2;l.position.set(x,.6,.02)}add(g,Cone(.03,.14,4),0x8a9098,0,.6,-.1,F).rotation.x=-Math.PI/2;blood(g,.02,.6,.2,.16,.2,Math.PI/2)}
  {const g=armas.cajado;seg(g,[0,-.55,0],[.015,.2,0],.02,.026,0x3a281a);seg(g,[.015,.2,0],[-.012,.72,0],.026,.03,0x4a3422);for(let i=0;i<3;i++){const a=i*2.09;seg(g,[-.012,.72,0],[Math.cos(a)*.09,.86,Math.sin(a)*.09],.018,.012,0x4a3422);seg(g,[Math.cos(a)*.09,.86,Math.sin(a)*.09],[Math.cos(a)*.02,.98,Math.sin(a)*.02],.012,.003,0x4a3422)}

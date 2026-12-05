@@ -116,3 +116,5 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - Expansão sandbox/survival/RPG (documento do usuário com 18 itens), feita por etapas. **Etapa 1 pronta**: ilha/dados.js (balanceamento e dados: raridades, traços, materiais, saque, receitas, atributos, corrupção, Lua de Sangue) e ilha/rpg.js (lógica, tela da mochila com tecla O). Save em h.dados.rpg.
 - **Etapa 2 pronta**: ilha/equip.js (peças com raridade, atributos sorteados, conjuntos, encantos, melhoria +10, durabilidade/reparo, desmonte, poderes lendários/abissais, quedas no chão). Dados em dados.js; save em h.dados.eq; aba Equipamentos na mochila.
 - Próximas etapas: magias por escola e captura avançada/bestiário; companheiros com funções, evolução e fusão; IAs especiais e mais eventos; exploração; construção e defesa; bosses; penalidade de morte.
+
+- **v16**: heroi comeca de maos vazias (ARMAS maos/faca/pau/taco no chao); lanterna so quando equipada (F), mao esquerda; Q arma na direita, 1-9 magia na mao direita com brilho (Passo brilha nos pes); V alterna ombros e primeira pessoa. Heroi e espelhado (raiz.scale.x=-1 em posar).

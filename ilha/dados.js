@@ -51,7 +51,7 @@ const BALANCO={
 // ---------- equipamentos ----------
 // base: [nome, lugar, atributo principal, valor comum, conjunto]
 const PECAS={
- facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
+ faca:['Faquinha','arma','dano',0],pau:['Pedaço de pau','arma','dano',0],taco:['Bastão de beisebol','arma','dano',0],facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
  capuz_cacador:['Capuz de Caçador','cabeca','crit',.02,'cacador'],couro_cacador:['Gibão de Caçador','peito','defesa',.05,'cacador'],botas_cacador:['Botas de Caçador','botas','vel',.025,'cacador'],
  mascara_coveiro:['Máscara de Coveiro','cabeca','vida',12,'coveiro'],casaco_coveiro:['Casaco de Coveiro','peito','vida',22,'coveiro'],botas_coveiro:['Coturnos de Coveiro','botas','defesa',.03,'coveiro'],
  veu_vigilia:['Véu da Vigília','cabeca','mana',14,'vigilia'],manto_vigilia:['Manto da Vigília','peito','espirito',.1,'vigilia'],sandalias_vigilia:['Sandálias da Vigília','botas','mana',10,'vigilia'],

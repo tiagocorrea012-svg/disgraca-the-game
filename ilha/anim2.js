@@ -18,7 +18,7 @@ function embalo(b,dt,vel,w,c){const rg=b.rg,m=b.h.matrixWorld.elements,ry=Math.a
  const giro=b.ryAnt===undefined?0:clamp(Math.atan2(Math.sin(ry-b.ryAnt),Math.cos(ry-b.ryAnt))/s,-9,9),acel=b.vAnt===undefined?0:clamp((Math.min(vel,9)-b.vAnt)/s,-30,30);
  b.ryAnt=ry;b.vAnt=Math.min(vel,9);b.curva=(b.curva||0)+(giro-(b.curva||0))*(1-Math.exp(-dt*6));b.arranco=(b.arranco||0)+(acel-(b.arranco||0))*(1-Math.exp(-dt*5));
  const lado=clamp(b.curva*.032,-.17,.17)*w*(.5+c),frente=clamp(b.arranco*.016,-.2,.22);
- b.eixo.rotation.z-=lado;rg.spine.rotation.z+=lado*.35;rg.head.rotation.z+=lado*.45;rg.head.rotation.y+=clamp(b.curva*.05,-.35,.35)*w;
+ b.eixo.rotation.z-=lado;const e_=b.espelho?-1:1;rg.spine.rotation.z+=lado*.35*e_;rg.head.rotation.z+=lado*.45*e_;rg.head.rotation.y+=clamp(b.curva*.05,-.35,.35)*w*e_;
  rg.spine.rotation.x+=frente;rg.head.rotation.x-=frente*.6;rg.armL.sh.rotation.x+=frente*.8;rg.armR.sh.rotation.x+=frente*.8}
 
 // pulo: impulso esticado, encolhe no alto, pernas buscam o chão na descida e o corpo absorve a chegada
@@ -78,6 +78,12 @@ function baque(b){const rg=b.rg,k=Math.sin(b.tranco/.32*Math.PI),l=b.combo%2?1:-
  rg.legL.kn.rotation.x+=.4*k;rg.legR.kn.rotation.x+=.25*k;rg.legL.hp.rotation.x-=.25*k;rg.legR.hp.rotation.x+=.18*k}
 
 // arma: na mão durante o perigo; passado o susto, o braço leva às costas
+// mãos do sobrevivente: soltas ao lado do corpo; só sobem quando há luz, arma ou magia nelas
+function maosDoHeroi(b,dt,op){const rg=b.rg,vai=(k,q,v)=>b[k]=(b[k]||0)+((q?1:0)-(b[k]||0))*(1-Math.exp(-dt*v)),mix=(o,e,v,k)=>o.rotation[e]+=(v-o.rotation[e])*k;
+ const l=vai('mLuz',op.luzNaMao,3.4),a=vai('mArma',op.armado,9),m=vai('mMagia',op.magiaNaMao,7),L=rg.armL,D=rg.armR;
+ if(l>.01){mix(L.sh,'x',op.olhos?-1.05:-.55,l);mix(L.sh,'z',op.olhos?-.2:-.06,l);mix(L.el,'x',op.olhos?-.6:-1.05,l)}
+ if(a>.01){if(op.olhos){mix(D.sh,'x',-1.08,a);mix(D.sh,'z',.2,a);mix(D.el,'x',-.72,a)}else{D.sh.rotation.x+=.14*a;D.el.rotation.x-=.3*a;D.sh.rotation.z-=.14*a}}
+ if(m>.01){mix(D.sh,'x',op.olhos?-1.38:-.5,m);mix(D.sh,'z',op.olhos?.24:.5,m);mix(D.el,'x',op.olhos?-.34:-.95,m);mix(D.hn,'x',-.25,m)}}
 function coldre(b,dt,op){const rg=b.rg,quer=!!op.guardada;
  if(b.gAlvo===undefined){b.gAlvo=b.gAtual=quer}
  if(quer!==b.gAlvo){b.gAlvo=quer;b.saca=.42}

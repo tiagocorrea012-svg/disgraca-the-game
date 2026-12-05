@@ -74,7 +74,9 @@ const visual=Object.assign({quem:0,blusa:1,short:0},salvo&&salvo.visual);
 const heroi=new THREE.Group();scene.add(heroi);
 const magiaMao=new THREE.PointLight(CIANO,0,5);magiaMao.position.set(.3,1.3,.55);heroi.add(magiaMao);
 const orbe=new THREE.Mesh(new THREE.IcosahedronGeometry(.09,1),new THREE.MeshBasicMaterial({color:0xd5fbff}));orbe.position.copy(magiaMao.position);orbe.visible=false;heroi.add(orbe);
-const fazerHeroi=()=>enxugar(boneco(sobrevivente({blusa:BLUSAS[visual.blusa],short:SHORTS[visual.short],fem:PERSONAGENS[visual.quem].fem}),'heroi'));
+const fazerHeroi=()=>{const b=boneco(sobrevivente({blusa:BLUSAS[visual.blusa],short:SHORTS[visual.short],fem:PERSONAGENS[visual.quem].fem}),'heroi');
+ // braços soltos: o que sobe as mãos é a animação, conforme o que se segura
+ for(const[o,r]of b.juntas){if(o===b.rg.armL.sh)r.set(.04,0,-.1);else if(o===b.rg.armR.sh)r.set(.04,0,.1);else if(o===b.rg.armL.el||o===b.rg.armR.el)r.set(-.16,0,0)}return enxugar(b)};
 let eu=null,modeloP=null;
 function vestir(){if(modeloP){palco.remove(modeloP.h);remover(modeloP)}modeloP=fazerHeroi();modeloP.h.position.y=.2;palco.add(modeloP.h)}
 function encarnar(){if(eu){heroi.remove(eu.h)}eu=fazerHeroi();heroi.add(eu.h)}
@@ -82,25 +84,27 @@ function encarnar(){if(eu){heroi.remove(eu.h)}eu=fazerHeroi();heroi.add(eu.h)}
 const lamparina=new THREE.PointLight(0xff9d45,2,15,1.6),facho=new THREE.SpotLight(0xffc684,2.3,27,.52,.7,1.3);scene.add(lamparina,facho,facho.target);
 const halo=fumaca(scene,0,0,0,1,.22,0xff9a3c);halo.material.blending=THREE.AdditiveBlending;halo.material.fog=false;halo.scale.set(.85,.85,1);
 const _lp=new THREE.Vector3();
-function iluminar(){const l=eu.raiz.userData.lampiao,on=!J.apagada;const lant=eu.raiz.userData.lanterna,mod=J.luz==='lanterna';lant.visible=mod;l.no.visible=!mod;J.apagadaK+=((on?1:0)-J.apagadaK)*.2;const ak=J.apagadaK;l.luz.visible=l.chama.visible=on;halo.visible=!mod&&eu.raiz.visible;
+function iluminar(){const l=eu.raiz.userData.lampiao,on=!J.apagada;const lant=eu.raiz.userData.lanterna,mod=J.luz==='lanterna';J.apagadaK+=((on?1:0)-J.apagadaK)*.07;const ak=J.apagadaK;lant.visible=mod&&ak>.2;l.no.visible=!mod&&ak>.2;l.luz.visible=l.chama.visible=on;halo.visible=!mod&&eu.raiz.visible&&ak>.05;
  const tremor=1+Math.sin(t*13)*.05+Math.sin(t*7.3)*.045+(Math.sin(t*1.7)>.985?-.3:0);
  const falha=1-J.tens*Math.max(0,Math.sin(t*37)*Math.sin(t*11.3))*.55;
  if(mod){heroi.updateMatrixWorld(true);_mira.set(Math.sin(yaw)*Math.cos(pitch-.1),-Math.sin(pitch-.1)-.05,Math.cos(yaw)*Math.cos(pitch-.1)).normalize();
-  if(!J.rolar){lant.parent.getWorldQuaternion(_q).invert();lant.quaternion.setFromUnitVectors(_baixo,_mira.clone().applyQuaternion(_q))}lant.updateWorldMatrix(false,true);lant.localToWorld(_lp.set(0,-.2,0))}
+  if(!J.rolar){lant.quaternion.setFromUnitVectors(_baixo,_mira.clone().transformDirection(_mi.copy(lant.parent.matrixWorld).invert()))}lant.updateWorldMatrix(false,true);lant.localToWorld(_lp.set(0,-.2,0))}
  else l.chama.getWorldPosition(_lp);
  halo.position.copy(_lp);foco.position.copy(_lp);foco.target.position.copy(_lp).addScaledVector(_mira,10);foco.intensity=mod?2.1*ak*falha:0;if(foco.castShadow!==Q.foco)foco.castShadow=Q.foco;
  cones.forEach(m=>{m.visible=mod&&ak>.02;m.position.copy(_lp);m.quaternion.setFromUnitVectors(_baixo,_mira);m.material.opacity=m.userData.op*ak*falha*(1-(J.fpK||0)*.75)});brilhoLente.position.copy(_lp);brilhoLente.material.opacity=mod?.2*ak*falha:0;
  lamparina.position.set(_lp.x+Math.sin(heroi.rotation.y)*.8,_lp.y+.9,_lp.z+Math.cos(heroi.rotation.y)*.8);lamparina.color.setHex(mod?0x8a80c8:0xff9a58);lamparina.intensity=(mod?.42:.95*tremor)*ak;halo.material.opacity=.12*tremor*ak;
  // de dia a luz da mão quase não se nota
  {const k=(1-.68*(scene.userData.dia||0))*(scene.userData.dentro?.62:1);lamparina.intensity*=k;foco.intensity*=k;halo.material.opacity*=k;brilhoLente.material.opacity*=k;for(const m of cones)m.material.opacity*=k}
+ // mesmo de mãos vazias dá para enxergar o chão em volta
+ {const m=.3*(1-ak)*(1-(scene.userData.dia||0));if(lamparina.intensity<m){lamparina.intensity=m;lamparina.color.setHex(0x8a90c0)}}
  facho.position.set(heroi.position.x,heroi.position.y+1.6,heroi.position.z);facho.target.position.set(heroi.position.x+Math.sin(yaw)*9,heroi.position.y+.5-pitch*2,heroi.position.z+Math.cos(yaw)*9);facho.intensity=mod?0:1.5*tremor*ak}
-function alternarLampiao(){J.apagada=!J.apagada;som.tocar('lanterna');aviso(J.apagada?'Luz apagada':'Luz acesa',1.5)}
+function alternarLampiao(){J.apagada=!J.apagada;som.tocar('lanterna');aviso(J.apagada?'Luz guardada':(J.luz==='lanterna'?'Lanterna em mãos':'Lampião em mãos'),1.5)}
 function trocarLuz(){J.luz=J.luz==='lanterna'?'lampiao':'lanterna';J.apagada=false;som.tocar('lanterna');aviso(J.luz==='lanterna'?'Lanterna de mão':'Lampião antigo',1.8)}
 // lanterna de mão: facho estreito com sombra, que treme e falha quando algo chega perto
 const foco=new THREE.SpotLight(0xd6d2ff,0,36,.47,.65,1.05);foco.castShadow=true;foco.shadow.mapSize.set(1024,1024);foco.shadow.bias=-.0015;scene.add(foco,foco.target);
 const texFacho=texturaCanvas(64,(g,n)=>{const q=g.createLinearGradient(0,0,0,n);q.addColorStop(0,'#fff');q.addColorStop(.35,'#555');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,n,n)});
 const cones=[[1.5,.05],[.8,.065]].map(([r,op])=>{const g=new THREE.CylinderGeometry(.04,r,9,18,1,true);g.translate(0,-4.5,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xbcd4ff,alphaMap:texFacho,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));m.userData.op=op;m.frustumCulled=false;scene.add(m);return m});
-const brilhoLente=aura(scene,0,0,0,.55,0xd8e8ff,0),_mira=new THREE.Vector3(),_baixo=new THREE.Vector3(0,-1,0),_q=new THREE.Quaternion();
+const brilhoLente=aura(scene,0,0,0,.55,0xd8e8ff,0),_mira=new THREE.Vector3(),_baixo=new THREE.Vector3(0,-1,0),_q=new THREE.Quaternion(),_mi=new THREE.Matrix4();
 // palco do menu
 palco.background=new THREE.Color(0x0d0a1a);palco.fog=new THREE.FogExp2(0x0d0a1a,.065);
 palco.add(new THREE.HemisphereLight(0xaca0e0,0x120c1e,.75));{const l=new THREE.DirectionalLight(0xe8f4f6,.8);l.position.set(2,4,4);palco.add(l);const k=new THREE.PointLight(CIANO,1.6,8);k.position.set(-2,2,-1.5);palco.add(k)}
@@ -110,7 +114,7 @@ for(let i=0;i<16;i++)fumP.push(fumaca(palco,R(-4,4),R(.1,.35),R(.5,1.7),R(1.6,2.
 for(let i=0;i<22;i++){const x=R(-11,11),z=R(-14,-5),H=R(5,9);add(palco,prism(.06,.2,H,5),0x0e1416,x,H/2,z).rotation.z=R(-.08,.08)}
 vestir();encarnar();
 
-const J={vida:100,mana:100,vigor:100,sab:1,lidos:0,essencia:0,conj:0,ler:0,alvo:null,travaConj:false,exausto:false,dorT:0,vel:new THREE.Vector2(),rolar:0,rolDir:[0,1],cura:0,geral:0,atq:0,melhoria:{poder:0},dons:{dano:0,pressa:0,custo:0,mana:0,vida:0},escolhas:0,adm:false,atrVida:0,atrMana:0,fisico:1,arcano:1,passo:1,esquiva:0,critico:.04,defesa:0,captura:0,almaDano:1,regenMana:1,percepcao:1,armaK:1,espinhos:0,nivel:1,xp:0,alt:0,vy:0,almaSel:0,nome:'',id:null,armas:['facao'],arma:'facao',magia:0,pocoes:2,recargas:{},escudo:0,escudoT:0,salto:null,combo:0,comboT:0,fila:false,tens:0,passoF:0,agua:false,luz:'lanterna',apagadaK:1};
+const J={vida:100,mana:100,vigor:100,sab:1,lidos:0,essencia:0,conj:0,ler:0,alvo:null,travaConj:false,exausto:false,dorT:0,vel:new THREE.Vector2(),rolar:0,rolDir:[0,1],cura:0,geral:0,atq:0,melhoria:{poder:0},dons:{dano:0,pressa:0,custo:0,mana:0,vida:0},escolhas:0,adm:false,atrVida:0,atrMana:0,fisico:1,arcano:1,passo:1,esquiva:0,critico:.04,defesa:0,captura:0,almaDano:1,regenMana:1,percepcao:1,armaK:1,espinhos:0,nivel:1,xp:0,alt:0,vy:0,almaSel:0,nome:'',id:null,armas:['maos'],arma:'maos',modo:'arma',apagada:true,magia:0,pocoes:2,recargas:{},escudo:0,escudoT:0,salto:null,combo:0,comboT:0,fila:false,tens:0,passoF:0,agua:false,luz:'lanterna',apagadaK:0};
 const xpHeroi=()=>60+J.nivel*40;
 const maxVida=()=>100+(J.sab-1)*8+(J.nivel-1)*6+J.dons.vida*20+J.atrVida,maxMana=()=>100+J.melhoria.poder*10+J.dons.mana*25+J.atrMana;
 const almas=[];
@@ -119,7 +123,7 @@ function salvar(){if(DEMO||!J.comecou||!J.id)return;const h=herois.lista.find(x=
  const pos=J.chegada>0&&h.dados?h.dados.pos:{x:heroi.position.x,z:heroi.position.z,yaw};h.dados=({v:2,pos,nivel:J.nivel,xp:J.xp,visual,sab:J.sab,lidos:tomos.map(k=>k.lido),essencia:J.adm?J.essReal:J.essencia,melhoria:J.melhoria,dons:J.dons,escolhas:J.escolhas,armas:J.armas,arma:J.arma,magia:J.magia,pocoes:J.pocoes,luz:J.luz,rpg:rpg.salvar(),eq:equip.salvar(),almas:almas.map(a=>({rar:a.rar|0,tipo:a.tipo,nome:a.nome,nivel:a.nivel,xp:a.xp,vida:a.vida}))});guardar.gravar(HEROIS,herois)}
 function ganharHeroi(q){J.xp+=q;while(J.xp>=xpHeroi()){J.xp-=xpHeroi();J.nivel++;rpg.subiuNivel();J.vida=maxVida();som.tocar('nivel');selar(heroi.position.x,heroi.position.z,1.8,1.6);aviso((J.nome||'Você')+' alcançou o nível '+J.nivel,3)}pintar()}
 function carregar(d){if(!d)return;J.nivel=d.nivel||1;J.xp=d.xp||0;J.sab=d.sab||1;J.essencia=d.essencia||0;{const v=d.melhoria||{};J.melhoria={poder:v.poder!==undefined?v.poder|0:Math.min(10,(v.captura|0)+(v.mana|0)+(v.vinculo|0))}}J.dons={dano:0,pressa:0,custo:0,mana:0,vida:0};Object.assign(J.dons,d.dons);J.escolhas=d.escolhas|0;(d.lidos||[]).forEach((l,i)=>{const k=tomos[i];if(k&&l)apagarTomo(k,true)});J.lidos=tomos.filter(k=>k.lido).length;
- J.armas=(d.armas||['facao']).filter(k=>ARMAS[k]);if(!J.armas.length)J.armas=['facao'];J.arma=J.armas.includes(d.arma)?d.arma:J.armas[0];J.magia=d.magia||0;if(d.pocoes!=null)J.pocoes=d.pocoes;if(d.luz)J.luz=d.luz;
+ J.armas=(d.armas||['maos']).filter(k=>ARMAS[k]);if(!J.armas.includes('maos'))J.armas.unshift('maos');J.modo='arma';J.apagada=true;J.arma=J.armas.includes(d.arma)?d.arma:J.armas[0];J.magia=d.magia||0;if(d.pocoes!=null)J.pocoes=d.pocoes;if(d.luz)J.luz=d.luz;
  equip.carregar(d.eq);rpg.carregar(d.rpg);almas.length=0;for(const a of d.almas||[])if(TIPOS[a.tipo]){const rar=Math.max(0,Math.min(5,a.rar|0)),max=vidaMax(a.tipo,a.nivel,rar);almas.push({rar,tipo:a.tipo,nome:a.nome,nivel:a.nivel,xp:a.xp,max,vida:Math.min(a.vida,max),ent:null,recarga:0})}J.vida=maxVida();J.mana=maxMana()}
 function administrar(){J.adm=!J.adm;if(J.adm){J.essReal=J.essencia;J.essencia=9999}else J.essencia=J.essReal;$('#adm').hidden=!J.adm;aviso(J.adm?'Modo administrador ligado · tudo infinito':'Modo administrador desligado',3);pintar()}
 const seloAlvo=pentagrama(1.5);seloAlvo.visible=false;scene.add(seloAlvo);
@@ -181,9 +185,10 @@ function pintarCriar(){const cores=(l,k)=>l.map((c,i)=>`<button class="cor ${vis
  $('#quem').innerHTML=PERSONAGENS.map((p,i)=>`<button class="botao ${visual.quem===i?'on':''}" data-k="quem" data-i="${i}">${p.nome}</button>`).join('');
  $('#blusas').innerHTML=cores(BLUSAS,'blusa');$('#shorts').innerHTML=cores(SHORTS,'short')}
 $('#criar').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;visual[b.dataset.k]=+b.dataset.i;vestir();pintarCriar();materializar(palco,modeloP.raiz,'surge',.8)});
-function comecar(pos){if(!J.id&&!DEMO){const nome=($('#nomeHeroi').value||'').trim().slice(0,18)||'Sobrevivente '+(herois.lista.length+1);J.id='h'+Date.now().toString(36);J.nome=nome;herois.lista.push({id:J.id,nome,visual:Object.assign({},visual),nivel:1,quando:Date.now()});herois.ativo=J.id}
+function comecar(pos){if(!J.id&&!DEMO){const nome=($('#nomeHeroi').value||'').trim().slice(0,18)||'Sobrevivente '+(herois.lista.length+1);J.id='h'+Date.now().toString(36);J.nome=nome;herois.lista.push({id:J.id,nome,visual:Object.assign({},visual),nivel:1,quando:Date.now()});herois.ativo=J.id;J.armas=['maos'];J.arma='maos';J.modo='arma';J.apagada=true;J.novo=true}
+ if(DEMO&&J.armas.length<2){J.armas=['maos','facao'];J.arma='facao';J.apagada=false}
  J.comecou=true;bikes.reiniciar();encarnar();bikes.vestir(eu);magia.sincronizar();const ok=!!(pos&&pisavel(pos.x,pos.z)),x=ok?pos.x:0,z=ok?pos.z:3.4;heroi.position.set(x,chaoDe(x,z),z);J.chao=heroi.position.y;yaw=ok&&pos.yaw!=null?pos.yaw:Math.PI;heroi.rotation.y=yaw;camYaw=yaw;pitch=.2;ir('jogo');
- selar(x,z,1.4,SURGIR+.8);materializar(scene,eu.raiz,'surge',SURGIR);J.chegada=SURGIR;aviso(ok?'De volta à ilha, '+J.nome:'A capela é seu porto seguro',4);salvar()}
+ selar(x,z,1.4,SURGIR+.8);materializar(scene,eu.raiz,'surge',SURGIR);J.chegada=SURGIR;aviso(J.novo?'Você está de mãos vazias · há uma faca perto da capela · F pega a lanterna':ok?'De volta à ilha, '+J.nome:'A capela é seu porto seguro',J.novo?7:4);J.novo=false;salvar()}
 function abrirCriar(){ir('criar');pintarCriar();materializar(palco,modeloP.raiz,'surge',1.4)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function pintarHerois(){$('#listaHerois').innerHTML=herois.lista.slice().sort((a,b)=>(b.quando||0)-(a.quando||0)).map(h=>{const d=h.dados||{};return`<li><img src="${retrato('heroi')}" alt=""><div class="info">${esc(h.nome)}<div class="rotulo">Nível ${d.nivel||h.nivel||1} · sabedoria ${d.sab||1} · ${(d.almas||[]).length} almas</div></div><button class="botao" data-j="${h.id}">Jogar</button><button class="botao fraco" data-x="${h.id}">Apagar</button></li>`}).join('')||'<li class="rotulo">Nenhum sobrevivente ainda</li>'}
@@ -217,7 +222,7 @@ addEventListener('keydown',e=>{const k=e.code;
  if(k==='KeyO'){if(!e.repeat){if(tela==='jogo')rpg.abrir();else if(tela==='mochila')ir('jogo')}return}
  if(tela==='saber'){if(/^(Digit|Numpad)[1-3]$/.test(k)&&!e.repeat)escolherDom(+k.slice(-1)-1);return}
  if(tela!=='jogo')return;if(k==='KeyU'&&!e.repeat)administrar();if(k==='KeyJ'&&!e.repeat&&J.adm)sustos.forcar();if(k==='KeyK'&&!e.repeat&&J.adm)relogioIlha.avancar(3);if(k==='KeyF'&&!e.repeat)alternarLampiao();if(e.ctrlKey)e.preventDefault();if(k==='Space'){e.preventDefault();if(!e.repeat)pular()}if((k==='ControlLeft'||k==='ControlRight')&&!e.repeat)rolar();if(k==='KeyE'&&!e.repeat)interagir();if(k==='KeyB'&&!e.repeat)bikes.buzinar();if(k==='KeyN'&&!e.repeat)voz.alternar();
- if(!e.repeat){if(k==='KeyL')trocarLuz();if(k==='KeyQ')magia.trocar();if(k==='KeyH')magia.beber();if(k==='KeyC')agachar();if(k==='KeyP')J.calmo=J.calmo>4.5?0:99;if(k==='KeyZ')magia.girar(-1);if(k==='KeyG')magia.lancar();if(k==='KeyV')J.lado=-(J.lado||1);if(k==='KeyX')usarFilme(!filme);if(k==='KeyM')aviso(som.alternar()?'Som desligado':'Som ligado',1.2)}
+ if(!e.repeat){if(k==='KeyL')trocarLuz();if(k==='KeyQ')magia.trocar();if(k==='KeyH')magia.beber();if(k==='KeyC')agachar();if(k==='KeyP')J.calmo=J.calmo>4.5?0:99;if(k==='KeyZ')magia.girar(-1);if(k==='KeyG')magia.lancar();if(k==='KeyV')trocarVisao();if(k==='KeyX')usarFilme(!filme);if(k==='KeyM')aviso(som.alternar()?'Som desligado':'Som ligado',1.2)}
  if(!e.repeat){if(/^(Digit|Numpad)[1-9]$/.test(k)){magia.escolher(+k.slice(-1)-1);pintar()}if(k==='KeyT')convocar(J.almaSel);if(k==='KeyY'&&almas.length){J.almaSel=(J.almaSel+1)%almas.length;aviso('Alma escolhida · '+almas[J.almaSel].nome+' (T convoca)',1.8);pintar()}}tecla[k]=true});
 // Ctrl rola: sem isto, Ctrl+W fecharia a aba no meio da corrida sem perguntar
 addEventListener('beforeunload',e=>{if(tela==='jogo'&&!DEMO){e.preventDefault();e.returnValue=''}});
@@ -231,6 +236,18 @@ addEventListener('mousemove',e=>{if(tela!=='jogo')return;let dx,dy;if(document.p
 function virar(h,v){yaw-=h;const fp=J.fpK>.5;pitch=clamp(pitch+v,fp?-.85:-.3,fp?1.15:.95)}
 // dentro das casas a visão passa para os olhos do sobrevivente (dá para voltar à câmera de fora na pausa)
 let visaoCasa=guardar.ler('disgraca.visao','olhos');
+let primeira=guardar.ler('disgraca.primeira',false)===true;
+function trocarVisao(){if(primeira){primeira=false;J.lado=1;aviso('Câmera no ombro direito',1.4)}else if((J.lado||1)>0){J.lado=-1;aviso('Câmera no ombro esquerdo',1.4)}else{J.lado=1;primeira=true;aviso('Primeira pessoa',1.4)}guardar.gravar('disgraca.primeira',primeira)}
+// o que as mãos (e os pés) mostram da magia escolhida
+const brilhoMao_=aura(scene,0,0,0,.42,0xff7a1a,0),brilhoPes=[0,1].map(()=>aura(scene,0,0,0,.5,0x80b0ff,0)),_mao=new THREE.Vector3();let soltaT=0,brilhoK=0,pesK=0;
+function brilhar(naMao,dt){const m=MAGIAS[J.magia],nosPes=m.id==='passo'&&J.magia<magia.liberadas()&&!J.bike;brilhoK+=((naMao?1:0)-brilhoK)*Math.min(1,dt*7);pesK+=((nosPes?1:0)-pesK)*Math.min(1,dt*6);soltaT-=dt;const solta=soltaT<=0;if(solta)soltaT=.075;
+ heroi.updateMatrixWorld(true);
+ brilhoMao_.material.opacity=brilhoK*(.8+Math.sin(t*17)*.12+Math.sin(t*29)*.08);brilhoMao_.visible=brilhoK>.02;
+ if(brilhoMao_.visible){eu.rg.armR.hn.localToWorld(_mao.set(0,-.09,.02));brilhoMao_.position.copy(_mao);brilhoMao_.material.color.setHex(m.cor);brilhoMao_.scale.setScalar((J.fpK>.5?.42:.62)*(1+Math.sin(t*11)*.1));
+  if(solta&&naMao){const frio=m.id==='gelo',raio=m.id==='raio',e=raio?1.3:.22;magia.particula(_mao.clone(),m.cor,R(.05,.12),R(.25,.55),new THREE.Vector3(R(-e,e),frio?R(-.55,-.15):raio?R(-e,e):R(.45,1),R(-e,e)))}
+  magiaMao.position.copy(heroi.worldToLocal(_mao))}
+ brilhoPes.forEach((s,i)=>{s.visible=pesK>.02;s.material.opacity=pesK*(.45+Math.sin(t*9+i*3)*.12);if(!s.visible)return;(i?eu.rg.legR:eu.rg.legL).ft.getWorldPosition(_mao);s.position.copy(_mao);if(solta&&Math.random()<.5)magia.particula(_mao.clone(),m.cor,R(.05,.1),R(.3,.6),new THREE.Vector3(R(-.25,.25),R(.15,.55),R(-.25,.25)))});
+ if(J.conj<=0&&J.cura<=0){magiaMao.color.setHex(m.cor);magiaMao.intensity=brilhoK*(1.15+Math.sin(t*19)*.2)}else{magiaMao.color.setHex(CIANO);magiaMao.position.set(.3,1.3,.55)}}
 {const b=document.createElement('button');b.type='button';b.className='botao fraco';b.id='visaoCasa';const p=()=>b.textContent='Dentro das casas: '+(visaoCasa==='olhos'?'1ª pessoa':'3ª pessoa');b.onclick=()=>{visaoCasa=visaoCasa==='olhos'?'fora':'olhos';guardar.gravar('disgraca.visao',visaoCasa);p()};$('#pausa').insertBefore(b,$('#continuar'));p()}
 const _olho=new THREE.Vector3(),_ver=new THREE.Vector3(),_cab=new THREE.Vector3();
 
@@ -242,7 +259,7 @@ const pisavel=(x,z)=>altura(x,z)>-1.8&&Math.hypot(x,z)<RAIO+7;
 const chaoDe=(x,z,y)=>{const h=casas.piso(x,z,y);return h!==null?h:Math.max(altura(x,z),-.72)};
 const volDe=p=>clamp(1-dist(p,heroi.position)/26,0,1),panDe=p=>{const dx=p.x-heroi.position.x,dz=p.z-heroi.position.z;return(-Math.cos(yaw)*dx+Math.sin(yaw)*dz)/(Math.hypot(dx,dz)||1)};
 const naCapela=p=>Math.abs(p.x)<6&&Math.abs(p.z)<8;
-function atacar(){if(J.rolar>0||J.chegada>0||J.bike||bikes.levantando)return;J.calmo=0;if(J.atq>0){J.fila=true;return}const A=ARMAS[J.arma];if(J.comboT<=0)J.combo=0;const[tp,dura]=GOLPES[J.combo];golpear(eu,tp,dura/A.ritmo);J.golpeN=J.combo;J.combo=(J.combo+1)%3;J.atq=eu.dura*.86;J.comboT=J.atq+.85;J.bater=true;J.fila=false;heroi.rotation.y=yaw;J.mirando=eu.dura;som.tocar('balanco',J.golpeN===2?1:.75)}
+function atacar(){if(J.rolar>0||J.chegada>0||J.bike||bikes.levantando)return;if(J.modo==='magia'&&MAGIAS[J.magia].id!=='passo')return magia.lancar();J.calmo=0;if(J.atq>0){J.fila=true;return}const A=ARMAS[J.arma];if(J.comboT<=0)J.combo=0;const[tp,dura]=GOLPES[J.combo];golpear(eu,tp,dura/A.ritmo);J.golpeN=J.combo;J.combo=(J.combo+1)%3;J.atq=eu.dura*.86;J.comboT=J.atq+.85;J.bater=true;J.fila=false;heroi.rotation.y=yaw;J.mirando=eu.dura;som.tocar('balanco',J.golpeN===2?1:.75)}
 function acertar(){const A=ARMAS[J.arma],i=J.golpeN,hp=heroi.position;if(A.tiro){som.tocar(i===2?'fogo':'salto',.6);magia.disparo(i,A.tiro);return}
  const forte=i===2||J.arma==='machado',alc=A.alcance+(i===2?.4:0),cone=i===1?0:i===2?.2:.35,q=A.dano[i]*(1+(J.sab-1)*.05)*J.fisico*J.armaK;let n=0;
  for(const e of[...selvagens]){const dx=e.h.position.x-hp.x,dz=e.h.position.z-hp.z,d=Math.hypot(dx,dz);if(d<alc&&!casas.separa(hp,e.h.position)&&(dx*Math.sin(heroi.rotation.y)+dz*Math.cos(heroi.rotation.y))/(d||1)>cone){const furtivo=J.agachado&&e.furia<=0&&!e.estado,critico=Math.random()<J.critico;const forca=(furtivo?q*2.2:q)*(critico?1.8:1);equip.golpe(e,forca);ferir(e,forca,null);if(furtivo||critico)aviso(furtivo?'Golpe furtivo':'Golpe crítico',1.5);magia.faiscasDe(e.h.position.clone().setY(e.h.position.y+1.1),forte);if(forte&&!e.estado){const k=.7/(d||1);e.h.position.x+=dx*k*.5;e.h.position.z+=dz*k*.5;e.tonto=Math.max(e.tonto||0,i===2?.7:.25)}if(++n>=(i?3:1))break}}
@@ -341,7 +358,7 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  const ax=hp.x,az=hp.z;if(J.bike){const sy=Math.sin(yaw),cy=Math.cos(yaw),gx=sy*f-cy*s,gz=cy*f+sy*s,n=Math.hypot(gx,gz)||1;J.vel.set(0,0);vx=vz=0;bikes.guiar(dt,quer?gx/n:0,quer?gz/n:0)}const nx=hp.x+vx*dt,nz=hp.z+vz*dt;if(pisavel(nx,nz)){hp.x=nx;hp.z=nz}if(J.salto){J.salto.t+=dt;const q=J.salto.t/.28,v=44*Math.sin(Math.min(1,q)*Math.PI)*dt,x=hp.x+J.salto.x*v,z=hp.z+J.salto.z*v;if(pisavel(x,z)){hp.x=x;hp.z=z}empurrar(hp,.35);magia.particula(new THREE.Vector3(hp.x+R(-.3,.3),hp.y+R(.2,1.6),hp.z+R(-.3,.3)),0x80b0ff,R(.3,.7),.55,new THREE.Vector3(0,.3,0));if(q>=1)J.salto=null}empurrar(hp,.35,J.alt>.45);if(J.alt>0){J.vy-=15.5*dt;J.alt+=J.vy*dt;if(J.alt<=0){J.alt=J.vy=0;som.tocar('aterrissa')}}hp.y=chaoDe(hp.x,hp.z,J.chao)+(naCapela(hp)?.06:0);J.chao=hp.y;hp.y+=J.alt;
  const vel=J.rolar?0:Math.hypot(hp.x-ax,hp.z-az)/Math.max(dt,1e-4);
  if(!J.rolar&&!J.bike&&J.fpK>.5&&!J.conj){J.recuo=quer&&f<0;J.girando=0;heroi.rotation.y=ang(heroi.rotation.y,yaw,dt*18)}
- else if(!J.rolar&&!J.bike){if(J.conj&&J.alvo)heroi.rotation.y=ang(heroi.rotation.y,Math.atan2(J.alvo.h.position.x-hp.x,J.alvo.h.position.z-hp.z),dt*12);else if(J.mirando>0)heroi.rotation.y=ang(heroi.rotation.y,yaw,dt*16);
+ else if(!J.rolar&&!J.bike){if(J.conj&&J.alvo)heroi.rotation.y=ang(heroi.rotation.y,Math.atan2(J.alvo.h.position.x-hp.x,J.alvo.h.position.z-hp.z),dt*12);else if(J.mirando>0||J.fpK>.5)heroi.rotation.y=ang(heroi.rotation.y,yaw,dt*16);
   // andando: as pernas seguem o passo; se o passo vai contra a mira, anda de costas
   else if(quer){const m=Math.atan2(J.vel.x,J.vel.y),r=Math.abs(volta(m-yaw));J.recuo=!correr&&r>(J.recuo?1.6:1.95);J.girando=0;heroi.rotation.y=ang(heroi.rotation.y,J.recuo?m+Math.PI:m,dt*11)}
   // parado: cabeça e tronco olham; passou do limite, as pernas giram atrás
@@ -370,7 +387,7 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
   if(J.conj>=TEMPO_CONJ){J.conj=0;J.travaConj=true;capturar(a)}}
  else{J.conj=0;if(querConj&&!J.travaConj)dica=almas.length>=MAX_ALMAS?'Grimório cheio':!J.alvo?'Mire em uma criatura':!capturavel(J.alvo)?'Ela não se deixa prender assim · afaste-se':'Mana insuficiente'}
  if(!querConj)J.travaConj=false;
- const conj=J.conj>0;magiaMao.intensity=conj?2.4+Math.sin(t*22)*.5:J.cura>0?2:0;orbe.visible=conj;orbe.scale.setScalar(.6+J.conj+Math.sin(t*18)*.15);
+ const conj=J.conj>0;if(conj||J.cura>0)magiaMao.intensity=conj?2.4+Math.sin(t*22)*.5:2;orbe.visible=conj;orbe.scale.setScalar(.6+J.conj+Math.sin(t*18)*.15);
  seloAlvo.visible=conj;faiscas.forEach((m,i)=>{m.visible=conj;if(!conj)return;const q=(i/30+t*1.1)%1,a=J.alvo.h.position,w=Math.sin(q*Math.PI)*.4;
   m.position.set(hp.x+(a.x-hp.x)*q+Math.sin(t*8+i*.9)*w,hp.y+1.35+(a.y-.25-hp.y)*q+Math.cos(t*9+i*1.7)*w,hp.z+(a.z-hp.z)*q+Math.sin(t*6+i*2.3)*w);m.rotation.set(t*7+i,t*5,0)});
  if(conj){const a=J.alvo.h.position,p=J.conj/TEMPO_CONJ;seloAlvo.position.set(a.x,altura(a.x,a.z)+.13,a.z);seloAlvo.rotation.y=t*(1+p*4);const r=TIPOS[J.alvo.tipo][7]*(1.7-p*.6);seloAlvo.scale.set(r,1,r)}
@@ -379,7 +396,9 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  J.olhar=J.bike||bikes.levantando||J.rolar>0||J.ler>0||J.conj>0||J.atq>0||J.chegada>0?null:{rel:volta(yaw-heroi.rotation.y),pitch,luz:!J.apagada&&J.luz==='lanterna'};
  // passado o perigo, a arma volta para as costas (P guarda ou saca na hora)
  J.calmo=J.atq>0||J.comboT>0||J.tens>.42?0:(J.calmo||0)+dt;
- posar(eu,t,dt,{vy:J.vy,guardada:J.calmo>4.5,arma:J.arma,olhar:J.olhar,giro:J.girando,re:J.recuo,agachado:J.agachado,vel:J.bike?0:vel,bike:J.bike||bikes.levantando?1:0,corre:correr?1:0,pulo:Math.min(1,J.alt*2.4),conj:J.conj,ler:J.ler,rolar:J.rolar});
+ const semArma=J.modo==='magia'||J.arma==='maos',guardada=J.modo==='magia'||J.calmo>4.5,naMagia=J.modo==='magia'&&MAGIAS[J.magia].id!=='passo'&&!J.bike&&J.ler<=0;
+ posar(eu,t,dt,{vy:J.vy,guardada,arma:J.arma,luzNaMao:!J.apagada,armado:!guardada&&!semArma,magiaNaMao:naMagia&&J.atq<=0,olhos:J.fpK>.5,olhar:J.olhar,giro:J.girando,re:J.recuo,agachado:J.agachado,vel:J.bike?0:vel,bike:J.bike||bikes.levantando?1:0,corre:correr?1:0,pulo:Math.min(1,J.alt*2.4),conj:J.conj,ler:J.ler,rolar:J.rolar});
+ brilhar(naMagia,dt);
  if(J.bike)bikes.pose(eu,J.bike,t);else{eu.h.rotation.z=0;if(bikes.levantando)bikes.poseErguer(eu,bikes.levantando,t)}
  // as duas mãos ficam no guidão: a arma volta para a mochila
  {const a=eu.raiz.userData.armas;if(a&&a[J.arma])a[J.arma].visible=!(J.bike||bikes.levantando)}
@@ -453,12 +472,13 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  // dentro das casas a câmera não atravessa parede: só sai pelo vão da porta aberta
  if(emCasa){const c=emCasa,l=casas.local(c,camera.position),mu=c.w/2-.22,mv=c.d/2-.22;const u=Math.max(-mu,Math.min(mu,l.u)),v=Math.max(-mv,Math.min(c.aberta&&Math.abs(l.u)<.55?c.d/2+1:mv,l.v));const q=c.mundo(u,v);camera.position.x=q.x;camera.position.z=q.z;const perto=2.8-Math.hypot(q.x-hp.x,q.z-hp.z);if(perto>0)camera.position.y+=perto*.6}
  // primeira pessoa: a câmera desliza até os olhos ao entrar numa casa
- const naPele=visaoCasa==='olhos'&&!!emCasa&&!J.bike&&J.chegada<=0;casas.primeira=visaoCasa==='olhos';
+ const naPele=(primeira||(visaoCasa==='olhos'&&!!emCasa))&&!J.bike&&J.chegada<=0;casas.primeira=primeira||visaoCasa==='olhos';
  J.fpK=(J.fpK||0)+((naPele?1:0)-(J.fpK||0))*(1-Math.exp(-dt*7));if(J.fpK<.5)pitch=clamp(pitch,-.3,.95);
  _ver.copy(alvoCam);
  if(J.fpK>.002){const k=suave(clamp(J.fpK,0,1));heroi.updateMatrixWorld(true);eu.rg.head.getWorldPosition(_cab);
   const h=J.rolar>0?.8:clamp(_cab.y-hp.y+.1,.7,1.8);J.olhoY=J.olhoY===undefined||J.fpK<.05?h:J.olhoY+(h-J.olhoY)*(1-Math.exp(-dt*16));
-  const pf=camPitch-.14;_olho.set(hp.x+Math.sin(camYaw)*.17,hp.y+J.olhoY,hp.z+Math.cos(camYaw)*.17);camera.position.lerp(_olho,k);
+  const pf=camPitch-.14;// os olhos acompanham a cabeça: no golpe o tronco avança e a câmera vai junto, sem entrar no peito
+  const fx=J.rolar>0?hp.x:_cab.x,fz=J.rolar>0?hp.z:_cab.z,frente=.17+(J.atq>0?.14:0);J.olhoF=(J.olhoF===undefined?frente:J.olhoF+(frente-J.olhoF)*Math.min(1,dt*14));_olho.set(fx+Math.sin(camYaw)*J.olhoF,hp.y+J.olhoY,fz+Math.cos(camYaw)*J.olhoF);camera.position.lerp(_olho,k);
   _olho.x+=Math.sin(camYaw)*Math.cos(pf)*3;_olho.y-=Math.sin(pf)*3;_olho.z+=Math.cos(camYaw)*Math.cos(pf)*3;_ver.lerp(_olho,k)}
  eu.rg.head.visible=!(J.fpK>.55);{const n=J.fpK>.5?.05:.1;if(camera.near!==n){camera.near=n;camera.updateProjectionMatrix()}}
  camera.lookAt(_ver);{// câmera na mão: respiração do operador, passos e tremor
