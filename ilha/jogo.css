@@ -277,3 +277,8 @@ body.filme:has(#hud:not([hidden])) #camera{opacity:.35}
 #mcorpo li .rotulo{letter-spacing:.03em;text-transform:none;font-size:12px}
 #mcorpo li.peca,#mcorpo li.detalhe{border-left:3px solid var(--rar);padding-left:10px}#mcorpo li.peca .info{cursor:pointer}#mcorpo li.peca.aberta{border-bottom:0}
 #mcorpo li.detalhe{background:rgba(10,6,22,.6)}#mcorpo li.detalhe p{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}#mcorpo li em{font-style:normal}
+
+/* rito diário */
+#rito{position:absolute;left:22px;top:300px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#d9d2ea;text-shadow:0 1px 3px #000;max-width:250px;pointer-events:none}
+#rito b{color:#ffb45a;letter-spacing:.06em}#rito .ok{color:#8ff0a0}#rito .falta{opacity:.85}#rito .pena{color:#ff6a70;font-weight:700}
+@media (max-height:600px){#rito{top:210px;font-size:11px}}
