@@ -237,6 +237,21 @@ function virar(h,v){yaw-=h;const fp=J.fpK>.5;pitch=clamp(pitch+v,fp?-.85:-.3,fp?
 // dentro das casas a visão passa para os olhos do sobrevivente (dá para voltar à câmera de fora na pausa)
 let visaoCasa=guardar.ler('disgraca.visao','olhos');
 let primeira=guardar.ler('disgraca.primeira',false)===true;
+// troca de cenário sem corte: o quadro antigo fica por cima e se desmancha sobre o novo
+let cine=null;const camCine=new THREE.PerspectiveCamera(40,1,.1,400),luzCine=new THREE.HemisphereLight(0x9098d0,0x201428,0);scene.add(luzCine);
+const telaCine=document.createElement('div');telaCine.id='cine';telaCine.innerHTML='<i></i><i></i><p><b></b><span></span></p>';document.body.appendChild(telaCine);
+// ângulo de fora com menos coisa na frente da casa
+function planoDe(c){const f=c.mundo(0,c.d/2+1),frente=Math.atan2(f.x-c.x,f.z-c.z);let melhor=frente,menos=1e9;
+ for(const d of[.35,-.35,.7,-.7,1.1,-1.1]){const a=frente+d;let n=Math.abs(d)*.5;for(const o of obstaculos){if(o.off||o.parede)continue;const dx=o.x-c.x,dz=o.z-c.z,s=dx*Math.sin(a)+dz*Math.cos(a);if(s>Math.max(c.w,c.d)*.7&&s<18&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<1.8)n++}if(n<menos){menos=n;melhor=a}}return melhor}
+// a ilha se mexeu: o quadro antigo se desmancha numa tomada de fora do lugar, com zoom lento, e volta para você
+function dissolver(mudar,casa,tema){desmanchar(()=>{mudar();if(!casa)return;cine={casa,a:planoDe(casa),t0:performance.now()};telaCine.querySelector('b').textContent=tema;telaCine.querySelector('span').textContent=casa.nome;document.body.classList.add('cine')});
+ if(casa)setTimeout(()=>desmanchar(()=>{cine=null;document.body.classList.remove('cine')}),5200)}
+function filmar(){const c=cine.casa,k=Math.min(1,(performance.now()-cine.t0)/7000),a=cine.a+(k-.4)*.16,d=(Math.max(c.w,c.d)*1.15+13)*(1-.24*k);
+ camCine.position.set(c.x+Math.sin(a)*d,0,c.z+Math.cos(a)*d);camCine.position.y=Math.max(c.y+5.8-1.6*k,altura(camCine.position.x,camCine.position.z)+1.4);camCine.lookAt(c.x,c.y+2.1,c.z);camCine.aspect=camera.aspect;camCine.fov=42-5*k;camCine.far=camera.far;camCine.updateProjectionMatrix();
+ c.pivo.visible=true;for(const l of[c.malhasTeto,c.malhasAlto,c.soltos||[]])for(const m of l)m.visible=true;luzCine.intensity=.5}
+function desmanchar(mudar){const cv3=renderer.domElement,copia=document.createElement('canvas');renderizar();copia.width=cv3.width;copia.height=cv3.height;copia.getContext('2d').drawImage(cv3,0,0);
+ copia.id='dissolve';cv3.insertAdjacentElement('afterend',copia);mudar();for(let i=0;i<8;i++)atualizar(.03);renderizar();
+ const a=copia.animate([{opacity:1,filter:'blur(0px)',transform:'scale(1)'},{opacity:.7,filter:'blur(5px)',transform:'scale(1.035)',offset:.4},{opacity:0,filter:'blur(14px)',transform:'scale(1.11)'}],{duration:1900,easing:'ease-in-out',fill:'forwards'});a.onfinish=()=>copia.remove();setTimeout(()=>copia.remove(),2600)}
 function trocarVisao(){if(primeira){primeira=false;J.lado=1;aviso('Câmera no ombro direito',1.4)}else if((J.lado||1)>0){J.lado=-1;aviso('Câmera no ombro esquerdo',1.4)}else{J.lado=1;primeira=true;aviso('Primeira pessoa',1.4)}guardar.gravar('disgraca.primeira',primeira)}
 // o que as mãos (e os pés) mostram da magia escolhida
 const brilhoMao_=aura(scene,0,0,0,.42,0xff7a1a,0),brilhoPes=[0,1].map(()=>aura(scene,0,0,0,.5,0x80b0ff,0)),_mao=new THREE.Vector3();let soltaT=0,brilhoK=0,pesK=0;
@@ -292,7 +307,7 @@ function capturar(e){if(almas.length>=MAX_ALMAS||!escolas.podeSelar(e))return fa
 function mirar(){let melhor=null,nota=.42;for(const e of selvagens){const dx=e.h.position.x-heroi.position.x,dz=e.h.position.z-heroi.position.z,d=Math.hypot(dx,dz);if(d>16)continue;
  let a=Math.atan2(dx,dz)-yaw;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));const n=a+d*.008;if(n<nota){nota=n;melhor=e}}return melhor}
 function empurrar(p,r,alto,solto){for(const o of obstaculos){if(o.off||(alto&&o.baixo)||(solto&&o.parede)||(o.andar!==undefined&&o.andar!==(p.y-o.base>1.5?1:0)))continue;const dx=p.x-o.x,dz=p.z-o.z,m=o.r+r;if(Math.abs(dx)<m&&Math.abs(dz)<m){const d=Math.hypot(dx,dz);if(d<m&&d>.001){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}}}
-function ferirJogador(q){if(J.adm||J.rolar>0||J.salto||tela!=='jogo')return;if(Math.random()<J.esquiva){aviso('Esquivou',.8);return}q*=1-J.defesa;equip.apanhou();if(J.escudo>0){J.escudo-=q;som.tocar('escudo',.5);magia.explosaoDe(heroi.position.clone().setY(heroi.position.y+1.1),0x5ff0d0,10,3,.5);return}if(J.bike)bikes.derrubar(true);J.apanhou=true;som.tocar('dor');J.tranco=.3;J.vida-=q;tranco(eu);J.ler=0;$('#vinheta').classList.add('dor');J.dorT=.28;
+function ferirJogador(q){if(cine||J.adm||J.rolar>0||J.salto||tela!=='jogo')return;if(Math.random()<J.esquiva){aviso('Esquivou',.8);return}q*=1-J.defesa;equip.apanhou();if(J.escudo>0){J.escudo-=q;som.tocar('escudo',.5);magia.explosaoDe(heroi.position.clone().setY(heroi.position.y+1.1),0x5ff0d0,10,3,.5);return}if(J.bike)bikes.derrubar(true);J.apanhou=true;som.tocar('dor');J.tranco=.3;J.vida-=q;tranco(eu);J.ler=0;$('#vinheta').classList.add('dor');J.dorT=.28;
  if(J.vida<=0&&!equip.salvarDaMorte()){if(ameacas)ameacas.morreu();J.vida=maxVida();J.lento=J.alt=J.vy=0;J.vel.set(0,0);heroi.position.set(0,1,3.4);J.chao=1;yaw=Math.PI;for(const e of selvagens){e.furia=0;if(e.estado)e.estado='foge'}selar(0,3.4,1.4,SURGIR+.8);materializar(scene,eu.raiz,'surge',SURGIR);J.chegada=SURGIR;aviso('A capela trouxe você de volta',4)}}
 
 // ---------- furtividade ----------
@@ -540,7 +555,7 @@ function laco(){requestAnimationFrame(laco);const real=relogio.getDelta(),dt=Mat
  if(tela==='jogo'||(rede.ativo&&J.comecou&&!noPalco_(tela)))atualizar(dt);else if(tela==='titulo'||tela==='criar'||tela==='herois')menu3d(dt);
  if(tela==='demo'){J.vida=72;J.mana=55;yaw=0;atualizar(dt)}
 renderizar()}
-function renderizar(){const noPalco=noPalco_(tela);{const s=noPalco?palco:scene,c=noPalco?camP:camera;if(pos_&&(Q.brilho||noPalco)){pos_.render(s,c,{filme:filme&&!noPalco,mov:usarDesfoque&&Q.borrao,dia:noPalco?0:scene.userData.dia,sangue:noPalco?0:scene.userData.sangue,ao:!noPalco&&Q.nome!=='Baixa',tensao:noPalco?0:J.tens,dor:noPalco?0:Math.max(0,J.dorT)*2.6})}else{renderer.setRenderTarget(null);renderer.render(s,c)}}}
+function renderizar(){const noPalco=noPalco_(tela),fora=cine&&!noPalco;if(fora)filmar();else luzCine.intensity=0;{const s=noPalco?palco:scene,c=noPalco?camP:fora?camCine:camera;if(pos_&&(Q.brilho||noPalco)){pos_.render(s,c,{filme:filme&&!noPalco,mov:usarDesfoque&&Q.borrao&&!fora,dia:noPalco?0:scene.userData.dia,sangue:noPalco?0:scene.userData.sangue,ao:!noPalco&&Q.nome!=='Baixa',tensao:noPalco?0:J.tens,dor:noPalco?0:Math.max(0,J.dorT)*2.6})}else{renderer.setRenderTarget(null);renderer.render(s,c)}}}
 let miraT=null;function marcar(){const m=$('#mira');m.classList.add('acertou');clearTimeout(miraT);miraT=setTimeout(()=>m.classList.remove('acertou'),220)}
 // números de dano que sobem da criatura
 function numero(e,q){const v=new THREE.Vector3(e.h.position.x,e.h.position.y+2,e.h.position.z).project(camera);if(v.z>1||tela!=='jogo')return;const n=document.createElement('b');n.className='numero';n.textContent=Math.round(q);n.style.left=((v.x+1)*50+R(-1.5,1.5))+'%';n.style.top=(1-v.y)*50+'%';$('#hud').appendChild(n);setTimeout(()=>n.remove(),900)}
@@ -559,7 +574,7 @@ relogioIlha=criarTempo({scene,aviso,persistir:!DEMO});
 equip=criarEquip({scene,heroi,J,aviso,maxVida,salvar,pintar:()=>pintar(),magia:()=>magia,recalcular:()=>rpg&&rpg.recalcular(),materiais:()=>rpg.estado.mat,coleta:(a,b)=>rpg.coleta(a,b),registrar:a=>rpg.registrar(a),sortear:m=>rpg.sortear(m),lua:()=>rpg.lua,noite:()=>(scene.userData.dia||0)<.5,corromper:q=>rpg.corromper(q)});
 rpg=criarRPG({equip:()=>equip,scene,heroi,J,selvagens,grupos,partindo,casas,pisavel,criar,remover,selar,aviso,ir,esc,vidaMax,maxVida,maxMana,salvar,ferirJogador,pintar:()=>pintar(),pintarAltar,provocar:enfurecer,onda:(p,c,r,d)=>magia.onda(p,c,r,d),explodir:(p,cor)=>{magia.explosaoDe(new THREE.Vector3(p.x,p.y+1,p.z),cor,28,7,1.1);magia.onda(p,cor,3.4,.7)},relogio:()=>relogioIlha,rede:()=>rede,yaw:()=>yaw});
 equip.carregar(null);rpg.carregar(null);
-embaralho=criarEmbaralho({scene,heroi,J,aviso,casas,obstaculos,veu,salvar,registrar:x=>rpg.registrar(x),rede:()=>rede,mandar:m=>rede&&rede.enviar&&rede.enviar(m),eu_id:()=>rede&&rede.meu||1,virarPara:y=>{yaw=camYaw=heroi.rotation.y=y}});
+embaralho=criarEmbaralho({scene,heroi,J,aviso,casas,obstaculos,veu,salvar,registrar:x=>rpg.registrar(x),rede:()=>rede,mandar:m=>rede&&rede.enviar&&rede.enviar(m),eu_id:()=>rede&&rede.meu||1,virarPara:y=>{yaw=camYaw=heroi.rotation.y=y;alvoCam.set(heroi.position.x,heroi.position.y+1.5,heroi.position.z)},dissolver});
 diario=criarDiario({scene,heroi,J,aviso,casas,obstaculos,salvar,relogio:()=>relogioIlha,maxVida,maxMana,essencia:q=>{J.essencia+=q},xp:q=>ganharHeroi(q),ponto:n=>{rpg.estado.pontos+=n},corromper:q=>rpg.corromper(q),registrar:x=>rpg.registrar(x)});diario.carregar(J.rit);
 {const b=$('#orar');b.onclick=()=>{diario.orar();pintarAltar()}}
 escolas=criarEscolas({J,aviso,materiais:()=>rpg.estado.mat,coleta:(a,b)=>rpg.coleta(a,b),registrar:x=>rpg.registrar(x)});escolas.carregar(J.esc);

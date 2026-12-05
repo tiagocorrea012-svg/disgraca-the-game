@@ -36,9 +36,9 @@ function criarEmbaralho(ctx){
  // ---------- a troca ----------
  function aplicar(m){const destino=casas.lista[m.c|0];if(!destino||!TEMAS[m.tm|0]||J.bike)return;
   const antes=casas.dentro(heroi.position);if(antes)casas.porta(antes,false);som.tocar('pesado',.9);J.tranco=Math.max(J.tranco||0,.5);descanso=EMBARALHO.intervalo;
-  setTimeout(()=>{ctx.veu();casas.porta(destino,false,true);montarCenario(destino,m.tm|0,m.s|0);
+  setTimeout(()=>{ctx.dissolver(()=>{casas.porta(destino,false,true);destino.k=0;destino.eixo.rotation.y=0;montarCenario(destino,m.tm|0,m.s|0);
    const lugar=((ctx.eu_id()%3)-1)*.55,p=destino.mundo(lugar,destino.d/2-1.25),f=destino.mundo(lugar,destino.d/2+1);
-   heroi.position.set(p.x,destino.y+.07*destino.s,p.z);J.chao=heroi.position.y;J.alt=J.vy=J.rolar=J.conj=0;J.vel.set(0,0);ctx.virarPara(Math.atan2(f.x-p.x,f.z-p.z));
+   heroi.position.set(p.x,destino.y+.07*destino.s,p.z);J.chao=heroi.position.y;J.alt=J.vy=J.rolar=J.conj=0;J.vel.set(0,0);ctx.virarPara(Math.atan2(f.x-p.x,f.z-p.z));},destino,TEMAS[m.tm|0].nome);
    fechadaAntes=true;marcado=destino;sorteado=true;J.tens=Math.min(1,(J.tens||0)+.5);som.tocar('sussurro',.9);
    aviso('A ilha se mexeu · lá fora agora é: '+TEMAS[m.tm|0].nome,5);ctx.registrar('A ilha se embaralhou: '+TEMAS[m.tm|0].nome);ctx.salvar()},650)}
  function disparar(){const aqui=casas.dentro(heroi.position);if(!aqui)return false;
