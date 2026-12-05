@@ -1,0 +1,90 @@
+# Disgraça The Game
+
+Jogo 3D low-poly de terror que roda no navegador (HTML + Three.js r128 via CDN, sem build).
+Gênero: sobrevivência com captura de criaturas, no espírito de Palworld, mas extremamente simplificado. Criaturas e visual são originais.
+
+## Ordem de trabalho combinada
+1. **Modelos** (concluída): os 16 modelos foram criados e aprovados.
+2. **Estética** (próxima fase): ilha em penumbra, macabra, com sangue no cenário. O cenário continua mais low-poly que os personagens.
+3. **Funcionalidade**: jogabilidade completa.
+
+## Jogo atual (`ilha/`)
+- `ilha/index.html` + `jogo.js` + `jogo.css`: ilha jogável. Usa os modelos de `modelos/criaturas.js`.
+- Captura por conjuração com a mão (R ou botão direito, custa mana). Grimório com 10 páginas, até 3 almas convocadas; elas sobem de nível com o uso.
+- 8 tomos no mapa: ler parado por 10 s (E) aumenta a sabedoria arcana e a força de captura.
+- HUD inspirado em The Elder Scrolls Online: bússola no topo, vida do alvo, barras de mana/vida/vigor e barra de ações.
+- Ainda não tem: salvamento, som, controles de toque, coleta/trabalho das criaturas, ciclo dia/noite.
+
+### Versão 2 (atual)
+- Arquivos: `mundo.js` (cenário, capela, fumaça, pentagramas, fusão de malhas), `anim.js` (estilos de animação por criatura), `jogo.js` (regras e telas). Versão anterior em `versoes/v1/`.
+- Menu inicial, criação de personagem (2 personagens, cor da blusa e do short), pausa, grimório e altar.
+- Capela central: porto seguro, fonte de cura e altar do saber (melhorias pagas com essência).
+- Inimigos em grupos de até 3. Chorona: percebe quem chega perto (7 m), bate 3 vezes e foge; só é capturável chorando e de longe.
+- Conjuração com pentagrama; recolher alma exige 25 s, exaustão 45 s, intervalo geral 4 s.
+- Visão e próximos passos em `PLANO.md`.
+
+### Versão 3 (atual)
+- Novos: `estudio.html` + `estudio.js` (apresentação, animações por criatura e layout da interface), `ilha/config.js` (dados compartilhados), `ilha/efeitos.js` (partículas ao surgir e sumir). Cópias anteriores em `versoes/` (`v3/` é o estado com formas arredondadas, rejeitado).
+- Save automático no navegador (`disgraca.save`); ajustes do Estúdio em `disgraca.animacoes` e `disgraca.ui`. Tecla U: modo administrador.
+- **Estética aprovada: quadrada, low-poly flat; refinar só acrescentando detalhes** (bloco `DETALHES` no fim de `criaturas.js`). Não arredondar.
+- Física em `anim.js` (`fisica`): pernas sem cruzar, pé mais baixo no chão, braços e itens afastados de cabeça e tronco. Nas poses, braço esquerdo abre com `z` negativo e direito com `z` positivo; o mesmo vale para as pernas.
+- v5 (cópia anterior em `versoes/v4/`): personagens com quinas chanfradas, ícosaedros pontudos e texturas pintadas (`PONTA` em `criaturas.js`, só nos personagens); sangue é decalque com textura.
+- Golpes com arma usam `POSES_GOLPE` em `anim.js`: pose absoluta do braço e direção da arma (`userData.arma`, lâmina no eixo +y). Carrasco arrasta o machado (`userData.repouso`). Vampiro lança orbe de sangue (alcance 5), aranha ferroa e deixa veneno, lobisomem corre de quatro, balão com mola. Efeitos em `efeitos.js` (glifos ao surgir, `efeitoGolpe`).
+- Câmera suave com tremor de câmera na mão e desfoque de movimento (opção no Estúdio). Vários sobreviventes salvos com nome, nível e posição em `disgraca.herois`.
+- Terror: névoa densa (menor dentro da capela), pouca luz ambiente; lamparina do herói ilumina em volta e à frente (F apaga).
+
+## Identidade visual (`identidade/`)
+Referência em `referencia.webp`. `logo.svg` (traçado do original), `simbolo.svg` (círculo arcano), `tema.css` (cores e fonte Cinzel). Interface premium, minimalista, noite verde-azulada, osso e magia ciano.
+
+## Estrutura
+- `modelos/criaturas.js`: todas as funções de modelo, compartilhadas entre vitrine e ilha.
+- `modelos/index.html`: vitrine 3D dos modelos (palco de cemitério, giro, zoom). Cada modelo é uma função que devolve um `THREE.Group`, com `userData.tick(t)` para a animação parada.
+  - `rig(opts)` monta um humanoide articulado (quadril, coluna, peito, cabeça, ombro/cotovelo/mão, quadril/joelho/pé). Reaproveite-o para novos humanoides e animações.
+  - Utilitários: `add`, `G`, `prism`, `limb`, `eyes`, `blood`, `glow`, `M` (materiais flat-shaded com cache).
+- `prototipo-ilha/index.html`: primeiro protótipo jogável (versão colorida "Ilha dos Bichinhos"). Serve de base para a mecânica: mundo, coleta, equipe que segue e trabalha, ciclo dia/noite e controles de toque.
+
+## Modelos
+| Modelo | Status |
+|---|---|
+| Sobrevivente (personagem jogável: lampião, facão, mochila) | Aprovado |
+| Zumbi | Aprovado |
+| Esqueleto | Aprovado |
+| Fantasma | Aprovado |
+| Vampiro | Aprovado |
+| Lobisomem | Aprovado |
+| Múmia, Bruxa, Demônio, Aranha gigante, Palhaço assustador | Aprovados |
+| Enfermeira Sem Rosto, Lenhador da Motosserra, Carrasco de Ferro, Remendado, Chorona | Aprovados |
+
+Os cinco da última linha são inspirados em arquétipos de outros jogos de terror, com nome e visual próprios. Mantenha assim: não copie nomes nem desenhos originais.
+
+Diretrizes de modelo: low-poly com flat shading, mas detalhado (articulações, rosto, roupas, acessórios). Para o personagem, nada de estilo "Roblox"/blocos.
+
+## Decisões de jogabilidade (para a fase de funcionalidade)
+- **Captura por magia de conjuração, não por esfera.** O personagem conjura um feitiço para tentar capturar o monstro. A chance começa baixa e aumenta conforme o personagem evolui. Ideia: nível de magia e círculo arcano em volta do alvo.
+- **Câmera controlada pelo mouse** (estilo jogo de PC com pointer lock: clicar trava o mouse e mexer gira a câmera). Atenção: no visualizador de artifacts do claude.ai o pointer lock pode ser bloqueado, então mantenha uma alternativa.
+- Monstros capturados lutam ao lado do jogador e trabalham (herdado do protótipo).
+
+## Rodar localmente
+Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `python -m http.server`.
+
+## v6 (magia, cenário e desempenho)
+- Ordem dos scripts: criaturas, config, otimiza, mundo, cenario, anim, pos, som, efeitos, magia, jogo.
+- otimiza.js: QUALIDADES (baixa/media/alta + automática, em localStorage 'disgraca.qualidade'); enxugar() junta peças por articulação com cor nos vértices (peças animadas pelo tick ficam soltas); mundo.fundir usa o mesmo material pintado.
+- magia.js: MAGIAS, ARMAS, combo GOLPES, itens no chão, poções. Tomos liberam magias.
+- cenario.js: texturas, árvores, grama, auras, assentavel() (selos no relevo). pos.js: brilho/borrão/tensão. som.js: áudio sintetizado.
+- Regras: uma alma em campo; armas só enfraquecem, magias podem matar; água é atravessável.
+- Não adicionar sprites grandes ou luzes sem medir: o custo principal é preenchimento e desenhos por quadro.
+
+## v7
+- RAIO=102 (cenario.js GLSL_ALTURA repete a borda: d-88). objetos.js: aderecos fundidos e paletes/barris/bausinteragiveis; carregar depois de mundo.js.
+- Forca das criaturas = tomos lidos (fortalecer/arder em jogo.js). Mira das magias = centro da tela (magia.naMira). Gelo so deixa lento.
+- Filtro de camera no pos.js (tecla X, 'disgraca.filme'). Audio sera refeito pelo usuario depois.
+
+## v8 (começo do realismo)
+- recursos/ guarda os originais do Poly Haven (CC0); `node ferramentas/converter.js` gera ilha/recursos.js (dados embutidos, abre direto do arquivo). Carregar recursos.js e real.js antes de mundo.js.
+- Usuário não quer prints nem zip sem pedir. Personagens ainda são os modelos em código.
+
+## Modo online
+- Pela internet (sem VPN): ilha/sala.js (PeerJS/WebRTC), link ?sala=CODIGO (&dono=1 para quem criou); semente.js deriva o mapa do código. Publicação: GitHub privado + Vercel (vercel.json).
+- servidor.js (Node, sem dependências) + SERVIDOR.bat; ilha/online.js. Primeiro cliente local é o anfitrião e simula as criaturas; convidados usam ?codigo=. comSemente() gera a mesma ilha.
+- Teste: `ENDERECO=127.0.0.1 SEM_NAVEGADOR=1 PORTA=8123 node servidor.js`.

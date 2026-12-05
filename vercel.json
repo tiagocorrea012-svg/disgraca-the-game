@@ -1,0 +1,3 @@
+{
+  "redirects": [{ "source": "/", "destination": "/ilha/index.html", "permanent": false }]
+}

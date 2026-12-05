@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disgraça The Game · Modelos</title>
+<link rel="stylesheet" href="../identidade/tema.css">
+<style>
+/* VOICE: sombrio, teatral, uma vitrine de museu de horrores
+   IDEA: um palco de pedra no meio do cemitério, iluminado só pela lua e por uma luz vermelha
+   PICTURE: o modelo 3D girando no centro, ocupando a tela
+   COLOUR and TYPE: noite #0d0e12, osso #e8dfc8, sangue #9b1212; Creepster nos títulos, Barlow Condensed no texto
+   LAYOUT: palco em tela cheia, lista de modelos à esquerda (embaixo no celular), ficha no canto */
+:root{--bg:#06090b;--bone:#dfe2df;--blood:#7fd4e0;--pan:rgba(6,10,12,.8)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--bone);font:400 14px/1.6 Cinzel,Georgia,serif}
+canvas{display:block;touch-action:none;cursor:grab}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#list{position:fixed;top:16px;left:16px;bottom:16px;width:220px;display:flex;flex-direction:column;gap:6px;overflow:auto;padding-right:4px}
+#list h1{display:block;margin:0 0 10px;flex-shrink:0}
+#list button{all:unset;flex-shrink:0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:0;background:var(--pan);border:1px solid rgba(127,212,224,.2);font-size:12px;letter-spacing:.08em;min-height:24px}
+#list button:hover{border-color:#6b6f7a}#list button:focus-visible{outline:2px solid var(--bone)}
+#list button.on{border-color:var(--blood);background:rgba(127,212,224,.14)}
+#list button[disabled]{opacity:.38;cursor:default}
+#list small{font-size:13px;opacity:.7}
+#card{position:fixed;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));background:var(--pan);border:1px solid rgba(127,212,224,.2);border-left:3px solid var(--blood);border-radius:0;padding:14px 16px}
+#card h2{font:500 20px/1.2 Cinzel,Georgia,serif;margin:0 0 8px;letter-spacing:.16em;text-transform:uppercase}
+#card p{margin:0 0 12px;font-size:13px;opacity:.9}
+#card .ctl{display:flex;gap:8px;flex-wrap:wrap}
+#card button{all:unset;cursor:pointer;padding:7px 12px;border-radius:0;border:1px solid #4a4d57;font-size:15px}
+#card button:focus-visible{outline:2px solid var(--bone)}
+#hint{position:fixed;top:16px;right:16px;font-size:14px;opacity:.55}
+@media(max-width:700px){
+ #list{top:auto;bottom:12px;left:12px;right:12px;width:auto;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory}
+ #list h1{display:none}#list button{flex:none;scroll-snap-align:start}
+ #card{top:12px;bottom:auto;right:12px;left:12px;width:auto}#card p{font-size:14px}#hint{display:none}
+}
+</style>
+<div id="list"><h1><img src="../identidade/logo.svg" alt="Disgraça The Game" style="width:100%"></h1></div>
+<div id="card"><h2 id="nm">Sobrevivente</h2><p id="ds"></p>
+ <div class="ctl"><button id="spin">Pausar giro</button><button id="zoom">Aproximar</button></div></div>
+<div id="hint">Arraste para girar · roda do mouse para zoom</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="criaturas.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0e12);scene.fog=new THREE.Fog(0x0d0e12,7,26);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);
+function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+
+// luzes: lua fria + contraluz vermelha
+scene.add(new THREE.HemisphereLight(0x3a4560,0x140e0a,.55));
+const moon=new THREE.DirectionalLight(0xa9bbe0,.95);moon.position.set(-4,8,5);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);
+Object.assign(moon.shadow.camera,{left:-4,right:4,top:4,bottom:-4});scene.add(moon);
+const rim=new THREE.PointLight(0xc0242a,2.2,9);rim.position.set(1.6,2.2,-2.2);scene.add(rim);
+const fill=new THREE.PointLight(0x6a4ab0,.6,8);fill.position.set(-2.5,1,2);scene.add(fill);
+
+// ---------- palco e cemitério ----------
+{const g=new THREE.PlaneGeometry(40,40,40,40);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i)+R(-.3,.3),z=p.getZ(i)+R(-.3,.3);p.setXYZ(i,x,Math.hypot(x,z)<2.4?0:R(-.08,.12),z)}
+ const ng=g.toNonIndexed(),q=ng.attributes.position,cols=[],c=new THREE.Color();
+ for(let i=0;i<q.count;i+=3){c.set([0x262a1f,0x20241b,0x2b2a20,0x1d2019][Math.floor(R(0,4))]);for(let k=0;k<3;k++)cols.push(c.r,c.g,c.b)}
+ ng.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));ng.computeVertexNormals();
+ const gr=new THREE.Mesh(ng,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));gr.receiveShadow=true;scene.add(gr)}
+const stage=add(scene,prism(1.5,1.65,.18,8),0x3a3a3e,0,.09,0);add(scene,prism(1.55,1.55,.03,8),0x2e2e32,0,.195,0);
+for(let i=0;i<5;i++){const m=add(scene,new THREE.CircleGeometry(R(.12,.35),7),BLOOD,R(-1.1,1.1),.212,R(-1.1,1.1),WET);m.rotation.x=-Math.PI/2}
+for(let i=0;i<4;i++){const a=R(0,6.28),d=R(1.9,3.2),m=add(scene,new THREE.CircleGeometry(R(.2,.5),7),BLOOD,Math.cos(a)*d,.06,Math.sin(a)*d,WET);m.rotation.x=-Math.PI/2}
+function grave(x,z){const g=G(scene,x,0,z);g.rotation.set(R(-.12,.12),R(-.5,.5),R(-.15,.15));
+ add(g,Box(.5,.6,.12),0x55575c,0,.3,0);const top=add(g,new THREE.CylinderGeometry(.25,.25,.12,8,1,false,0,Math.PI),0x55575c,0,.6,0);top.rotation.set(Math.PI/2,0,Math.PI/2);
+ add(g,Box(.3,.04,.02),0x3a3b3f,0,.42,.07);add(g,Box(.55,.08,.7),0x2b2a22,0,.02,.35)}
+function deadTree(x,z){const g=G(scene,x,0,z);g.rotation.y=R(0,6);const s=R(1,1.6);g.scale.setScalar(s);
+ add(g,prism(.08,.16,2.2,5),0x2a211b,0,1.1,0);for(let i=0;i<5;i++){const b=G(g,0,R(1,2),0);b.rotation.set(R(-.9,.9),R(0,6),R(.6,1.2));add(b,prism(.025,.05,R(.5,.9),4),0x2a211b,0,.35,0)}}
+[[-3,-3],[2.6,-3.5],[-4.2,-.5],[3.8,-1.2],[-2.2,-5.5],[1,-6],[4.5,-5],[-5.5,-3.5]].forEach(([x,z])=>grave(x,z));
+[[-6,-6],[6,-7],[-8,-2],[7.5,-2.5],[0,-10]].forEach(([x,z])=>deadTree(x,z));
+for(let i=0;i<14;i++){const a=R(Math.PI*.9,Math.PI*2.1),d=R(3,9);const m=add(scene,Cone(.05,R(.2,.4),3),0x343a25,Math.cos(a)*d,.1,Math.sin(a)*d)}
+const moonM=add(scene,Ico(1.2,1),0xdfe6f5,-9,11,-18,glow(0xcdd8f0,.9));moonM.castShadow=false;
+// névoa rasteira
+const mist=[];for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.CircleGeometry(R(1.5,3),8),new THREE.MeshBasicMaterial({color:0x8090a8,transparent:true,opacity:.05,depthWrite:false}));
+ m.rotation.x=-Math.PI/2;m.position.set(R(-8,8),R(.15,.5),R(-9,3));scene.add(m);mist.push(m)}
+
+// ---------- vitrine ----------
+const LIST=[
+ {id:'sobrevivente',nome:'Sobrevivente',f:sobrevivente,d:'Nosso herói. Jaqueta surrada com bolsos, cachecol, mochila com saco de dormir, lampião a óleo aceso e um facão sujo de sangue. Proporções de gente, não de bloquinho.'},
+ {id:'zumbi',nome:'Zumbi',f:zumbi,d:'Curvado e cambaleante, pele esverdeada, camisa rasgada e ensanguentada, costelas aparecendo no flanco, canela à mostra e um pé descalço. Boca aberta e olhos amarelados.'},
+ {id:'esqueleto',nome:'Esqueleto',f:esqueleto,d:'Ossos amarelados com juntas, caixa torácica vazada, olhos vermelhos acesos, mandíbula que bate, elmo enferrujado, trapos na cintura e espada dentada.'},
+ {id:'fantasma',nome:'Fantasma',f:fantasma,d:'Espírito translúcido que flutua e pisca. Capuz com rosto vazio, olhos ciano, boca que grita, mãos ossudas de dedos longos e correntes partidas nos pulsos. Por baixo, a túnica se desfaz em fiapos.'},
+ {id:'vampiro',nome:'Vampiro',f:vampiro,d:'Pálido e elegante. Capa preta com forro vermelho e gola alta, colete vinho, babado e medalhão com rubi. Tem orelhas pontudas, presas, sangue escorrendo do canto da boca, olhos vermelhos e garras. Abre a capa com um braço.'},
+ {id:'lobisomem',nome:'Lobisomem',f:lobisomem,d:'Grande, curvado e de pernas de lobo. Peito largo, tufos de pelo, juba, focinho com dentes, mandíbula que rosna, olhos dourados, garras e cauda. Ainda veste o resto da calça rasgada da transformação, e o focinho está sujo de sangue.'},
+ {id:'mumia',nome:'Múmia',f:mumia,d:'Enrolada em faixas encardidas, com tiras soltas balançando. Um olho verde aceso, boca seca de dentes expostos, colar de ouro, escaravelho no peito e braços esticados.'},
+ {id:'bruxa',nome:'Bruxa',f:bruxa,d:'Corcunda, de pele esverdeada, nariz torto e cabelo grisalho. Chapéu pontudo caído, vestido esfarrapado, poções na cintura, cajado com caveira e magia verde girando na mão.'},
+ {id:'demonio',nome:'Demônio',f:demonio,d:'Vermelho e musculoso, com chifres curvos, asas de morcego que batem, cascos, cauda com ponta de flecha, rachadura de brasa no peito, tridente e uma bola de fogo.'},
+ {id:'aranha',nome:'Aranha gigante',f:aranha,d:'Oito patas articuladas e peludas, abdômen enorme com marca vermelha, oito olhos acesos e presas com veneno verde.'},
+ {id:'palhaco',nome:'Palhaço assustador',f:palhaco,d:'Roupa de retalhos, gola de babados, maquiagem em losangos, sorriso cheio de dentes pontudos, cabelo laranja, balão vermelho e um cutelo sujo.'},
+ {id:'enfermeira',nome:'Enfermeira Sem Rosto',f:enfermeira,d:'Uniforme encardido, rosto liso repuxado por costuras, corpo torto que treme em espasmos e uma seringa gigante com líquido esverdeado.'},
+ {id:'lenhador',nome:'Lenhador da Motosserra',f:lenhador,d:'Saco de estopa amarrado na cabeça, um único olho aceso e o outro costurado em X. Camisa xadrez, suspensórios e motosserra ligada nas duas mãos.'},
+ {id:'carrasco',nome:'Carrasco de Ferro',f:carrasco,d:'Gigante com um elmo em forma de caixão enferrujado, grade na frente e brasa lá dentro. Avental ensanguentado, corrente com gancho e uma âncora-machado arrastada no chão.'},
+ {id:'remendado',nome:'Remendado',f:remendado,d:'Grandalhão com máscara de retalhos de couro costurados, cabelo ensebado, camisa e gravata, avental de açougue, marreta no alto e gancho na outra mão.'},
+ {id:'chorona',nome:'Chorona',f:chorona,d:'Agachada, chorando com o rosto nas garras enormes, cabelo branco caído e olhos vermelhos. De tempos em tempos se enfurece: ergue a cabeça, abre os braços e grita.'}];
+$('#list').insertAdjacentHTML('beforeend',LIST.map(m=>`<button data-id="${m.id}" ${m.f?'':'disabled'}>${m.nome}<small>${m.f?'':'em breve'}</small></button>`).join(''));
+let cur=null,curId=null,fit=1,spin=true,yaw=.4,pitch=.18,dist=5.2,close=false;
+function show(id){const m=LIST.find(x=>x.id===id);if(!m||!m.f)return;if(cur)scene.remove(cur);cur=m.f();cur.position.y+=.21;scene.add(cur);curId=id;
+ // modelos altos: afasta a câmera para caberem inteiros
+ fit=Math.max(1,new THREE.Box3().setFromObject(cur).max.y/2.3);
+ $('#nm').textContent=m.nome;$('#ds').textContent=m.d;document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ try{location.hash=id}catch(e){}}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)show(b.dataset.id)});
+$('#spin').onclick=()=>{spin=!spin;$('#spin').textContent=spin?'Pausar giro':'Girar'};
+$('#zoom').onclick=()=>{close=!close;dist=close?2.6:5.2;$('#zoom').textContent=close?'Afastar':'Aproximar'};
+addEventListener('keydown',e=>{const i=LIST.findIndex(x=>x.id===curId);const ready=LIST.filter(x=>x.f);const j=ready.findIndex(x=>x.id===curId);
+ if(e.key==='ArrowRight')show(ready[(j+1)%ready.length].id);if(e.key==='ArrowLeft')show(ready[(j-1+ready.length)%ready.length].id)});
+const cv=renderer.domElement;let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag.x)*.01;pitch=Math.max(-.1,Math.min(.9,pitch+(e.clientY-drag.y)*.005));drag={x:e.clientX,y:e.clientY}});
+const up=()=>{drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(2,Math.min(9,dist+e.deltaY*.004))},{passive:false});
+show(LIST.some(x=>x.id===location.hash.slice(1)&&x.f)?location.hash.slice(1):'sobrevivente');
+
+const clock=new THREE.Clock();let cd=dist;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta()),t=clock.elapsedTime;
+ if(spin&&!drag)yaw+=dt*.35;cd+=(dist-cd)*Math.min(1,dt*6);
+ if(cur){cur.rotation.y=yaw;cur.userData.tick&&cur.userData.tick(t)}
+ const ty=(close?1.55:1.15)*fit,d=cd*fit;camera.position.set(0,ty+Math.sin(pitch)*d,Math.cos(pitch)*d);camera.lookAt(0,ty,0);
+ rim.intensity=2+Math.sin(t*2.3)*.25;for(const m of mist){m.position.x+=dt*.15;if(m.position.x>9)m.position.x=-9}
+ renderer.render(scene,camera)}
+loop();
+}
+</script>
+</body>
+</html>

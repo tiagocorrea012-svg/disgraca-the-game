@@ -1,0 +1,8 @@
+/* Identidade Disgraça The Game: noite verde-azulada, osso rachado, magia espectral */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&display=swap');
+:root{color-scheme:dark;--noite:#06090b;--osso:#dfe2df;--nevoa:#8aa0a5;--magia:#7fd4e0;--sangue:#a3262c;--vigor:#6f9468;--linha:rgba(127,212,224,.22);--painel:rgba(6,10,12,.76);--fonte:Cinzel,"Trajan Pro",Georgia,serif}
+body{background:var(--noite);color:var(--osso);font-family:var(--fonte)}
+.painel{background:var(--painel);border:1px solid var(--linha)}
+.rotulo{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--nevoa)}
+.botao{all:unset;box-sizing:border-box;cursor:pointer;font:500 13px var(--fonte);letter-spacing:.28em;text-transform:uppercase;padding:13px 26px;border:1px solid var(--linha);text-align:center;transition:border-color .2s,box-shadow .2s}
+.botao:hover,.botao:focus-visible{border-color:var(--magia);box-shadow:0 0 22px rgba(127,212,224,.22)}

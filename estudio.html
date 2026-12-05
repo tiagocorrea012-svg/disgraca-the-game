@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disgraça · Estúdio</title>
+<link rel="stylesheet" href="identidade/tema.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-size:13px}
+body{display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#cab{display:flex;align-items:center;gap:22px;padding:8px 18px;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+#cab img{height:46px}
+#abas{display:flex;gap:6px;flex-wrap:wrap}
+.botao{padding:9px 14px;font-size:10px;letter-spacing:.2em}
+.botao.on{border-color:var(--magia);background:rgba(127,212,224,.14)}
+#cab a{margin-left:auto;text-decoration:none}
+main{flex:1;min-height:0;display:none;grid-template-columns:230px 1fr 310px}
+main.on{display:grid}
+aside{overflow:auto;padding:14px;border-right:1px solid var(--linha);display:flex;flex-direction:column;gap:6px}
+aside.dir{border-right:0;border-left:1px solid var(--linha)}
+aside>*{flex-shrink:0}
+.item{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:.06em;padding:6px 8px;text-align:left}
+.item img{width:38px;height:38px;background:radial-gradient(#1b2e33,#060b0d)}
+.rotulo{margin:10px 0 2px}
+#cena{position:relative;min-width:0;min-height:0;overflow:hidden}
+#cena canvas{display:block;cursor:grab;touch-action:none}
+#estados{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}
+#estados .botao{background:rgba(6,11,13,.85)}#estados .botao.on{background:rgba(30,70,78,.95)}
+#nome{position:absolute;left:18px;top:12px;pointer-events:none}
+#nome h2{margin:2px 0;font:500 22px var(--fonte);letter-spacing:.14em;text-transform:uppercase}
+label{display:grid;grid-template-columns:1fr 40px;gap:2px 8px;align-items:center;font-size:11px;letter-spacing:.06em}
+label input[type=range]{grid-column:1/3;width:100%;accent-color:var(--magia)}
+label output{grid-row:1;grid-column:2;text-align:right;color:var(--magia)}
+.marca{display:flex;align-items:center;gap:8px;font-size:11px}
+input[type=color]{width:100%;height:28px;background:none;border:1px solid var(--linha)}
+textarea{width:100%;height:90px;background:#000;color:var(--nevoa);border:1px solid var(--linha);font:11px monospace}
+#quadro{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:#000}
+#quadro iframe{border:1px solid var(--linha);width:1280px;height:720px;transform-origin:center;position:absolute}
+#visao{overflow:auto;display:none;padding:28px;flex:1}
+#visao.on{display:block}
+#visao .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0 28px}
+#visao figure{margin:0;padding:12px;border:1px solid var(--linha);text-align:center;cursor:pointer}
+#visao figure:hover{border-color:var(--magia)}
+#visao figure img{width:100%;max-width:128px}
+#visao p{max-width:760px;line-height:1.7;color:var(--nevoa)}
+@media(max-width:900px){main.on{grid-template-columns:1fr;grid-template-rows:110px 55vh auto;overflow:auto}aside{border:0}#lista,#telas{flex-direction:row;overflow:auto}}
+</style>
+</head>
+<body>
+<header id="cab"><img src="identidade/logo.svg" alt="Disgraça The Game">
+ <nav id="abas"><button class="botao on" data-aba="visao">Projeto</button><button class="botao" data-aba="anim">Animações</button><button class="botao" data-aba="inter">Interface</button></nav>
+ <a class="botao" href="ilha/index.html">Jogar</a></header>
+
+<section id="visao" class="on">
+ <div class="rotulo">Apresentação</div><p>Mundo aberto de terror: sobreviver, capturar criaturas por magia e, no futuro, construir base. Aqui você vê e ajusta tudo antes de entrar no jogo. O que mudar em Animações e Interface vale no jogo ao recarregar, neste navegador.</p>
+ <div class="rotulo">Elenco · clique para ver as animações</div><div class="grade" id="elenco"></div>
+ <div class="rotulo">Já funciona</div><p>Menu e criação de personagem, capela com cura e melhorias, captura e grimório, grupos de inimigos, Chorona, pentagramas e partículas, salvamento no navegador, modo administrador (U).</p>
+ <div class="rotulo">Próximos passos</div><p>Som de terror, sanidade e escuridão, recursos e base, novas regiões, decisão de engine.</p>
+</section>
+
+<main id="anim">
+ <aside id="lista"></aside>
+ <div id="cena"><div id="nome"><div class="rotulo" id="familia">Criatura</div><h2 id="tit"></h2></div><div id="estados"></div></div>
+ <aside class="dir">
+  <div class="rotulo">Tempo</div><label>Velocidade da cena<output></output><input type="range" id="tempo" min="0" max="2" step=".05" value="1"></label>
+  <div class="rotulo">Corpo inteiro</div><div id="gerais"></div>
+  <div class="rotulo">Cada membro</div><div id="membros"></div>
+  <button class="botao" id="restaurar">Restaurar esta criatura</button>
+  <button class="botao" id="copiar">Copiar meus ajustes</button>
+  <textarea id="saida" hidden readonly></textarea>
+ </aside>
+</main>
+
+<main id="inter">
+ <aside id="telas"></aside>
+ <div id="quadro"><iframe id="jogo" title="Prévia do jogo"></iframe></div>
+ <aside class="dir"><div class="rotulo">Layout do jogo</div><div id="controlesUI"></div><button class="botao" id="padraoUI">Voltar ao padrão</button></aside>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="modelos/criaturas.js"></script>
+<script src="ilha/config.js"></script>
+<script src="ilha/recursos.js"></script>
+<script src="ilha/real.js"></script>
+<script src="ilha/mundo.js"></script>
+<script src="ilha/objetos.js"></script>
+<script src="ilha/cenario.js"></script>
+<script src="ilha/anim.js"></script>
+<script src="ilha/efeitos.js"></script>
+<script src="estudio.js"></script>
+</body>
+</html>

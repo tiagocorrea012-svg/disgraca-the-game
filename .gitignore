@@ -1,0 +1,5 @@
+recursos/
+versoes/
+node_modules/
+.vercel/
+*.zip

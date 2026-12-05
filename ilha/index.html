@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Disgraça The Game</title>
+<link rel="stylesheet" href="../identidade/tema.css">
+<link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+<div id="vinheta"></div>
+<div id="medo"></div>
+<div id="veu"></div>
+<div id="camera"><i></i><i></i><i></i><i></i><span>REC</span></div>
+
+<div id="hud" hidden>
+ <div id="topo">
+  <div id="bussola"><canvas id="bcv" width="1000" height="48"></canvas></div>
+  <div id="alvo"><div class="vidaalvo"><i id="avida"></i></div><div id="anome"></div><div class="rotulo" id="achance"></div></div>
+  <div id="objetivo" class="rotulo"></div>
+ </div>
+ <aside id="diario"></aside>
+ <div id="mira"></div>
+ <div id="adm" hidden>Modo administrador · U</div>
+ <div id="aviso" role="status"></div>
+ <div id="dica"></div>
+ <div id="canal"><div class="rotulo" id="ctxt"></div><div class="trilho"><i id="cbar"></i></div></div>
+ <div id="convocados"></div>
+ <div id="base">
+  <div id="recursos">
+   <div id="escudo"></div>
+   <div class="rec mana"><i id="mana"></i><span id="nmana"></span></div>
+   <div class="rec vida"><i id="vida"></i><span id="nvida"></span></div>
+   <div class="rec vigor"><i id="vigor"></i><span id="nvigor"></span></div>
+  </div>
+  <div id="linha"><div id="barra"></div><span class="sep"></span><div id="acoes"></div></div>
+ </div>
+</div>
+
+<section id="titulo" class="tela">
+ <img class="circulo" src="../identidade/simbolo.svg" alt="">
+ <img class="logo" src="../identidade/logo.svg" alt="Disgraça The Game">
+ <nav><button class="botao" id="retomar" hidden>Continuar</button><button class="botao" id="escolher" hidden>Sobreviventes</button><button class="botao" id="novo">Novo sobrevivente</button><a class="botao fraco" href="../estudio.html">Estúdio do desenvolvedor</a></nav>
+</section>
+
+<section id="herois" class="tela escura" hidden>
+ <div class="painel caixa">
+  <header><div><div class="rotulo">Sobreviventes salvos</div><h2>Quem volta à ilha</h2></div><button class="botao" id="fecharHerois">Voltar</button></header>
+  <ul id="listaHerois"></ul>
+  <button class="botao" id="novo2">Novo sobrevivente</button>
+ </div>
+</section>
+
+<section id="criar" hidden>
+ <div class="folha">
+  <div class="rotulo">Criação</div><h2>Quem vai despertar</h2>
+  <input id="nomeHeroi" maxlength="18" placeholder="Nome do sobrevivente" autocomplete="off" aria-label="Nome do sobrevivente">
+  <div id="quem"></div>
+  <div class="rotulo grupo">Cor da blusa</div><div class="cores" id="blusas"></div>
+  <div class="rotulo grupo">Cor do short</div><div class="cores" id="shorts"></div>
+  <button class="botao principal" id="comecar">Despertar</button>
+  <button class="botao fraco" id="voltar">Voltar</button>
+ </div>
+</section>
+
+<section id="pausa" class="tela escura" hidden>
+ <h2>Pausa</h2>
+ <dl class="controles">
+  <dt>WASD</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espaço</dt><dd>Rolar e esquivar</dd><dt>Clique</dt><dd>Atacar · combo de 3</dd><dt>Botão direito / G</dt><dd>Lançar magia</dd><dt>Roda / Z C</dt><dd>Escolher magia</dd>
+  <dt>R</dt><dd>Conjurar captura</dd><dt>1 a 0</dt><dd>Convocar uma alma</dd><dt>E</dt><dd>Pegar, interagir e ler</dd><dt>Q</dt><dd>Trocar de arma</dd><dt>H</dt><dd>Beber poção</dd><dt>F / L</dt><dd>Acender · trocar a luz</dd><dt>V</dt><dd>Trocar o ombro da câmera</dd><dt>M</dt><dd>Som</dd><dt>X</dt><dd>Filtro de câmera</dd><dt>Tab</dt><dd>Grimório</dd><dt>U</dt><dd>Modo administrador</dd>
+ </dl>
+ <div class="rotulo">Qualidade gráfica · <span id="fps"></span></div>
+ <div id="qualidade"></div>
+ <button class="botao fraco" id="filtro">Filtro de câmera</button>
+ <button class="botao" id="continuar">Continuar</button>
+ <button class="botao fraco" id="sair">Menu inicial</button>
+</section>
+
+<section id="livro" class="lateral" hidden>
+ <aside class="painel"><div class="rotulo">Feiticeiro</div><h2>Sobrevivente</h2><dl id="ficha"></dl><div class="rotulo grupo">Livro de magias</div><ul id="grimorio"></ul></aside>
+ <div class="painel lista">
+  <header><div><div class="rotulo">Grimório</div><h2>Almas</h2></div><button class="botao" id="fechar">Fechar</button></header>
+  <ol id="almas"></ol>
+  <p class="rotulo">Uma alma por vez · recolher exige 25 s de repouso</p>
+ </div>
+</section>
+
+<section id="altar" class="tela escura" hidden>
+ <div class="painel caixa">
+  <header><div><div class="rotulo">Altar do saber</div><h2>Essência <span id="essencia">0</span></h2></div><button class="botao" id="fecharAltar">Fechar</button></header>
+  <ul id="melhorias"></ul>
+  <p class="rotulo">Essência vem de capturas, vitórias e tomos</p>
+ </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../modelos/criaturas.js"></script>
+<script src="config.js"></script>
+<script src="otimiza.js"></script>
+<script src="semente.js"></script>
+<script src="recursos.js"></script>
+<script src="real.js"></script>
+<script src="mundo.js"></script>
+<script src="objetos.js"></script>
+<script src="cenario.js"></script>
+<script src="anim.js"></script>
+<script src="pos.js"></script>
+<script src="som.js"></script>
+<script src="efeitos.js"></script>
+<script src="magia.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="sala.js"></script>
+<script src="online.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
