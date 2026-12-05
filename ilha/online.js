@@ -14,6 +14,7 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
   alvos(){return ligado&&anfitriao?[...outros.values()].filter(o=>o.jogando&&Math.hypot(o.h.position.x,o.h.position.z)>=SEGURO):[]},
   ferirRemoto(a,q){mandar({t:'dano',para:a.id,q:r2(q)})},
   golpe(e,q,mata){mandar({t:'golpe',id:e.rid,q:r2(q),m:mata,g:r2(e.gelo||0),f:r2(e.queima||0),s:r2(e.tonto||0)})},
+  enviar(m){mandar(m)},get meu(){return ligado?meu:0},
   capturou(e){if(!ligado)return;if(!anfitriao){sumidos.set(e.rid,4);porId.delete(e.rid);mandar({t:'captura',id:e.rid})}},
   morreu(e){if(ligado&&anfitriao)mandar({t:'morte',id:e.rid,nivel:e.nivel,nome:e.nome})},
   atualizar};
@@ -40,6 +41,7 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
  function receber(m){
   if(m.t==='ola'){meu=m.id;anfitriao=!!m.anfitriao;ligado=true;if(!anfitriao){for(const e of selvagens)ctx.remover(e);selvagens.length=0;grupos.length=0}ctx.aviso(anfitriao?'Sala aberta · você é o anfitrião':'Conectado à ilha do anfitrião',4)}
   else if(m.t==='eu')jogador(m.de,m);
+  else if(m.t==='troca'){if(!anfitriao&&ctx.embaralhar)ctx.embaralhar(m)}
   else if(m.t==='saiu')tirar(m.id);
   else if(m.t==='caiu'){tirar(m.id);ctx.aviso('O anfitrião saiu · recarregue a página quando ele voltar',8)}
   else if(anfitriao){const e=selvagens.find(x=>x.rid===m.id);if(!e)return;

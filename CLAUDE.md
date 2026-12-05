@@ -118,3 +118,4 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - Próximas etapas: magias por escola e captura avançada/bestiário; companheiros com funções, evolução e fusão; IAs especiais e mais eventos; exploração; construção e defesa; bosses; penalidade de morte.
 
 - **v16**: heroi comeca de maos vazias (ARMAS maos/faca/pau/taco no chao); lanterna so quando equipada (F), mao esquerda; Q arma na direita, 1-9 magia na mao direita com brilho (Passo brilha nos pes); V alterna ombros e primeira pessoa. Heroi e espelhado (raiz.scale.x=-1 em posar).
+- **v17**: ilha/embaralha.js: com todos dentro de casa, 50% de a porta bater e o grupo acordar em outra casa com cenario novo (5 temas, semente do anfitriao, msg 'troca').
