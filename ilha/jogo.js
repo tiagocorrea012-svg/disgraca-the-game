@@ -14,7 +14,7 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1,.1,240);
 const palco=new THREE.Scene(),camP=new THREE.PerspectiveCamera(36,1,.1,60);
 function resize(){renderer.setSize(innerWidth,innerHeight);for(const c of[camera,camP]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}}addEventListener('resize',resize);resize();
 const mundo=comSemente(1,()=>construirMundo(scene)),{obstaculos,casas}=mundo;
-let sustos=null,bikes=null,voz=null,relogioIlha=null,rpg=null,equip=null,embaralho=null,diario=null,escolas=null;
+let sustos=null,bikes=null,voz=null,relogioIlha=null,rpg=null,equip=null,embaralho=null,diario=null,escolas=null,compan=null;
 let rede={ativo:false,convidado:false,perto:()=>false,alvos:()=>[],atualizar(){},capturou(){},morreu(){}};
 
 // ---------- criaturas ----------
@@ -154,7 +154,7 @@ function convocar(i){const a=almas[i];if(!a)return;
  const e=criar(a.tipo,a.nivel,x,z,true);e.alma=a;rpg.vestir(e,a.rar|0);e.max=a.max;e.vida=Math.min(a.vida,a.max);e.estado='';e.dePe=a.tipo==='chorona'?1:0;e.h.rotation.y=yaw;a.ent=e;
  selar(x,z,TIPOS[a.tipo][7]*1.15,SURGIR+.7);e.base=pentagrama(TIPOS[a.tipo][7]*.7);e.base.material.opacity=.32;e.base.position.y=.1;e.h.add(e.base);
  J.geral=RECARGA_GERAL;som.tocar('conjurar');som.voz(a.tipo,.8);aviso('Eu te conjuro, '+a.nome,2);pintar()}
-function pintar(){
+function pintar(){if(compan)compan.pintar();
  $('#acoes').innerHTML=almas.map((a,i)=>`<div class="casa ${a.ent?'fora':''}" title="${a.nome}"><div><img src="${retrato(a.tipo)}" alt=""><i data-r="${i}"></i><em data-s="${i}"></em><small>${a.nivel}</small></div>${i===J.almaSel?'T':''}</div>`).join('')+'<div class="casa magia"><div>✦</div>R</div>';
  $('#almas').innerHTML=Array.from({length:MAX_ALMAS},(_,i)=>{const a=almas[i],k=(i+1)%10;if(!a)return`<li class="vazia"><kbd>${k}</kbd><span class="info rotulo">Página vazia</span></li>`;
   return`<li class="${a.ent?'fora':''}"><kbd>${k}</kbd><img class="face" src="${retrato(a.tipo)}" alt=""><div class="info">${a.nome}<div class="rotulo">Nível ${a.nivel} · XP ${Math.floor(a.xp)}/${xpPara(a)}</div></div><button class="botao" data-c="${i}">${a.ent?'Recolher':'Conjurar'}</button><button class="botao" data-l="${i}">Libertar</button></li>`}).join('');
@@ -223,7 +223,7 @@ addEventListener('keydown',e=>{const k=e.code;
  if(tela==='saber'){if(/^(Digit|Numpad)[1-3]$/.test(k)&&!e.repeat)escolherDom(+k.slice(-1)-1);return}
  if(tela!=='jogo')return;if(k==='KeyU'&&!e.repeat)administrar();if(k==='KeyJ'&&!e.repeat&&J.adm)sustos.forcar();if(k==='KeyK'&&!e.repeat&&J.adm)relogioIlha.avancar(3);if(k==='KeyF'&&!e.repeat)alternarLampiao();if(e.ctrlKey)e.preventDefault();if(k==='Space'){e.preventDefault();if(!e.repeat)pular()}if((k==='ControlLeft'||k==='ControlRight')&&!e.repeat)rolar();if(k==='KeyE'&&!e.repeat)interagir();if(k==='KeyB'&&!e.repeat)bikes.buzinar();if(k==='KeyN'&&!e.repeat)voz.alternar();
  if(!e.repeat){if(k==='KeyL')trocarLuz();if(k==='KeyQ')magia.trocar();if(k==='KeyH')magia.beber();if(k==='KeyC')agachar();if(k==='KeyP')J.calmo=J.calmo>4.5?0:99;if(k==='KeyZ')magia.girar(-1);if(k==='KeyG')magia.lancar();if(k==='KeyV')trocarVisao();if(k==='KeyX')usarFilme(!filme);if(k==='KeyM')aviso(som.alternar()?'Som desligado':'Som ligado',1.2)}
- if(!e.repeat){if(/^(Digit|Numpad)[1-9]$/.test(k)){magia.escolher(+k.slice(-1)-1);pintar()}if(k==='KeyT')convocar(J.almaSel);if(k==='KeyY'&&almas.length){J.almaSel=(J.almaSel+1)%almas.length;aviso('Alma escolhida · '+almas[J.almaSel].nome+' (T convoca)',1.8);pintar()}}tecla[k]=true});
+ if(!e.repeat){if(/^(Digit|Numpad)[1-9]$/.test(k)){magia.escolher(+k.slice(-1)-1);pintar()}if(k==='KeyT')convocar(J.almaSel);if(k==='Digit0'||k==='Numpad0')compan.proximo();if(k==='KeyY'&&almas.length){J.almaSel=(J.almaSel+1)%almas.length;aviso('Alma escolhida · '+almas[J.almaSel].nome+' (T convoca)',1.8);pintar()}}tecla[k]=true});
 // Ctrl rola: sem isto, Ctrl+W fecharia a aba no meio da corrida sem perguntar
 addEventListener('beforeunload',e=>{if(tela==='jogo'&&!DEMO){e.preventDefault();e.returnValue=''}});
 addEventListener('keyup',e=>tecla[e.code]=false);addEventListener('blur',soltar);
@@ -280,7 +280,7 @@ function enfurecer(e){if(e.tipo==='chorona'&&!e.alma){if(e.estado==='chora'&&e.c
  if(e.furia<=0&&d3(e.h.position)<16&&t>(J.espantoT||0)){J.espantoT=t+14;som.tocar('espanto',.75)}
  e.furia=9;if(e.grupo)for(const o of selvagens)if(o.grupo===e.grupo)o.furia=Math.max(o.furia,7)}
 function matar(e){const i=selvagens.indexOf(e);if(i<0)return;rede.morreu(e);selvagens.splice(i,1);e.morrendo=2.2;partindo.push(e);baixa(e);som.voz(e.tipo,volDe(e.h.position),panDe(e.h.position));magia.largar(e);
- const vale=rpg.premio(e);rpg.morte(e);equip.morte(e);J.essencia+=Math.round((5+e.nivel*3)*vale);ganharHeroi(Math.round((10+e.nivel*5)*vale));for(const a of almas)if(a.ent)ganharXp(a,18+e.nivel*6);aviso(e.nome+' caiu · essência '+J.essencia,2);pintar()}
+ const vale=rpg.premio(e);rpg.morte(e);if(compan)compan.morte(e);equip.morte(e);J.essencia+=Math.round((5+e.nivel*3)*vale);ganharHeroi(Math.round((10+e.nivel*5)*vale));for(const a of almas)if(a.ent)ganharXp(a,18+e.nivel*6);aviso(e.nome+' caiu · essência '+J.essencia,2);pintar()}
 function baixa(e){const g=e.grupo;if(g&&--g.vivos<=0)g.t=75}
 // o facão só enfraquece; quem finaliza são as almas
 function ferir(e,q,autor){if(e.surge>0)return;if(rede.convidado&&selvagens.includes(e)){numero(e,q);marcar();rede.golpe(e,q,!!autor);tranco(e.b);return}if(e.traco==='couraca')q*=.65;if(!autor||!autor.alma){numero(e,q);if(autor)marcar()}e.vida=Math.max(autor?0:1,e.vida-q);tranco(e.b);enfurecer(e);if(autor&&autor.alma)ganharXp(autor.alma,q*.35);e.ferida=true;e.desiste=0;if(e.vida<=0)matar(e)}
@@ -317,7 +317,7 @@ function andar(e,x,z,v,dt){const p=e.h.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(d
 function perseguir(e,q,v,dt){const r=e.tipo==='fantasma'?q:casas.rumo(e.h.position,q);return andar(e,r.x,r.z,v,dt)}
 const encarar=(e,q,dt)=>e.h.rotation.y=ang(e.h.rotation.y,Math.atan2(q.x-e.h.position.x,q.z-e.h.position.z),dt*10);
 function investir(e,alvoEnt){golpear(e.b);if(Math.random()<.6)som.voz(e.tipo,volDe(e.h.position),panDe(e.h.position));e.pendente=alvoEnt}
-function aplicar(e,a,m){if(casas.separa(e.h.position,a==='heroi'?heroi.position:a.h.position))return;const q=dano(e)*m;if(e.traco==='vampirico'&&!e.alma)e.vida=Math.min(e.max,e.vida+q*.5);if(a==='heroi'){ferirJogador(q*.65);if(J.espinhos&&!e.alma&&selvagens.includes(e))ferir(e,q*J.espinhos,null)}else if(a.remoto)rede.ferirRemoto(a,q*.65);else if(e.alma)ferir(a,q,e);else{a.vida-=q;tranco(a.b)}}
+function aplicar(e,a,m){if(casas.separa(e.h.position,a==='heroi'?heroi.position:a.h.position))return;const q=dano(e)*m*(e.alma&&compan?compan.dano(e.alma):1);if(e.traco==='vampirico'&&!e.alma)e.vida=Math.min(e.max,e.vida+q*.5);if(a==='heroi'){ferirJogador(q*.65*(compan?compan.protege():1));if(J.espinhos&&!e.alma&&selvagens.includes(e))ferir(e,q*J.espinhos,null)}else if(a.remoto)rede.ferirRemoto(a,q*.65);else if(e.alma)ferir(a,q,e);else{a.vida-=q;tranco(a.b)}}
 function impacto(e){if(!e.pendente||!e.b.impactou)return;e.b.impactou=false;const a=e.pendente;e.pendente=null;
  const q=a==='heroi'?heroi.position:a.h.position;if(dist(e.h.position,q)>(e.b.e.alcance||1.75)+1)return;
  const acerta=()=>aplicar(e,a,1);
@@ -413,7 +413,7 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  if(vel>1&&!J.rolar&&!J.alt&&!J.bike){const n=Math.floor(eu.fase/Math.PI);if(n!==J.passoF){J.passoF=n;const molhado=altura(hp.x,hp.z)<.06;som.tocar(molhado?'agua':'passo',correr?1:J.agachado?.2:.65);if(molhado)magia.onda(hp,0x6fd8d0,1.3,.9)}}
  J.tranco=Math.max(0,(J.tranco||0)-dt);
  iluminar();
- if(J.comecou){rpg.atualizar(dt,t);equip.atualizar(dt,t);if(!DEMO){embaralho.atualizar(dt);diario.atualizar(dt,t)}}
+ if(J.comecou){rpg.atualizar(dt,t);equip.atualizar(dt,t);compan.atualizar(dt);if(!DEMO){embaralho.atualizar(dt);diario.atualizar(dt,t)}}
  // selvagens
  const dt0=dt;
  const fora=almas.filter(a=>a.ent&&a.ent.surge<=0).map(a=>a.ent).concat(rede.alvos());
@@ -440,8 +440,10 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  let n=0;for(const a of almas){a.recarga=Math.max(0,a.recarga-dt);const e=a.ent;if(!e){a.vida=Math.min(a.max,a.vida+1.5*dt);continue}
   const p=e.h.position;let v=0,corre=0;e.recarga-=dt;e.base.rotation.y=t;
   if(e.surge>0){desenhar(e,t,dt,0,0);surgir(e,dt);n++;continue}
-  let alvo=null,ad=12;for(const w of selvagens){if((conj&&w===J.alvo)||w.estado==='chora'||w.surge>0)continue;const d=dist(w.h.position,p);if(d<ad&&dist(w.h.position,hp)<17){ad=d;alvo=w}}
+  let alvo=null,ad=12;for(const w of selvagens){if((conj&&w===J.alvo)||w.estado==='chora'||w.surge>0)continue;const d=dist(w.h.position,p);if((!alvo||d<ad)&&compan.alvoValido(w,e,d,dist(w.h.position,hp))){ad=d;alvo=w}}
+  const fica=compan.posto(e);
   if(alvo){if(ad>(e.b.e.alcance||1.85)){if(e.b.golpe<=0){v=perseguir(e,alvo.h.position,Math.max(3.6,TIPOS[e.tipo][4]),dt);corre=v>3?1:0}}else{encarar(e,alvo.h.position,dt);if(e.recarga<=0){e.recarga=1.4;investir(e,alvo)}}}
+  else if(fica){const d=Math.hypot(fica.x-p.x,fica.z-p.z);if(d>.6){v=perseguir(e,fica,Math.min(5,d*2),dt);corre=v>4?1:0}e.vida=Math.min(e.max,e.vida+2*dt)}
   else{const q=yaw+Math.PI+(n-1)*.95,x=hp.x+Math.sin(q)*2.7,z=hp.z+Math.cos(q)*2.7,d=Math.hypot(x-p.x,z-p.z);
    if(d>24||Math.abs(p.y-hp.y)>5){p.x=x;p.z=z;p.y=hp.y;selar(x,z,TIPOS[e.tipo][7],1.2)}else if(d>.7||(e.indo&&d>.25)){e.indo=true;v=perseguir(e,casas.dentro(hp)?hp:{x,z},Math.min(7.2,d*2.2),dt);corre=v>4?1:0}else{e.indo=false;encarar(e,{x:p.x+Math.sin(yaw),z:p.z+Math.cos(yaw)},dt*.3)}
    e.vida=Math.min(e.max,e.vida+2*dt)}
@@ -575,5 +577,6 @@ embaralho=criarEmbaralho({scene,heroi,J,aviso,casas,obstaculos,veu,salvar,regist
 diario=criarDiario({scene,heroi,J,aviso,casas,obstaculos,salvar,relogio:()=>relogioIlha,maxVida,maxMana,essencia:q=>{J.essencia+=q},xp:q=>ganharHeroi(q),ponto:n=>{rpg.estado.pontos+=n},corromper:q=>rpg.corromper(q),registrar:x=>rpg.registrar(x)});diario.carregar(J.rit);
 {const b=$('#orar');b.onclick=()=>{diario.orar();pintarAltar()}}
 escolas=criarEscolas({J,aviso,materiais:()=>rpg.estado.mat,coleta:(a,b)=>rpg.coleta(a,b),registrar:x=>rpg.registrar(x)});escolas.carregar(J.esc);
-window.jogo={get escolas(){return escolas},get chance(){return chance},get diario(){return diario},get embaralho(){return embaralho},get equip(){return equip},get rpg(){return rpg},salvar,receberHerois,trocarHerois,continuar,aviso,abrirSaber,escolherDom,agachar,invocarTomo,get yaw(){return yaw},casas,fauna:mundo.fauna,abater,bikes,get relogio(){return relogioIlha},get voz(){return voz},ataques,get sustos(){return sustos},pular,eixo,virar,alternarLampiao,abrirLivro:()=>{ir('livro');pintar()},get rede(){return rede},objetos,qualidade:v=>qualidade.definir(v),congelar:()=>congelado=true,renderizar,atacar,magia,trocarLuz,herois,entrar,alternarLampiao,administrar,salvar,carregar,partindo,J,almas,selvagens,grupos,tomos,heroi,tecla,visual,atualizar,menu3d,ir,comecar,pintarCriar,vestir,convocar,capturar,atacar,rolar,interagir,renderer,scene,camera,palco,camP,olhar:v=>yaw=v,eu:()=>eu};
+compan=criarCompanheiros({J,heroi,aviso,almas,maxVida,materiais:()=>rpg.estado.mat,coleta:(a,b)=>rpg.coleta(a,b),corromper:q=>rpg.corromper(q),registrar:x=>rpg.registrar(x),refazer:a=>{a.max=vidaMax(a.tipo,a.nivel,a.rar|0);a.vida=a.max},pintar:()=>pintar(),salvar});compan.pintar();
+window.jogo={get compan(){return compan},get escolas(){return escolas},get chance(){return chance},get diario(){return diario},get embaralho(){return embaralho},get equip(){return equip},get rpg(){return rpg},salvar,receberHerois,trocarHerois,continuar,aviso,abrirSaber,escolherDom,agachar,invocarTomo,get yaw(){return yaw},casas,fauna:mundo.fauna,abater,bikes,get relogio(){return relogioIlha},get voz(){return voz},ataques,get sustos(){return sustos},pular,eixo,virar,alternarLampiao,abrirLivro:()=>{ir('livro');pintar()},get rede(){return rede},objetos,qualidade:v=>qualidade.definir(v),congelar:()=>congelado=true,renderizar,atacar,magia,trocarLuz,herois,entrar,alternarLampiao,administrar,salvar,carregar,partindo,J,almas,selvagens,grupos,tomos,heroi,tecla,visual,atualizar,menu3d,ir,comecar,pintarCriar,vestir,convocar,capturar,atacar,rolar,interagir,renderer,scene,camera,palco,camP,olhar:v=>yaw=v,eu:()=>eu};
 })();

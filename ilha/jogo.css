@@ -282,3 +282,6 @@ body.filme:has(#hud:not([hidden])) #camera{opacity:.35}
 #rito{position:absolute;left:22px;top:300px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#d9d2ea;text-shadow:0 1px 3px #000;max-width:250px;pointer-events:none}
 #rito b{color:#ffb45a;letter-spacing:.06em}#rito .ok{color:#8ff0a0}#rito .falta{opacity:.85}#rito .pena{color:#ff6a70;font-weight:700}
 @media (max-height:600px){#rito{top:210px;font-size:11px}}
+
+/* companheiros */
+#compan p{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}#compan li .botao{margin-left:6px}
