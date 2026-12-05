@@ -73,7 +73,11 @@ function aboboras(g){const n=3+(Math.random()*4|0);for(let i=0;i<n;i++)abobora(g
 
 // ---------- cemitério ----------
 const PEDRAS=[0x8c7e72,0x766860,0x9c8c7c];
-function lapide(g,x,z,t=Math.random()*4|0){const c=um(PEDRAS),o=G(g,x,0,z);o.rotation.set(R(-.12,.12),R(-.25,.25),R(-.14,.14));
+// cada peça segue o relevo: altura e inclinação medidas no ponto exato onde ela está
+function noChao(g,o,mx,mz){g.updateMatrixWorld(true);const x=o.position.x,z=o.position.z,h=(a,b)=>{const v=g.localToWorld(new THREE.Vector3(x+a,0,z+b));return altura(v.x,v.z)},meio=h(0,0),base=g.localToWorld(new THREE.Vector3(0,0,0));
+ if(Math.abs(base.y-altura(base.x,base.z))>.9)return;const px=h(mx,0),nx=h(-mx,0),pz=h(0,mz),nz=h(0,-mz);
+ o.position.y=g.worldToLocal(new THREE.Vector3(base.x,Math.min(meio,(px+nx)/2,(pz+nz)/2)-.04,base.z)).y;o.rotation.z+=Math.atan((px-nx)/(2*mx));o.rotation.x-=Math.atan((pz-nz)/(2*mz))}
+function lapide(g,x,z,t=Math.random()*4|0){const c=um(PEDRAS),o=G(g,x,0,z);o.rotation.set(R(-.12,.12),R(-.25,.25),R(-.14,.14));noChao(g,o,.4,.25);
  if(t===0){caixa(o,.6,.65,.16,c,0,.32,0);girar(tubo(o,.3,.3,.16,10,c,0,.64,0),1.5708)}else if(t===1){caixa(o,.17,1.2,.15,c,0,.6,0);caixa(o,.66,.17,.15,c,0,.86,0)}
  else if(t===2){caixa(o,.62,.8,.17,c,0,.4,0);caixa(o,.74,.12,.24,c,0,.86,0)}else{tubo(o,.13,.23,1.5,4,c,0,.8,0).rotation.y=.785;peca(o,new THREE.ConeGeometry(.185,.3,4),F(c),0,1.7,0).rotation.y=.785}
  caixa(o,.82,.14,.4,0x5c4e46,0,.07,0);if(t!==3&&t!==1){caixa(o,.05,.28,.02,0x3a2c26,0,.52,.1);caixa(o,.2,.05,.02,0x3a2c26,0,.58,.1)}}
@@ -81,7 +85,7 @@ function lapide(g,x,z,t=Math.random()*4|0){const c=um(PEDRAS),o=G(g,x,0,z);o.rot
 function cova(g,x,z,t=Math.random()*3|0){const o=G(g,x,0,z);
  if(t===0){caixa(o,.9,.05,1.6,0x2a1a16,0,.03,0);for(const s of[-1,1]){caixa(o,.16,.2,1.92,0xa89484,s*.53,.1,0);caixa(o,.9,.2,.16,0xa89484,0,.1,s*.88)}for(let i=0;i<6;i++)bola(o,R(.08,.16),0x6a4434,R(-.3,.3),.07,R(-.6,.6))}
  else if(t===1){caixa(o,1.05,.24,1.95,0x70584a,0,.12,0);tubo(o,.34,.62,.3,4,0x8e7464,0,.38,0).rotation.y=.785;o.children[1].scale.z=1.75}
- else{const m=bola(o,.62,0x6a4434,0,.02,0,1);m.scale.set(.85,.45,1.4);caveira(o,.2,.2,.5,.8)}o.rotation.y=R(-.15,.15)}
+ else{const m=bola(o,.62,0x6a4434,0,.02,0,1);m.scale.set(.85,.45,1.4);caveira(o,.2,.2,.5,.8)}o.rotation.y=R(-.15,.15);noChao(g,o,.55,.95)}
 function gradil(g,x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,L/.32|0);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;tubo(g,.025,.03,1.15,4,0x2c201c,x,.58,z);peca(g,new THREE.ConeGeometry(.06,.18,4),F(0x2c201c),x,1.22,z)}for(const y of[.3,.98])vara(g,[x0,y,z0],[x1,y,z1],.025,.025,0x2c201c,4)}
 function pilar(g,x,z){caixa(g,.55,1.9,.55,0xa89c80,x,.95,z);caixa(g,.72,.18,.72,0xc0b496,x,1.98,z);caixa(g,.7,.22,.7,0x8c8068,x,.11,z);abobora(g,x,2.07,z,.22,true)}
 function gaiola(g,x,z){const o=G(g,x,0,z),c=0x38343c;tubo(o,.5,.55,.1,8,c,0,.05,0);for(let i=0;i<10;i++){const a=i/10*6.283,p=[Math.cos(a)*.46,.1,Math.sin(a)*.46],q=[p[0],1.05,p[2]];vara(o,p,q,.022,.022,c,3);vara(o,q,[0,1.5,0],.022,.022,c,3)}peca(o,new THREE.TorusGeometry(.46,.025,4,12),F(c),0,1.05,0).rotation.x=1.5708;caveira(o,0,.1,0)}
