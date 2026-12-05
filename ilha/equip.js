@@ -91,7 +91,7 @@ function criarEquip(ctx){
   const c=PECAS[i.base][4];if(c){const n=atual().conj[c]||0;l.push('Conjunto '+CONJUNTOS[c][0]+' ('+n+'/3): '+Object.entries(CONJUNTOS[c][1]).map(([m,e])=>m+' peças '+Object.entries(e).map(([a,b])=>atributo(a,b)).join(' e ')).join(' · '))}
   if(i.enc)l.push('Encanto '+ENCANTOS[i.enc][0]+': '+ENCANTOS[i.enc][1]);if(i.esp)l.push(ESPECIAIS[i.esp][0]+': '+ESPECIAIS[i.esp][1]);return l}
  function cartao(i){const r=RARIDADES[i.rar],max=Q.durabilidade[i.rar],on=emUso(i);
-  let h=`<li class="peca ${sel===i.id?'aberta':''}" style="--rar:${r.css}"><div class="info" data-ver="${i.id}">${nome(i)}<div class="rotulo">${LUGARES[lugar(i)]} · <em style="color:${r.css}">${r.nome}</em> · ${i.dur<=0?'quebrado':'uso '+Math.ceil(i.dur/max*100)+'%'}${on?' · em uso':''}</div></div><button class="botao" data-eq="${i.id}" ${on&&lugar(i)==='arma'?'disabled':''}>${on?(lugar(i)==='arma'?'Em uso':'Tirar'):'Usar'}</button></li>`;
+  let h=`<li class="peca ${sel===i.id?'aberta':''}" style="--rar:${r.css}"><div class="info" data-ver="${i.id}">${iconePeca(i.base)}${nome(i)}<div class="rotulo">${LUGARES[lugar(i)]} · <em style="color:${r.css}">${r.nome}</em> · ${i.dur<=0?'quebrado':'uso '+Math.ceil(i.dur/max*100)+'%'}${on?' · em uso':''}</div></div><button class="botao" data-eq="${i.id}" ${on&&lugar(i)==='arma'?'disabled':''}>${on?(lugar(i)==='arma'?'Em uso':'Tirar'):'Usar'}</button></li>`;
   if(sel!==i.id)return h;
   const m=custoMelhoria(i),rp=custoReparo(i);
   h+=`<li class="detalhe" style="--rar:${r.css}"><div class="info">${linhas(i).map(x=>'<div class="rotulo">'+x+'</div>').join('')}<div class="rotulo">Melhorar: ${i.nv>=Q.melhoriaMax?'no máximo':textoCusto(m)}</div>${i.dur<max?'<div class="rotulo">Reparar: '+textoCusto(rp)+'</div>':''}<div class="rotulo">Encantar: ${textoCusto(CUSTO_ENCANTO)}</div><p>`+
@@ -99,7 +99,7 @@ function criarEquip(ctx){
    Object.entries(ENCANTOS).filter(([,E])=>(E[2]==='arma')===(lugar(i)==='arma')).map(([k,E])=>`<button class="botao fraco" data-enc="${k}" data-id="${i.id}" title="${E[1]}" ${i.enc===k||!tem(CUSTO_ENCANTO)?'disabled':''}>${E[0]}</button>`).join('')+'</p></div></li>';return h}
  function html(){sincronizar();B_=null;const forja={essencia:25,mat:{ferro:3,couro:2}};
   const ordem=itens.slice().sort((a,b)=>(emUso(b)-emUso(a))||b.rar-a.rar||b.nv-a.nv);
-  return`<p class="rotulo">${itens.length} de ${Q.mochila} peças · essência ${J.essencia} · toque no nome para ver detalhes</p><ul><li><div class="info">Forjar equipamento<div class="rotulo">Peça de raridade sorteada · ${textoCusto(forja)}</div></div><button class="botao" data-forja ${tem(forja)&&itens.length<Q.mochila?'':'disabled'}>Forjar</button></li>`+ordem.map(cartao).join('')+'</ul>'}
+  return`<p class="rotulo">${itens.length} de ${Q.mochila} peças · essência ${J.essencia} · toque no nome para ver detalhes</p><ul><li><div class="info">${icone('ferro')}Forjar equipamento<div class="rotulo">Peça de raridade sorteada · ${textoCusto(forja)}</div></div><button class="botao" data-forja ${tem(forja)&&itens.length<Q.mochila?'':'disabled'}>Forjar</button></li>`+ordem.map(cartao).join('')+'</ul>'}
  function clique(el){const b=el.closest('[data-ver],button');if(!b)return false;const d=b.dataset;
   if(d.ver)sel=sel===+d.ver?null:+d.ver;else if(d.eq)equipar(+d.eq);else if(d.up)melhorar(+d.up);else if(d.rep)reparar(+d.rep);else if(d.des){if(b.textContent!=='Confirmar'){b.textContent='Confirmar';return null}desmontar(+d.des)}else if(d.enc)encantar(+d.id,d.enc);else if(d.forja!==undefined)forjar();else return false;return true}
 
