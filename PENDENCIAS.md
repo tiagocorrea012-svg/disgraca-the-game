@@ -9,3 +9,7 @@
 7. **Ícones** para itens e no inventário (Tab).
 
 Ordem sugerida: 1, 2, 3 e 4, 5, 6, 7.
+
+## Estado em v29
+Feitos: 1 (troca invisivel), 2 parcial (assento), 3 (fundacao), 6 parcial (chama na mao), 7 parcial (icones no Tab).
+Faltam: tetos (4), mao em 1a pessoa (5), outras magias, conferir visualmente chao e fundacoes.
