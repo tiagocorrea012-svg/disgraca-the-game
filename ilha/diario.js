@@ -6,7 +6,7 @@ const RITO={manha:2,noite:1,leitura:6,teto:.5,raio:[18,62],
  oracao:{corrupcao:-15}};
 function criarDiario(ctx){
  const{scene,heroi,J,aviso,relogio}=ctx;
- let lidos=0,noiteLida=false,orou=false,devTomo=false,devOracao=false,eraDia=null,diaVisto=null,livros=[],lendo=0,alvo=null,html='';
+ let lidos=0,noiteLida=false,orou=false,devTomo=false,devOracao=false,eraDia=null,diaVisto=null,selo=false,livros=[],lendo=0,alvo=null,html='';
  const el=document.createElement('div');el.id='rito';(document.querySelector('#hud')||document.body).appendChild(el);
  const eDia=()=>relogio().hora>=6&&relogio().hora<18;
  const devendo=()=>devTomo||devOracao;
@@ -25,12 +25,13 @@ function criarDiario(ctx){
  function ler(k){const p=RITO.premio[k.noite?'noite':'manha'];ctx.essencia(p.essencia);ctx.xp(p.xp);
   if(k.noite){noiteLida=true;devTomo=false;ctx.ponto(p.pontos);ctx.corromper(p.corrupcao);J.mana=ctx.maxMana();J.vida=ctx.maxVida();aviso('Tomo da noite lido · +'+p.essencia+' essência, +1 ponto de atributo e a mente clareia',5)}
   else{lidos++;J.vida=Math.min(ctx.maxVida(),J.vida+p.vida);aviso('Tomo da manhã lido ('+lidos+'/'+RITO.manha+') · +'+p.essencia+' essência',3.5)}
+  if(selo&&lidos+(noiteLida?1:0)>=2){selo=false;aviso('Meta do dia cumprida · sua magia despertou',4)}
   som.tocar('nivel',.8);ctx.registrar(k.noite?'Leu o tomo da noite':'Leu um tomo da manhã');tirar(livros.indexOf(k));ctx.salvar()}
  function orar(){if(orou&&!devOracao){aviso('Você já orou hoje',2);return false}orou=true;devOracao=false;ctx.corromper(RITO.oracao.corrupcao);J.vida=ctx.maxVida();som.tocar('sino',.8);aviso(devTomo?'Oração feita · ainda falta o tomo da noite':'Oração feita · a luz fica com você hoje',4);ctx.registrar('Orou na capela');ctx.salvar();return true}
 
  function virada(dia){
-  if(dia){const faltas=[];if(!noiteLida){devTomo=true;faltas.push('não leu o tomo da noite')}if(!orou){devOracao=true;faltas.push('não orou')}lidos=0;noiteLida=false;orou=false;
-   if(faltas.length)aviso('Você '+faltas.join(' e ')+' · sua vida está limitada à metade',6);else aviso('Dois tomos surgiram com o amanhecer · não esqueça de orar',5)}
+  if(dia){const meta=lidos+(noiteLida?1:0)>=2;if(!meta)selo=true;const faltas=[];if(!noiteLida){devTomo=true;faltas.push('não leu o tomo da noite')}if(!orou){devOracao=true;faltas.push('não orou')}lidos=0;noiteLida=false;orou=false;
+   if(faltas.length)aviso('Você '+faltas.join(' e ')+' · sua vida está limitada à metade',6);else aviso('Dois tomos surgiram com o amanhecer · não esqueça de orar',5);if(!meta)aviso('Meta de 2 tomos não cumprida · magia selada até ler 2 hoje'+(faltas.length?' · vida pela metade':''),7)}
   else aviso('Um tomo violeta surgiu na noite · sem ele, amanhã você terá metade da vida',6);
   repor();ctx.salvar()}
 
@@ -45,9 +46,10 @@ function criarDiario(ctx){
   const linha=(ok,txt)=>`<span class="${ok?'ok':'falta'}">${ok?'✔':'○'} ${txt}</span>`;
   const h=`<b>Rito do ${d?'dia':'anoitecer'}</b>`+(d?linha(lidos>=RITO.manha,'Tomos da manhã '+lidos+'/'+RITO.manha):linha(noiteLida,'Tomo da noite'))+linha(orou&&!devOracao,'Orar na capela')
    +(devendo()?`<span class="pena">Vida limitada à metade: ${[devTomo?'falta o tomo da noite':'',devOracao?'falta orar':''].filter(Boolean).join(' · ')}</span>`:'')
+   +(selo&&!J.adm?`<span class="pena">Magia selada · leia 2 tomos hoje (${lidos+(noiteLida?1:0)}/2)</span>`:'')
    +(lendo>0?`<span>Lendo… ${Math.round(lendo/RITO.leitura*100)}%</span>`:perto?`<small>tomo a ${Math.round(md)} m</small>`:'');
   if(h!==html)el.innerHTML=html=h}
 
- const salvar=()=>({dia:relogio().dia,lidos,noiteLida,orou,devTomo,devOracao});
- function carregar(d){d=d||{};const hoje=d.dia===relogio().dia;lidos=hoje?d.lidos|0:0;noiteLida=hoje&&!!d.noiteLida;orou=hoje&&!!d.orou;devTomo=!!d.devTomo;devOracao=!!d.devOracao;eraDia=null;while(livros.length)tirar(0);html=''}
- return{atualizar,salvar,carregar,orar,teto,ler,get livros(){return livros},get lendo(){return lendo},get estado(){return{lidos,noiteLida,orou,devTomo,devOracao}}}}
+ const salvar=()=>({dia:relogio().dia,lidos,noiteLida,orou,devTomo,devOracao,selo});
+ function carregar(d){d=d||{};const hoje=d.dia===relogio().dia;lidos=hoje?d.lidos|0:0;noiteLida=hoje&&!!d.noiteLida;orou=hoje&&!!d.orou;devTomo=!!d.devTomo;devOracao=!!d.devOracao;selo=!!d.selo;eraDia=null;while(livros.length)tirar(0);html=''}
+ return{atualizar,salvar,carregar,orar,teto,ler,selada:()=>selo,get livros(){return livros},get lendo(){return lendo},get estado(){return{lidos,noiteLida,orou,devTomo,devOracao}}}}

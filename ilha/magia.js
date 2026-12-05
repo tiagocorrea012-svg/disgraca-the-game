@@ -87,12 +87,16 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
  function estouro(){const p=heroi.position.clone();som.tocar('nova');ctx.atingir(p,7);onda(p,0xc060ff,7.4,.9);onda(p,0xffffff,5,.5);explosaoDe(p.clone().setY(p.y+1.1),0xb050ff,34,9,1.2);clarao(p.clone().setY(p.y+1.2),0xb050ff,4,.9);J.tranco=Math.max(J.tranco||0,.2);
   for(const e of emVolta(p,7)){e.tonto=2.8;empurra(e,p,2);machucar(e,18*poder())}}
  const FEITIOS={fogo,gelo,anel,raio,escudo,meteoro,passo,seiva,nova:estouro};
- const liberadas=()=>J.adm?MAGIAS.length:Math.min(MAGIAS.length,1+J.lidos);
+ // como em Skyrim: só se sabe a magia cujo livro foi achado; sem a meta de tomos do dia, nenhuma sai
+ const sabe=i=>!!MAGIAS[i]&&(J.adm||J.sabidas.includes(MAGIAS[i].id));
+ const liberadas=()=>J.adm?MAGIAS.length:J.sabidas.length;
+ const selada=()=>!J.adm&&!!ctx.selada();
+ const barra=i=>{if(!sabe(i)){ctx.aviso(J.sabidas.length?'Você ainda não achou o livro desta magia':'Você não conhece magia · procure livros pela ilha',2.5);return true}if(selada()){ctx.aviso('Magia selada · leia 2 tomos hoje',2.5);return true}return false};
  const custoDe=m=>Math.round(m.custo*(ARMAS[J.arma].desconto||1)*(1-J.dons.custo*.1)*(ctx.profCusto?ctx.profCusto(m.id):1));
- function escolher(i){const n=liberadas();if(i>=n)return ctx.aviso('Leia mais tomos para aprender esta magia',2);J.magia=i;if(MAGIAS[i].id!=='passo')J.modo='magia';som.tocar('clique',.8);ctx.aviso(MAGIAS[i].nome+(MAGIAS[i].id==='passo'?' · nos pés (botão direito usa)':''),1.6)}
- const girar=d=>{const n=liberadas();if(n>1)escolher((J.magia+d+n)%n)};
+ function escolher(i){if(barra(i))return;J.magia=i;if(MAGIAS[i].id!=='passo')J.modo='magia';som.tocar('clique',.8);ctx.aviso(MAGIAS[i].nome+(MAGIAS[i].id==='passo'?' · nos pés (botão direito usa)':''),1.6)}
+ const girar=d=>{const n=MAGIAS.length;for(let k=1;k<n;k++){const i=((J.magia+d*k)%n+n)%n;if(sabe(i))return escolher(i)}};
  let pendente=null;
- function lancar(){const m=MAGIAS[J.magia];if(!m||J.magia>=liberadas()||pendente||J.rolar>0||J.atq>0||J.chegada>0)return;
+ function lancar(){const m=MAGIAS[J.magia];if(!m||pendente||J.rolar>0||J.atq>0||J.chegada>0||barra(J.magia))return;
   if((J.recargas[m.id]||0)>0)return;if(!J.adm&&J.mana<custoDe(m))return ctx.aviso('Mana insuficiente',1.2);
   if(!J.adm){J.mana-=custoDe(m);J.recargas[m.id]=m.recarga*(1-J.dons.pressa*.12)}
   ctx.lancou(m.id);if(m.id!=='passo')J.modo='magia';
@@ -104,22 +108,29 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
  function faiscasDe(p,forte){explosaoDe(p,forte?0xffb050:0xdff6ff,forte?18:8,forte?5:3,forte?.8:.45);clarao(p,forte?0xffa040:0xbfefff,forte?2.6:1.2,.3)}
  // ---------- itens no chão ----------
  const molde=sobrevivente({blusa:BLUSAS[0],short:SHORTS[0]}).userData.armas;
- function item(tipo,x,z,solto,y){const g=new THREE.Group(),cor=tipo==='pocao'?0xff4060:parseInt(ARMAS[tipo].css.slice(1),16),yb=y===undefined?Math.max(0,altura(x,z))+.85:y;g.position.set(x,yb,z);scene.add(g);const corpo=G(g);
+ const livroDe=tipo=>tipo.startsWith('livro:')?MAGIAS.find(m=>m.id===tipo.slice(6)):null;
+ const nomeDe=it=>{const m=livroDe(it.tipo);return m?'Livro: '+m.nome:ARMAS[it.tipo].nome};
+ function item(tipo,x,z,solto,y){const L=livroDe(tipo),g=new THREE.Group(),cor=tipo==='pocao'?0xff4060:L?L.cor:parseInt(ARMAS[tipo].css.slice(1),16),yb=y===undefined?Math.max(0,altura(x,z))+.85:y;g.position.set(x,yb,z);scene.add(g);const corpo=G(g);
   if(tipo==='pocao'){add(corpo,Ico(.14),0xff3050,0,0,0,glow(0xff2048,1.8));add(corpo,prism(.045,.06,.12,6),0xd8e4e8,0,.16,0);add(corpo,prism(.05,.05,.05,6),0x6a4a2a,0,.24,0)}
+  else if(L){add(corpo,Box(.34,.07,.44),0x3a2030,0,-.06,0);add(corpo,Box(.3,.07,.4),0xe8dcc0,0,0,0);add(corpo,Box(.34,.05,.44),0x4a2840,0,.06,0);add(corpo,Ico(.075),L.cor,0,.11,0,glow(L.cor,2.4));corpo.rotation.z=.2}
   else{const m=molde[tipo].clone();m.visible=true;m.position.set(0,-.15,0);m.rotation.set(0,0,.35);m.scale.setScalar(1.15);corpo.add(m)}
   const auras=[aura(g,0,.1,0,tipo==='pocao'?1.1:1.9,cor,.55),aura(g,0,.1,0,tipo==='pocao'?.45:.8,0xffffff,.3)];
   const selo=pentagrama(tipo==='pocao'?.45:.95,cor);selo.position.set(x,Math.max(0,altura(x,z))+.14,z);if(y===undefined)scene.add(selo);
   const it={tipo,g,corpo,auras,selo,x,z,t:R(0,9),k:solto?0:1,saindo:0};itens.push(it);return it}
- item('faca',-4.6,6.8);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));item('facao',24,-9);item('machado',17,15);item('cajado',3.4,-3.5);item('grimorio',-22,-9);item('pocao',-3,6.5);item('pocao',9,24);item('pocao',-27,20);
+ item('faca',-4.6,6.8);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));item('facao',24,-9);item('machado',17,15);item('cajado',3.4,-3.5);item('grimorio',-22,-9);// um livro por magia, espalhados pela ilha
+ function pouso(x,z){for(let r=0;r<10;r+=.8)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&!ctx.casas.dentro({x:px,z:pz})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.6))return[px,pz]}return[x,z]}
+ for(const[id,x,z]of[['fogo',-3.4,-3.4],['gelo',-18,12],['anel',20,17],['escudo',-30,-24],['raio',32,-14],['passo',5,-28],['seiva',-8,32],['meteoro',40,30],['nova',-42,10]])item('livro:'+id,...(id==='fogo'?[x,z]:pouso(x,z)));
+ item('pocao',-3,6.5);item('pocao',9,24);item('pocao',-27,20);
  const perto=()=>itens.find(i=>i.tipo!=='pocao'&&!i.saindo&&Math.hypot(i.x-heroi.position.x,i.z-heroi.position.z)<1.9);
  function empunhar(a){J.arma=a;J.modo='arma';J.combo=0;const arm=ctx.eu().raiz.userData.armas;for(const k in arm)arm[k].visible=k===a;J.calmo=0}
  function trocar(){if(J.modo==='magia'){J.modo='arma';J.calmo=0;som.tocar('pegar',.7);ctx.aviso(ARMAS[J.arma].nome,1.4);return ctx.pintar()}if(J.armas.length<2)return ctx.aviso('Só há uma arma com você · procure outras pela ilha',2);if(J.atq>0)return;empunhar(J.armas[(J.armas.indexOf(J.arma)+1)%J.armas.length]);som.tocar('pegar',.7);brilhoMao();ctx.aviso(ARMAS[J.arma].nome,1.4);ctx.pintar()}
  function brilhoMao(){const h=new THREE.Vector3();ctx.eu().rg.armR.hn.getWorldPosition(h);explosaoDe(h,parseInt(ARMAS[J.arma].css.slice(1),16),14,2,.5)}
- function pegar(){const i=perto();if(!i)return false;if(!J.armas.includes(i.tipo))J.armas.push(i.tipo);i.saindo=.001;empunhar(i.tipo);som.tocar('pegar');onda(i.g.position,parseInt(ARMAS[i.tipo].css.slice(1),16),2.2,.8);materializar(scene,i.corpo,'some',.9,parseInt(ARMAS[i.tipo].css.slice(1),16));ctx.aviso(ARMAS[i.tipo].nome+' · '+ARMAS[i.tipo].desc,3);ctx.pintar();return true}
+ function pegar(){const i=perto();if(!i)return false;const L=livroDe(i.tipo);
+  if(L){const n=MAGIAS.indexOf(L);if(!J.sabidas.includes(L.id))J.sabidas.push(L.id);i.saindo=.001;J.magia=n;if(L.id!=='passo'&&!selada())J.modo='magia';som.tocar('nivel',.8);onda(i.g.position,L.cor,2.4,.9);materializar(scene,i.corpo,'some',.9,L.cor);ctx.aviso('Você aprendeu '+L.nome+' · tecla '+(n+1)+(selada()?' · selada até ler 2 tomos hoje':''),4);ctx.pintar();ctx.salvar();return true}if(!J.armas.includes(i.tipo))J.armas.push(i.tipo);i.saindo=.001;empunhar(i.tipo);som.tocar('pegar');onda(i.g.position,parseInt(ARMAS[i.tipo].css.slice(1),16),2.2,.8);materializar(scene,i.corpo,'some',.9,parseInt(ARMAS[i.tipo].css.slice(1),16));ctx.aviso(ARMAS[i.tipo].nome+' · '+ARMAS[i.tipo].desc,3);ctx.pintar();return true}
  function beber(){if(J.pocoes<=0)return ctx.aviso('Sem poções',1.2);if(J.vida>=ctx.maxVida()&&J.mana>=ctx.maxMana()&&!ctx.corrompido())return ctx.aviso('Você já está inteiro',1.2);if(!J.adm)J.pocoes--;ctx.bebeu();J.vida=Math.min(ctx.maxVida(),J.vida+55);J.mana=Math.min(ctx.maxMana(),J.mana+45);som.tocar('beber');onda(heroi.position,0xff5070,1.8,.8);for(let i=0;i<22;i++){const a=R(0,6.3);particula(new THREE.Vector3(heroi.position.x+Math.cos(a)*.5,heroi.position.y+R(0,.6),heroi.position.z+Math.sin(a)*.5),i%2?0xff5070:0x70f0d0,R(.12,.28),R(.7,1.3),new THREE.Vector3(0,R(.8,1.8),0))}ctx.pintar()}
  const largar=e=>{if(Math.random()<.4)item('pocao',e.h.position.x,e.h.position.z,true)};
- function sincronizar(){for(let i=itens.length-1;i>=0;i--){const it=itens[i];if(J.armas.includes(it.tipo)){scene.remove(it.g,it.selo);itens.splice(i,1)}}empunhar(J.arma)}
- function atualizar(dt,t){for(const k in J.recargas)J.recargas[k]=Math.max(0,J.recargas[k]-dt);
+ function sincronizar(){for(let i=itens.length-1;i>=0;i--){const it=itens[i];if(J.armas.includes(it.tipo)||J.sabidas.some(id=>it.tipo==='livro:'+id)){scene.remove(it.g,it.selo);itens.splice(i,1)}}empunhar(J.arma)}
+ function atualizar(dt,t){if(J.modo==='magia'&&(!sabe(J.magia)||selada()))J.modo='arma';for(const k in J.recargas)J.recargas[k]=Math.max(0,J.recargas[k]-dt);
   if(pendente&&(pendente.t-=dt)<=0){const f=pendente.f;pendente=null;f()}
   for(let i=fx.length-1;i>=0;i--)if(fx[i](dt)===false)fx.splice(i,1);
   for(const q of luzes){q.t=Math.max(0,q.t-dt);const k=q.t/q.d;q.l.intensity=q.f*.6*k*Math.min(1,(1-k)*6+.25)}
@@ -137,4 +148,4 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
    if(d<14&&!it.saindo&&Math.random()<dt*5)particula(new THREE.Vector3(it.x+R(-.5,.5),it.g.position.y-R(.4,.8),it.z+R(-.5,.5)),it.auras[0].material.color.getHex(),R(.06,.14),R(.9,1.6),new THREE.Vector3(0,R(.4,.9),0));
    if(it.saindo>=.95){scene.remove(it.g,it.selo);it.selo.material.dispose();itens.splice(i,1)}}}
  const poucasLuzes=n=>{nLuz=n;luzes.forEach((q,i)=>q.l.visible=i<n)};
- return{naMira,poucasLuzes,atualizar,lancar,escolher,girar,trocar,pegar,perto,beber,largar,sincronizar,empunhar,disparo,faiscasDe,onda,explosaoDe,particula,liberadas,custoDe,itens,item}}
+ return{sabe,selada,nomeDe,naMira,poucasLuzes,atualizar,lancar,escolher,girar,trocar,pegar,perto,beber,largar,sincronizar,empunhar,disparo,faiscasDe,onda,explosaoDe,particula,liberadas,custoDe,itens,item}}

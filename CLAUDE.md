@@ -124,3 +124,6 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - **v20**: ilha/companheiros.js: ordens as almas (tecla 0 / grimorio), funcao por especie (combate, cura, luz, protecao, coleta, rastreio), evolucao e fusao no grimorio. Falta: variantes/mutacoes.
 - **v21**: ilha/ameacas.js: condutas especiais, eventos (nevoa, eclipse, meteoros, mercador), baus amaldicoados, 3 chefes (Ritual no altar), perda parcial ao morrer com recuperacao; save h.dados.am. Falta da expansao: construcao/defesa de base, ruinas/cavernas, mutacoes. Nada testado com dois jogadores reais.
 - **v22/v23**: ordem de inicializacao corrigida (criar sistemas antes do modo DEMO); ilha/obras.js: construcao (J escolhe, Enter constroi): barreira, armadilha, totem, torre; save h.dados.obr; so offline/anfitriao. Falta: ruinas/cavernas com enigmas, mutacoes/variantes, sincronizar obras online.
+
+- v24: troca de cenario mostra tomada externa com zoom lento (dissolver/filmar em jogo.js).
+- v25: magias so por livros espalhados (J.sabidas, save 'mg'); sem 2 tomos no dia a magia fica selada no amanhecer (diario.selada).
