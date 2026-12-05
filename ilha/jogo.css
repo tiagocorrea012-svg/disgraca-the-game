@@ -179,3 +179,67 @@ body.filme:has(#hud:not([hidden])) #camera{opacity:.35}
 @media(max-width:1000px){#diario{display:none}.casa{width:min(34px,6.4vw)}#barra,#acoes{gap:3px}#base{left:8px;right:8px}}
 @media(max-width:800px){.lateral{padding:12px}.lateral aside{display:none}.controles{grid-template-columns:auto auto}#convocados{width:110px;right:10px}#criar{align-items:flex-end}#criar .folha{width:100%;justify-content:flex-end;background:linear-gradient(transparent,rgba(10,6,22,.96) 20%);padding:30px 20px 16px;gap:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* raio de medo e sustos */
+#raio{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(110,0,22,.55) 82%,rgba(60,0,10,.95) 100%)}
+#susto{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;object-fit:cover}
+#susto[hidden]{display:none}
+
+/* fôlego da pedalada */
+#pedal{position:absolute;left:50%;bottom:188px;transform:translateX(-50%);width:min(190px,40vw);text-align:center;pointer-events:none}
+#pedal[hidden]{display:none}
+#pedal .trilho i{background:#9be070;box-shadow:0 0 10px #9be070}
+#pedal.cansado .rotulo{color:#ff9a60}#pedal.cansado .trilho i{background:#ff7a30;box-shadow:0 0 10px #ff7a30}
+.toque #pedal{bottom:auto;top:74px}
+
+/* microfone aberto */
+#voz{position:absolute;left:50%;transform:translateX(-50%);top:92px;display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#b8d8c0;pointer-events:none}
+#voz[hidden]{display:none}
+#voz i{width:9px;height:9px;border-radius:50%;background:#4a8a5c}
+#voz.falando i{background:#8ef0a0;box-shadow:0 0 12px #8ef0a0}
+
+/* relógio, sob o olho-bússola */
+#relogio{position:absolute;left:50%;top:100%;transform:translateX(-50%);display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;justify-content:center;white-space:nowrap;line-height:1.1;color:#cbbcf4;text-shadow:0 2px 6px #000;pointer-events:none}
+#relogio i{font-style:normal;font-size:16px}#relogio b{font:400 24px var(--titulo);letter-spacing:.06em}
+#relogio small{grid-column:1/-1;text-align:center;font-size:9px;letter-spacing:.24em;text-transform:uppercase;opacity:.75}
+#relogio.sol{color:#f0e4cc}
+.toque #relogio b{font-size:17px}.toque #relogio i{font-size:12px}.toque #relogio small{font-size:8px;letter-spacing:.14em}
+
+/* furtividade */
+#furtivo{position:absolute;left:50%;top:62%;transform:translateX(-50%);display:grid;justify-items:center;gap:4px;pointer-events:none;color:#bfeadb;text-shadow:0 2px 6px #000}
+#furtivo[hidden]{display:none}
+#furtivo b{font:600 11px var(--texto,sans-serif);letter-spacing:.26em;text-transform:uppercase}
+#furtivo span{width:120px;height:3px;background:rgba(255,255,255,.14)}#furtivo i{display:block;height:100%;background:currentColor}
+#furtivo.alerta{color:#ffcf6a}#furtivo.visto{color:#ff5a66}
+
+/* escolha do saber */
+#dons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+#dons .dom{display:grid;justify-items:center;align-content:start;gap:8px;padding:18px 12px;text-align:center;white-space:normal;height:auto}
+#dons .dom b{font:400 22px var(--titulo)}#dons .dom span{font-size:13px;line-height:1.35;opacity:.85}#dons .dom small{opacity:.6}
+@media (max-width:620px){#dons{grid-template-columns:1fr}}
+#saber .caixa{width:min(840px,94vw);max-width:94vw}
+#dons .dom{min-width:0;width:100%;box-sizing:border-box;margin:0;overflow-wrap:break-word}
+#dons .dom b{white-space:normal;letter-spacing:.03em;text-transform:none}
+#dons .dom span,#dons .dom small{text-transform:none;letter-spacing:.02em;white-space:normal;font-weight:500}
+.toque #dons .dom{padding:10px 8px}.toque #dons .dom b{font-size:18px}.toque #dons .dom span{font-size:11px}
+
+/* conta, amigos e chamados */
+.tela.sobre{z-index:6}
+.tela.sobre .caixa{max-height:92vh;overflow:auto;text-align:left}
+.tela.sobre header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:14px}
+.tela.sobre .botao{min-width:0;padding:10px 16px;font-size:11px}
+.tela.sobre .botao.principal{padding:13px;font-size:13px}
+.tela.sobre form{display:flex;flex-direction:column;gap:10px}
+.tela.sobre input{width:100%;box-sizing:border-box;background:#100a22;border:1px solid #4a3680;color:var(--osso);font:600 16px var(--fonte);letter-spacing:.06em;padding:11px 14px;user-select:text}
+.tela.sobre input:focus{outline:none;border-color:var(--lilas)}
+#famigo{flex-direction:row}
+#logado{display:flex;flex-direction:column;gap:10px}
+#logado[hidden],#fconta[hidden]{display:none}
+#listaAmigos{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+#listaAmigos li{display:flex;align-items:center;gap:8px;background:rgba(40,26,74,.6);padding:9px 12px}
+#listaAmigos .info{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#listaAmigos li.on .rotulo{color:#7dffb4}
+#chamado{position:fixed;z-index:8;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 18px;background:rgba(22,13,44,.96);border:1px solid #8a6ae0;box-shadow:0 8px 30px #000;color:var(--osso);font-weight:600;text-align:center}
+#chamado[hidden]{display:none}
+#chamado div{display:flex;gap:8px}
+#chamado .botao{padding:9px 16px;font-size:11px}

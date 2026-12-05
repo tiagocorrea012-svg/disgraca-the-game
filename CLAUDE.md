@@ -102,3 +102,10 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - Interface propria, sem cara de The Elder Scrolls (mecanicas iguais): olho-bussola circular, bilhete de missao, cristais de vida/mana/vigor que esvaziam, runas lascadas para armas e magias; fontes Jolly Lodger e Barlow Semi Condensed. Versao anterior em versoes/v10.
 - Controles de toque em ilha/toque.js + toque.css (ativos com window.TOQUE, definido em config.js; ?toque=1 forca no PC). Analogico usa jogo.eixo; camera usa jogo.virar.
 - Botao de tela cheia em ilha/cheia.js (menu, pausa e HUD do celular). Nao da para testar em navegador headless (permissao negada).
+
+## Em andamento depois da v12 (local, NÃO publicado)
+- Controles novos: C agacha (furtividade), Z troca magia, 1 a 9 escolhem, Espaço pula, Ctrl rola, E portas/bike/ler, B buzina, N microfone, I aceita chamado de amigo.
+- Arquivos novos: cidade.js, bicicleta.js, tempo.js, susto.js, ataques.js, voz.js, nuvem.js (depois de cheia.js).
+- Escala: cidade desenhada em unidades de projeto e ampliada por ESCALA=1.42 (mundo.js, cidX/cidZ); RAIO=145.
+- Conta e amigos (nuvem.js): Supabase, projeto ajbrgqqnkpzsfmqdnvyi (conta pessoal do usuário; o conector Supabase do app é da Oneway, não usar). Login com nome + senha de 4 dígitos, tudo pelas funções dg_* de ferramentas/banco.sql (tabelas fechadas, trava após 5 erros). Só a chave pública vai no código (NUVEM.chave).
+- Testado só com banco simulado; o SQL ainda não rodou contra o projeto real.

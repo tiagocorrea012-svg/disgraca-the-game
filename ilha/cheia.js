@@ -13,7 +13,7 @@ function alternar(){if(!pede)return explicar();
  // quem saiu pelo botão não é puxado de volta ao continuar
  window.SEM_CHEIA=cheia();
  const p=cheia()?sai.call(document):pede.call(r,{navigationUI:'hide'});
- if(p&&p.then)p.then(()=>{if(window.TOQUE&&cheia()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(explicar)}
+ if(p&&p.then)p.then(()=>{if(cheia()&&navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['KeyW','KeyA','KeyS','KeyD','KeyR','KeyT','KeyN','ControlLeft','ControlRight']).catch(()=>{});if(window.TOQUE&&cheia()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(explicar)}
 novo($('#titulo nav'),'botao fraco');
 novo($('#pausa'),'botao fraco',$('#continuar'));
 novo($('#atalhos'),'cheiaHud');

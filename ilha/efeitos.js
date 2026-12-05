@@ -29,9 +29,9 @@ function encerrar(i){const e=magias[i];magias.splice(i,1);for(const p of e.parte
 // ---------- projéteis e poças ----------
 const projeteis=[];
 const brilho=(cor,op,esc)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texBrilho,color:cor,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(esc,esc,1);return s};
-function lancarOrbe(cena,de,para,aoChegar){const g=new THREE.Group();
- const nucleo=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,0),new THREE.MeshBasicMaterial({color:0xff2a2a}));g.add(nucleo,brilho(0xff1a1a,.9,.8));
- g.position.copy(de);cena.add(g);projeteis.push({tipo:'orbe',cena,g,nucleo,de:de.clone(),para:para.clone(),k:0,dura:Math.max(.2,de.distanceTo(para)/11),rastro:[],aoChegar});return g}
+function lancarOrbe(cena,de,para,aoChegar,cor=0xff2a2a){const g=new THREE.Group();
+ const nucleo=new THREE.Mesh(new THREE.IcosahedronGeometry(.12,0),new THREE.MeshBasicMaterial({color:cor}));g.add(nucleo,brilho(cor,.9,.8));
+ g.position.copy(de);cena.add(g);projeteis.push({tipo:'orbe',cor,cena,g,nucleo,de:de.clone(),para:para.clone(),k:0,dura:Math.max(.2,de.distanceTo(para)/11),rastro:[],aoChegar});return g}
 function poca(cena,p,chao,cor,emissivo,dura,gotas,salta){const gp=new THREE.RingGeometry(.001,R(.32,.48),11,4);gp.rotateX(-Math.PI/2);const m=new THREE.Mesh(gp,new THREE.MeshStandardMaterial({color:cor,emissive:emissivo,emissiveIntensity:.8,roughness:.2,transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  m.position.set(p.x,chao+.04,p.z);assentavel(m,.09);m.scale.setScalar(.01);cena.add(m);const gs=[];
  for(let i=0;i<gotas;i++){const g=new THREE.Mesh(new THREE.TetrahedronGeometry(.035),new THREE.MeshBasicMaterial({color:emissivo||cor}));g.position.set(p.x+R(-.12,.12),p.y+R(0,.15),p.z+R(-.12,.12));g.userData.v=new THREE.Vector3(R(-1,1)*salta,R(-.4,.4)+salta*2,R(-1,1)*salta);cena.add(g);gs.push(g)}
@@ -40,7 +40,7 @@ const veneno=(cena,p,chao)=>poca(cena,p,chao,0x4acf1a,0x2a8a0a,4.5,8,0);
 const respingo=(cena,p,chao)=>poca(cena,p,chao,BLOOD,0,3,8,1);
 function atualizarProjeteis(dt){for(let i=projeteis.length-1;i>=0;i--){const o=projeteis[i];o.k+=dt/o.dura;
  if(o.tipo==='orbe'){if(!o.chegou){const q=Math.min(1,o.k);o.g.position.lerpVectors(o.de,o.para,q);o.g.position.y+=Math.sin(q*Math.PI)*.35;o.nucleo.rotation.set(o.k*9,o.k*7,0);
-   const s=brilho(0x8a0a10,.6,.34);s.position.copy(o.g.position);o.cena.add(s);o.rastro.push(s);
+   const s=brilho(o.cor===0xff2a2a?0x8a0a10:o.cor,.6,.34);s.position.copy(o.g.position);o.cena.add(s);o.rastro.push(s);
    if(o.k>=1){o.chegou=true;o.cena.remove(o.g);o.nucleo.geometry.dispose();if(o.aoChegar)o.aoChegar(o.para)}}
   for(const s of o.rastro){s.material.opacity-=dt*2.2;s.scale.multiplyScalar(1-dt*1.5)}
   while(o.rastro.length&&o.rastro[0].material.opacity<=0){const s=o.rastro.shift();o.cena.remove(s);s.material.dispose()}
@@ -51,5 +51,6 @@ function atualizarProjeteis(dt){for(let i=projeteis.length-1;i>=0;i--){const o=p
 // efeito do golpe no instante do impacto. Devolve true quando o dano chega depois (projétil)
 function efeitoGolpe(cena,b,alvo,chao=0,aoChegar){
  if(b.tipo==='vampiro'&&b.rg){const de=new THREE.Vector3();b.rg.armR.hn.getWorldPosition(de);lancarOrbe(cena,de,alvo,aoChegar);return true}
+ if(b.tipo==='bruxa'&&b.rg){const de=new THREE.Vector3();b.rg.armL.hn.getWorldPosition(de);som.tocar('feitico',.7);lancarOrbe(cena,de,alvo,aoChegar,0x4aff6a);return true}
  if(b.tipo==='aranha')veneno(cena,b.h.localToWorld(new THREE.Vector3(0,.4,1.05)),chao);return false}
 function atualizarMagias(dt){for(let i=magias.length-1;i>=0;i--){const e=magias[i];if(!e)continue;passo(e,dt);if(e.k>=1)encerrar(i)}atualizarProjeteis(dt)}

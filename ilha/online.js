@@ -8,7 +8,7 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
  const outros=new Map(),porId=new Map(),sumidos=new Map();let canal=null,meu=0,anfitriao=false,ligado=false,relogio=0,contador=0;
  const num=(v,a=-1e4,b=1e4)=>Number.isFinite(v)?clamp(v,a,b):0,r2=v=>Math.round(v*100)/100;
  const mandar=m=>{if(ligado&&canal.pronto())canal.enviar(m)};
- const rede={get ativo(){return ligado},get convidado(){return ligado&&!anfitriao},outros,porId,
+ const rede={get canal(){return canal},get ativo(){return ligado},get convidado(){return ligado&&!anfitriao},outros,porId,
   perto(p,d){if(!ligado||!anfitriao)return false;for(const o of outros.values())if(Math.hypot(o.h.position.x-p.x,o.h.position.z-p.z)<d)return true;return false},
   // jogadores que as criaturas do anfitrião podem caçar
   alvos(){return ligado&&anfitriao?[...outros.values()].filter(o=>o.jogando&&Math.hypot(o.h.position.x,o.h.position.z)>=SEGURO):[]},
@@ -23,7 +23,8 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
   const nome=String(m.nome||'Sobrevivente').slice(0,18),h=b.h;h.add(etiqueta(nome));const luz=aura(h,-.35,1.15,.4,.7,0xd8e8ff,.7);scene.add(h);h.position.set(num(m.x),0,num(m.z));
   const o={remoto:true,id,h,b,nome,luz,vida:1,alvo:new THREE.Vector3(num(m.x),num(m.y),num(m.z)),r:0,golpe:null,rolar:0,jogando:true,alma:null};outros.set(id,o);ctx.aviso(nome+' chegou à ilha',3);ctx.selar(h.position.x,h.position.z,1.4,2);materializar(scene,b.raiz,'surge',1.4);return o}
  function tirar(id){const o=outros.get(id);if(!o)return;outros.delete(id);if(o.alma)ctx.remover(o.alma.e);ctx.remover(o.h?o:o.b);ctx.aviso(o.nome+' deixou a ilha',3)}
- function jogador(id,m){const o=outros.get(id)||avatar(id,m);o.alvo.set(num(m.x),num(m.y),num(m.z));o.r=num(m.r);o.rolar=num(m.rol,0,1);o.jogando=!!m.on;o.visto=0;o.luz.visible=!!m.luz;
+ function jogador(id,m){const o=outros.get(id)||avatar(id,m);o.ol=Array.isArray(m.ol)?[num(m.ol[0]),num(m.ol[1],-.3,.95),num(m.ol[2],0,2),num(m.ol[3],0,1),num(m.ol[4],-1,1),num(m.ol[5],0,1),num(m.ol[6],0,20)]:null;o.agachado=!!(o.ol&&o.ol[5]);if(anfitriao&&o.ol&&o.ol[6])ctx.invocarTomo((o.ol[6]|0)-1);o.alvo.set(num(m.x),num(m.y),num(m.z));o.r=num(m.r);o.rolar=num(m.rol,0,1);o.jogando=!!m.on;o.visto=0;o.luz.visible=!!m.luz;ctx.bikes.daRede(m.bk,o,()=>outros.get(id)===o);o.voz=m.v&&typeof m.v.p==='string'?{p:m.v.p.slice(0,64),m:!!m.v.m}:null;
+  if(Array.isArray(m.pt)&&m.pt[2]!==o.pt){o.pt=m.pt[2];const c=ctx.casas.lista[m.pt[0]|0];if(c)ctx.casas.porta(c,!!m.pt[1])}
   if(ARMAS[m.arma]){const a=o.b.raiz.userData.armas;for(const k in a)a[k].visible=k===m.arma}
   if(o.golpe!==null&&m.g!==o.golpe&&DURA_GOLPE[m.tp]){golpear(o.b,m.tp,num(m.d,.2,3));if(m.tp==='feitico'){const mg=MAGIAS[m.mag|0];if(mg)ctx.explosao(o.h.position,mg.cor,o.r)}}o.golpe=m.g;
   const a=m.alma;if(o.alma&&(!a||a.tipo!==o.alma.tipo)){const e=o.alma.e;materializar(scene,e.b.raiz,'some',1);setTimeout(()=>ctx.remover(e),1100);o.alma=null}
@@ -44,23 +45,23 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
   else if(anfitriao){const e=selvagens.find(x=>x.rid===m.id);if(!e)return;
    if(m.t==='golpe'||m.t==='estado'){e.gelo=Math.max(e.gelo||0,num(m.g,0,6));e.queima=Math.max(e.queima||0,num(m.f,0,6));e.tonto=Math.max(e.tonto||0,num(m.s,0,3));if(m.t==='golpe')ctx.ferir(e,num(m.q,0,400),m.m?{remoto:true}:null);else ctx.provocar(e)}
    else if(m.t==='captura'){selvagens.splice(selvagens.indexOf(e),1);ctx.partir(e,true)}}
-  else if(m.t==='bichos'&&Array.isArray(m.l))receberFoto(m.l);
+  else if(m.t==='bichos'&&Array.isArray(m.l)){receberFoto(m.l);if(Array.isArray(m.h))ctx.relogio().acertar(m.h[0],m.h[1])}
   else if(m.t==='morte'){sumidos.set(m.id,4);const e=porId.get(m.id);if(!e)return;porId.delete(m.id);ctx.recompensa(e)}
   else if(m.t==='dano')ctx.ferirJogador(num(m.q,0,200))}
  rede.receber=receber;
  function atualizar(dt,t){if(!ligado)return;
   for(const[id,s]of sumidos)if(s-dt<=0)sumidos.delete(id);else sumidos.set(id,s-dt);
   for(const[id,o]of outros){if((o.visto+=dt)>12){tirar(id);continue}const p=o.h.position,ax=p.x,az=p.z,k=1-Math.exp(-dt*12);if(p.distanceTo(o.alvo)>12)p.copy(o.alvo);else p.lerp(o.alvo,k);o.h.rotation.y=ang(o.h.rotation.y,o.r,k);
-   const v=Math.hypot(p.x-ax,p.z-az)/Math.max(dt,1e-3);posar(o.b,t,dt,{vel:v,corre:v>5?1:0,rolar:o.rolar});
+   const v=Math.hypot(p.x-ax,p.z-az)/Math.max(dt,1e-3);const q_=o.ol;posar(o.b,t,dt,{olhar:q_&&q_[2]?{rel:Math.atan2(Math.sin(q_[0]-o.h.rotation.y),Math.cos(q_[0]-o.h.rotation.y)),pitch:q_[1],luz:q_[2]>1}:null,re:q_&&q_[3]>0,giro:q_?q_[4]:0,agachado:o.agachado,vel:o.bike?0:v,corre:v>5&&!o.bike?1:0,rolar:o.rolar,bike:o.bike?1:0});if(o.bike){ctx.bikes.pose(o.b,o.bike,t);const a=o.b.raiz.userData.armas;if(a)for(const k in a)a[k].visible=false}
    if(o.alma){const q=o.alma,e=q.e,w=e.h.position,bx=w.x,bz=w.z;w.x+=(q.x-w.x)*k;w.z+=(q.z-w.z)*k;e.h.rotation.y=ang(e.h.rotation.y,q.r,k);const vv=Math.hypot(w.x-bx,w.z-bz)/Math.max(dt,1e-3);e.surge=Math.max(0,e.surge-dt);ctx.desenhar(e,t,dt,vv,vv>3?1:0)}}
   if(!anfitriao)for(const e of selvagens){if(!e.alvo)continue;const p=e.h.position,ax=p.x,az=p.z,k=1-Math.exp(-dt*10);p.x+=(e.alvo.x-p.x)*k;p.z+=(e.alvo.z-p.z)*k;e.h.rotation.y=ang(e.h.rotation.y,e.r,k);
     // avisa o anfitrião quando uma magia sua deixa a criatura lenta, tonta ou em chamas
     if((e.gelo||0)>(e.sg||0)+.5||(e.tonto||0)>(e.st||0)+.5){mandar({t:'estado',id:e.rid,g:r2(e.gelo||0),f:r2(e.queima||0),s:r2(e.tonto||0)});e.sg=e.gelo;e.st=e.tonto}
     e.gelo=Math.max(0,e.gelo||0);const lento=e.gelo>0?.45:1;ctx.fortalecer(e);ctx.arder(e,t,dt);if(e.vidaRede!==undefined){e.vida=e.vidaRede;e.max=e.maxRede}const v=Math.hypot(p.x-ax,p.z-az)/Math.max(dt,1e-3);ctx.desenhar(e,t,dt*lento,v,v>2.9?1:0)}
   if((relogio-=dt)<=0){relogio=.083;const eu=ctx.eu(),al=ctx.almas.find(a=>a.ent),p=heroi.position;
-   if(J.comecou)mandar({t:'eu',x:r2(p.x),y:r2(p.y),z:r2(p.z),r:r2(heroi.rotation.y),rol:r2(J.rolar),g:eu.combo||0,tp:eu.tp,d:r2(eu.dura),mag:J.magia,arma:J.arma,luz:!J.apagada,on:ctx.tela()==='jogo',nome:J.nome,vis:ctx.visual,
+   if(J.comecou)mandar({t:'eu',x:r2(p.x),y:r2(p.y),z:r2(p.z),r:r2(heroi.rotation.y),ol:[r2(ctx.mira()),r2(J.olhar?J.olhar.pitch:0),J.olhar?(J.olhar.luz?2:1):0,J.recuo?1:0,J.girando||0,J.agachado?1:0,J.lendo||0],rol:r2(J.rolar),g:eu.combo||0,tp:eu.tp,d:r2(eu.dura),mag:J.magia,arma:J.arma,luz:!J.apagada,pt:ctx.casas.ultima||undefined,bk:ctx.bikes.paraRede(),v:ctx.voz()&&ctx.voz().paraRede(),on:ctx.tela()==='jogo',nome:J.nome,vis:ctx.visual,
     alma:al?{tipo:al.tipo,x:r2(al.ent.h.position.x),z:r2(al.ent.h.position.z),r:r2(al.ent.h.rotation.y),g:al.ent.b.combo||0}:null});
-   if(anfitriao&&outros.size)mandar({t:'bichos',l:foto()})}}
+   if(anfitriao&&outros.size)mandar({t:'bichos',l:foto(),h:ctx.relogio().paraRede()})}}
  const estado=menuSala();
  // sala pela internet (código no link) ou servidor na rede local
  if(window.SALA){canal=abrirSala(window.SALA,!!new URLSearchParams(location.search).get('dono'),{receber:m=>{receber(m);if(m.t==='caiu')ligado=false},aviso:ctx.aviso,estado})}

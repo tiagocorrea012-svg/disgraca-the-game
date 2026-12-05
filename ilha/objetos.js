@@ -11,16 +11,27 @@ const ADERECOS=[
  g=>{const P=MT('pedra',0x7c8886);for(const[x,y,w,h]of[[-1.6,1.2,1.2,2.4],[0,.4,2,.8],[0,2.25,2,.3],[1.5,1.05,1,2.1]])peca(g,new THREE.BoxGeometry(w,h,.4),P,x,y,0);peca(g,new THREE.BoxGeometry(.4,1.7,2),P,-2,.85,1.2);for(let i=0;i<7;i++)peca(g,new THREE.BoxGeometry(R(.2,.45),R(.15,.25),R(.2,.4)),P,R(-2,2),.1,R(.4,1.4)).rotation.set(R(0,3),R(0,3),0);return[[-1.6,0],[0,0],[1.4,0],[-2,1.4]]},
  // fardos de feno e cerca quebrada
  g=>{const H=MT('palha',0xb09440);for(const[x,y,z]of[[0,.36,0],[1.05,.36,.15],[.5,1,.05]])peca(g,cil(.36,.36,.95,9),H,x,y,z).rotation.z=1.57;for(let i=0;i<6;i++){const m=peca(g,new THREE.BoxGeometry(.12,R(.7,1.2),.1),tabua(0x6a5034),-1.4-i*.55,.45,R(-.15,.15));m.rotation.z=R(-.25,.25)}peca(g,new THREE.BoxGeometry(2.8,.09,.06),tabua(0x5a4028),-2.7,.65,.1).rotation.z=.04;return .95},
- // carroça velha enferrujada
- g=>{const F=ferro(0x8a5236);peca(g,new THREE.BoxGeometry(2.5,.55,1.25),F,0,.68,0);peca(g,new THREE.BoxGeometry(1.15,.62,1.18),F,-.25,1.25,0);peca(g,new THREE.BoxGeometry(.95,.34,1.2),M(0x0c1416),-.25,1.3,0);for(const x of[-.85,.85])for(const z of[-.66,.66]){if(x>0&&z>0)continue;peca(g,cil(.34,.34,.2,10),M(0x121210),x,.34,z).rotation.x=1.57;peca(g,cil(.14,.14,.23,7),ferro(0x6a6058),x,.34,z).rotation.x=1.57}add(g,Box(.05,.14,.2),0xffd080,1.27,.75,-.35,glow(0xffa030,2));g.rotation.z=.07;return 1.4},
+ // caminhonete velha enferrujada, no tamanho do sobrevivente
+ g=>{const F=ferro(0x8a4a34),F2=ferro(0x5c3226),V=M(0x0c141a),P=M(0x121212),A=ferro(0x6a6058),cx=(w,h,d,m,x,y,z=0)=>peca(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+  cx(5.5,.34,1.9,F2,-.1,.74);
+  cx(1.5,.72,2.12,F,1.85,1.22);cx(1.4,.1,1.5,F2,1.85,1.62);cx(.12,.5,1.5,P,2.64,1.2);for(let i=-3;i<=3;i++)cx(.05,.42,.06,A,2.72,1.2,i*.2);
+  cx(1.85,.8,2.3,F,.17,1.3);cx(1.6,.74,2.2,F,.1,2.05);cx(1.15,.5,2.24,V,.12,2.07);cx(.06,.5,1.9,V,.9,2.07);cx(.06,.4,1.6,V,-.71,2.1);cx(1.78,.13,2.34,F2,.08,2.48);cx(.08,.76,2.26,F,.1,2.05);
+  for(const z of[-1.17,1.17]){cx(.3,.07,.04,A,.45,1.5,z);cx(.1,.2,.28,P,.98,1.95,z*1.1)}
+  cx(2.35,.14,2.1,F2,-1.95,1);for(const z of[-1.07,1.07]){cx(2.35,.62,.14,F,-1.95,1.36,z);cx(2.42,.08,.2,F2,-1.95,1.7,z)}cx(.14,.62,2.2,F,-3.1,1.36);cx(.14,.62,2.2,F,-.82,1.36);
+  caixote(g,-1.6,1.06,.3,.62);barril(G(g,-2.5,1.06,-.45));
+  for(const x of[1.8,-2.1])for(const z of[-1.14,1.14]){cx(1.35,.17,.52,F2,x,1.2,z);for(const s of[-1,1])cx(.42,.15,.5,F2,x+s*.74,1.04,z).rotation.z=-s*.75;
+   if(x>0&&z>0){cx(.5,.62,.4,tabua(0x5a4028),x,.31,z*.82);continue}peca(g,cil(.56,.56,.4,12),P,x,.56,z).rotation.x=1.5708;peca(g,cil(.26,.26,.44,8),A,x,.56,z).rotation.x=1.5708;peca(g,cil(.09,.09,.48,6),F2,x,.56,z).rotation.x=1.5708}
+  cx(.2,.22,2.36,A,2.78,.76);cx(.2,.22,2.36,A,-3.24,.76);
+  add(g,Box(.07,.22,.3),0xffd080,2.66,1.28,-.78,glow(0xffa030,2));cx(.07,.22,.3,V,2.66,1.28,.78);for(const z of[-.9,.9])add(g,Box(.05,.16,.18),0xa01818,-3.2,1.4,z,glow(0x801010,1.2));
+  g.rotation.z=.045;return[[-2.3,0,1.2],[-.4,0,1.35],[1.7,0,1.25]]},
  // gancho
  g=>{const F=ferro(0x6a4a40);peca(g,cil(.07,.1,2.9,6),F,0,1.45,0);peca(g,new THREE.BoxGeometry(.95,.1,.1),F,.42,2.85,0);peca(g,cil(.015,.015,.5,4),F,.82,2.58,0);const h=peca(g,new THREE.TorusGeometry(.13,.028,5,9,4.3),F,.82,2.2,0);h.rotation.z=2.4;for(let i=0;i<5;i++)peca(g,new THREE.BoxGeometry(R(.15,.35),.1,R(.15,.3)),MT('pedra',0x5c6462),R(-.4,.4),.06,R(-.4,.4));add(g,Box(.16,.02,.16),0xff3030,0,.14,.35,glow(0xc01010,1.6));return .3},
  // gerador parado
  g=>{const F=ferro(0x5c6a52);peca(g,new THREE.BoxGeometry(1.3,.8,.8),F,0,.5,0);peca(g,new THREE.BoxGeometry(.5,.35,.6),ferro(0x4a4640),-.3,1.07,0);for(const x of[.15,.38,.55])peca(g,cil(.07,.07,.5,6),ferro(0x8a8478),x,1.1,0);peca(g,cil(.03,.03,1.7,5),F,.6,1.7,-.3);add(g,Ico(.1),0xffe0a0,.6,2.6,-.3,glow(0xffb040,2.2));return .85},
  // cabana desabada
  g=>{const T=tabua(0x6a4c30);for(const x of[-1.5,1.5])for(const z of[-1.1,1.1])peca(g,new THREE.BoxGeometry(.18,R(1.4,2.5),.18),T,x,1,z);for(let i=0;i<11;i++)peca(g,new THREE.BoxGeometry(.25,R(1.2,2.3),.07),T,-1.4+i*.28,R(.6,1),-1.15).rotation.z=R(-.06,.06);for(let i=0;i<5;i++)peca(g,new THREE.BoxGeometry(3.4,.07,.32),tabua(0x4e3822),R(-.2,.2),2.25-i*.1,-1+i*.34).rotation.set(.3,R(-.1,.1),R(-.14,.14));return[[-1.1,-1.15],[0,-1.15],[1.1,-1.15],[-1.5,1.1],[1.5,1.1]]}];
-function recheio(prop,sitio,obstaculos,scene){for(let i=0;i<46;i++){const[x,z]=sitio(SEGURO+6,RAIO-12,2.6),g=prop(x,z,0),ry=R(0,6.283),r=ADERECOS[i%ADERECOS.length](g);g.rotation.y=ry;
- const col=typeof r==='number'?[[0,0,r]]:r.map(([a,b])=>[a,b,.55]);for(const[a,b,raio]of col)obstaculos.push({x:x+Math.cos(ry)*a+Math.sin(ry)*b,z:z-Math.sin(ry)*a+Math.cos(ry)*b,r:raio});
+function recheio(prop,sitio,obstaculos,scene){for(let i=0;i<76;i++){const[x,z]=sitio(SEGURO+6,RAIO-12,3.4),g=prop(x,z,0),ry=R(0,6.283),r=ADERECOS[i%ADERECOS.length](g);g.rotation.y=ry;
+ const col=typeof r==='number'?[[0,0,r]]:r.map(([a,b,rr])=>[a,b,rr||.55]);for(const[a,b,raio]of col)obstaculos.push({x:x+Math.cos(ry)*a+Math.sin(ry)*b,z:z-Math.sin(ry)*a+Math.cos(ry)*b,r:raio});
  if(i%ADERECOS.length===5)aura(scene,x,altura(x,z)+2.6,z,2.4,0xffb040,.35)}}
 
 // ---------- o que dá para usar: paletes, barris de pólvora e baús ----------
@@ -30,7 +41,7 @@ function criarObjetos(ctx){const{scene,mundo,obstaculos}=ctx,lista=[];
   else if(tipo==='polvora'){o.corpo=G(g);barril(o.corpo,0,0,0xa82818);add(o.corpo,Ico(.09),0xffc040,0,.6,.36,glow(0xff7010,2));o.marca=aura(g,0,.65,0,1,0xff5010,.28);o.col={x,z,r:.45}}
   else{peca(g,new THREE.BoxGeometry(.95,.5,.6),tabua(0x6a4426),0,.25,0);o.tampa=G(g,0,.5,-.3);peca(o.tampa,new THREE.BoxGeometry(.99,.18,.64),tabua(0x7a5030),0,.09,.32);for(const s of[-.34,.34]){peca(g,new THREE.BoxGeometry(.08,.52,.63),ferro(0xb09050),s,.26,0);peca(o.tampa,new THREE.BoxGeometry(.08,.2,.67),ferro(0xb09050),s,.09,.32)}o.marca=aura(g,0,.65,.1,1.5,0xffd070,.35);o.col={x,z,r:.55}}
   obstaculos.push(o.col);lista.push(o)};
- for(let i=0;i<20;i++)por('palete',i);for(let i=0;i<16;i++)por('polvora',i);for(let i=0;i<12;i++)por('bau',i);
+ for(let i=0;i<32;i++)por('palete',i);for(let i=0;i<26;i++)por('polvora',i);for(let i=0;i<20;i++)por('bau',i);
  const d=(o,p)=>Math.hypot(o.x-p.x,o.z-p.z);
  const perto=p=>lista.find(o=>o.estado===0&&o.tipo!=='polvora'&&d(o,p)<1.8);
  const dica=p=>{const o=perto(p);return o?'<kbd>E</kbd> '+(o.tipo==='palete'?'Derrubar o palete':'Abrir o baú'):''};

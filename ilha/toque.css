@@ -21,6 +21,8 @@
 #atalhos button,#botoes button{all:unset;box-sizing:border-box;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font-family:var(--titulo);letter-spacing:.05em;color:var(--osso);text-align:center}
 #atalhos button{height:36px;padding:0 12px;font-size:17px;background:rgba(48,32,84,.86);clip-path:var(--lasca)}
 #atalhos button:active{background:var(--brasa);color:#1c0c04}
+#atalhos button.aberto{background:#3f9c58}
+.toque #voz{top:50px;bottom:auto}
 
 /* runas e almas no centro de baixo */
 .toque #linha{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));align-items:center;gap:8px}
@@ -32,16 +34,20 @@
 .toque #acoes .casa{width:clamp(30px,4.4vw,42px);font-size:0}
 
 /* botões de ação, ao alcance do polegar direito */
-#botoes{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:190px;height:196px}
+#botoes{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:236px;height:212px}
 #botoes button{position:absolute;width:58px;height:58px;font-size:15px;background:var(--roxo);clip-path:var(--runa);isolation:isolate;opacity:.9;transition:transform .08s}
 #botoes button::before{content:"";position:absolute;z-index:-1;inset:3px;clip-path:var(--runa);background:linear-gradient(158deg,rgba(66,44,112,.94) 0 38%,rgba(38,24,70,.94) 39%)}
 #botoes button.on{transform:scale(.9);background:var(--brasa)}
 #botoes [data-t="atacar"]{right:6px;bottom:20px;width:94px;height:94px;font-size:23px;background:var(--lilas)}
 #botoes [data-t="rolar"]{right:112px;bottom:2px}
+#botoes [data-t="pular"]{right:176px;bottom:52px;background:#7a68d8}
 #botoes [data-t="magia"]{right:106px;bottom:72px;width:66px;height:66px;background:var(--brasa)}
 #botoes [data-t="prender"]{right:44px;bottom:126px;background:#4fb8c8}
-#botoes [data-t="usar"]{right:150px;bottom:140px;width:70px;height:70px;background:#78c850;display:none}
+#botoes [data-t="usar"]{right:140px;bottom:142px;width:70px;height:70px;background:#78c850;display:none}
 #botoes [data-t="usar"].visivel{display:flex}
+#botoes [data-t="buzina"]{right:6px;bottom:20px;width:94px;height:94px;font-size:21px;background:#e8b040;display:none}
+#botoes.pedalando [data-t="buzina"]{display:flex}
+#botoes.pedalando :is([data-t="atacar"],[data-t="pular"],[data-t="rolar"],[data-t="magia"],[data-t="prender"]){display:none}
 
 /* analógico: fantasma no canto, nasce onde o dedo tocar */
 #pad{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 74px);top:calc(100% - 88px);width:124px;height:124px;margin:-62px 0 0 -62px;opacity:.35;clip-path:polygon(30% 2%,72% 0,98% 28%,100% 70%,70% 99%,28% 100%,1% 71%,0 29%);background:var(--roxo);pointer-events:none}
@@ -73,3 +79,9 @@
  .toque body:has(#hud:not([hidden])) #gire{display:flex;position:fixed;inset:0;z-index:8;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px;background:rgba(8,4,18,.96)}
  #gire b{font:400 40px var(--titulo);color:var(--brasa)}#gire span{color:var(--nevoa)}
 }
+
+#botoes [data-t="agachar"]{right:178px;bottom:-4px;background:#5a8a7a}
+#botoes.pedalando [data-t="agachar"]{display:none}
+
+.toque #barra .feitico.trancada{display:none}
+.toque #dons{grid-template-columns:repeat(3,minmax(0,1fr))}.toque #dons kbd{display:none}

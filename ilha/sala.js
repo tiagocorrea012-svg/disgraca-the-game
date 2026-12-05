@@ -24,7 +24,7 @@ function abrirSala(codigo,dono,{receber,aviso,estado}){
   peer.on('error',e=>{clearTimeout(espera);falhou(e.type==='peer-unavailable'?'Sala não encontrada · o anfitrião está com ela aberta?':'Falha na conexão ('+e.type+')')})}
  dono?anfitriao():convidado();
  addEventListener('pagehide',()=>{fim=true;if(peer)peer.destroy()});
- return{pronto:()=>dono?!!peer&&!peer.destroyed:!!base&&base.open,
+ return{get peer(){return peer},pronto:()=>dono?!!peer&&!peer.destroyed:!!base&&base.open,
   enviar(m){if(!dono)return manda(base,m);m.de=1;if(m.para)manda(pares.get(m.para),m);else for(const c of pares.values())manda(c,m)}}}
 
 // botões de sala na tela inicial e na pausa

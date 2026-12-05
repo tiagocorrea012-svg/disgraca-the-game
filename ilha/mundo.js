@@ -1,9 +1,15 @@
 'use strict';
 // Mundo da ilha: terreno, cenário fundido (otimização), capela, fumaça e pentagramas.
-const CIANO=0x7fd4e0,RAIO=102,SEGURO=14;
+const CIANO=0x7fd4e0,RAIO=145,SEGURO=14;
+// construções e cidade são desenhadas em medida de projeto e ampliadas para o tamanho do sobrevivente
+const ESCALA=1.42,cidX=x=>x*ESCALA,cidZ=z=>-56+(z+56)*ESCALA;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>k*k*(3-2*k);
 function altura(x,z){const d=Math.hypot(x,z);let h=1.1+Math.sin(x*.09)*Math.cos(z*.07)*1.1+Math.sin(x*.23+z*.17)*.35;
- h=1+(h-1)*clamp((d-SEGURO)/10,0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
+ h=1+(h-1)*clamp((d-SEGURO)/10,0,1);h=1+(h-1)*clamp(Math.max((Math.abs(x)-45.5)/9,(Math.abs(z+56)-25.5)/9),0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
+
+// o chão da cidade fantasma é plano e só dela
+const naCidade=(x,z,f=0)=>Math.abs(x)<47+f&&z>-81.6-f&&z<-30.4+f;
+const TOMOS_POS=[[24,-14],[-26,19],[58,58],[-72,44],[-70,-50],[88,-32],[4,98],[24,-106]];
 
 function texturaCanvas(n,pintar){const c=document.createElement('canvas');c.width=c.height=n;pintar(c.getContext('2d'),n);return new THREE.CanvasTexture(c)}
 const texFumaca=texturaCanvas(128,(g,n)=>{for(let i=0;i<26;i++){const x=R(34,94),y=R(40,88),r=R(14,34),q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(255,255,255,.17)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,n,n)}});
@@ -30,7 +36,7 @@ function fundir(scene,grupos,lado=26){const baldes=new Map(),v=new THREE.Vector3
 
 // distância até a borda do quadrado, para nada surgir recortado perto do jogador
 const afastado=(m,p)=>Math.hypot(Math.max(0,Math.abs(m.userData.x-p.x)-13),Math.max(0,Math.abs(m.userData.z-p.z)-13));
-function agua(){const g=new THREE.PlaneGeometry(440,440,150,150);g.rotateX(-Math.PI/2);const tempo={value:0};
+function agua(){const g=new THREE.PlaneGeometry(620,620,180,180);g.rotateX(-Math.PI/2);const tempo={value:0};
  const mat=new THREE.MeshStandardMaterial({color:0x2a2a52,emissive:0x080718,roughness:.3,metalness:.2,flatShading:false,transparent:true,opacity:.86});
  mat.onBeforeCompile=s=>{s.uniforms.tempo=tempo;
   s.vertexShader='uniform float tempo;varying vec2 vAg;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vAg=position.xz;transformed.y+=sin(position.x*.9+tempo*1.4)*.035+sin(position.z*1.3-tempo*1.1)*.03;');
@@ -41,57 +47,64 @@ function agua(){const g=new THREE.PlaneGeometry(440,440,150,150);g.rotateX(-Math
   float perto=1.-smoothstep(8.,30.,length(vViewPosition));gl_FragColor.rgb+=vec3(.36,.38,.66)*espuma*perto*.55;gl_FragColor.a*=mix(.55,1.,smoothstep(0.,.9,fundo));}`)};
  const m=new THREE.Mesh(g,mat);m.userData.tempo=tempo;return m}
 // céu com lua difusa e duas linhas de floresta ao longe, na mesma cor da névoa
-function horizonte(nevoa){const m=new THREE.Mesh(new THREE.SphereGeometry(190,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{nevoa:{value:nevoa},tempo:{value:0}},
+function horizonte(nevoa){const m=new THREE.Mesh(new THREE.SphereGeometry(190,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{nevoa:{value:nevoa},tempo:{value:0},dia:{value:0}},
  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`uniform vec3 nevoa;uniform float tempo;varying vec3 vD;
+ fragmentShader:`uniform vec3 nevoa;uniform float tempo,dia;varying vec3 vD;
  float h(float x){return fract(sin(x*127.1)*43758.5);}
  float mata(float a,float f,float base,float amp){float x=a*f,i=floor(x),q=abs(fract(x)-.5)*2.;float relevo=sin(a*3.)*.5+sin(a*7.+1.3)*.3;return base+relevo*amp*.6+(1.-q)*amp*(.4+h(i));}
  void main(){vec3 d=normalize(vD);float a=atan(d.x,d.z),y=d.y;vec3 c=mix(nevoa,vec3(.012,.008,.04),smoothstep(.02,.55,y));
   float lua=max(0.,dot(d,normalize(vec3(-60.,46.,-130.))));c+=vec3(.3,.22,.62)*pow(lua,70.)+vec3(.055,.025,.13)*pow(lua,7.);float est=fract(sin(dot(floor(d.xz/max(.2,y)*70.),vec2(12.9898,78.233)))*43758.5453);c+=step(.9965,est)*smoothstep(.12,.4,y)*.55;
   float nuv=sin(a*5.+tempo*.02+y*9.)*sin(a*11.-tempo*.015+y*23.);c+=vec3(.035,.025,.085)*smoothstep(0.,.8,nuv)*smoothstep(.06,.25,y)*(1.-smoothstep(.3,.7,y));
+  // de dia: céu fechado, branco sujo, com o sol só adivinhado atrás da névoa
+  vec3 cd=mix(nevoa,nevoa*.8,smoothstep(.03,.6,y))+vec3(.2,.19,.16)*pow(lua,34.)+vec3(.045)*smoothstep(-.2,.9,nuv)*smoothstep(.05,.3,y);c=mix(c,cd,dia);
   c=mix(c,nevoa*.74,smoothstep(.004,-.004,y-mata(a,38.,.07,.035)));c=mix(c,nevoa*.52,smoothstep(.004,-.004,y-mata(a+1.7,61.,.025,.028)));
   c=mix(c,nevoa,1.-smoothstep(-.02,.035,y));gl_FragColor=vec4(c,1.);}`}));m.renderOrder=-1;m.frustumCulled=false;return m}
 
 function construirMundo(scene){
  const obstaculos=[],parados=[],capelaPartes=[];
  scene.background=new THREE.Color(0x07050f);scene.fog=new THREE.FogExp2(0x121029,.082);scene.userData.relevo=true;
- scene.add(new THREE.HemisphereLight(0x8a80d0,0x120a1c,.4));
+ const hemi=new THREE.HemisphereLight(0x8a80d0,0x120a1c,.4);scene.add(hemi);
+ // cores da noite e do dia nevoento, misturadas conforme a hora
+ const par=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],CORES={nevoa:par(0x121029,0x84848c),fundo:par(0x07050f,0x84848c),alto:par(0x8a80d0,0xc4c6cc),baixo:par(0x120a1c,0x4e4648),astro:par(0x9c94ff,0xd6d0c4),fumaca:par(0x2e2850,0xa6a6ae),cinza:par(0xb090ff,0xe4e0da)};
+ let diaK=-1;
  const lua=new THREE.DirectionalLight(0x9c94ff,.56);lua.castShadow=true;lua.shadow.mapSize.set(1024,1024);lua.shadow.bias=-.0008;lua.shadow.normalBias=.035;
  Object.assign(lua.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:70});scene.add(lua,lua.target);
  const disco=new THREE.Mesh(new THREE.IcosahedronGeometry(6,1),new THREE.MeshBasicMaterial({color:0xc4b4ff,fog:false}));scene.add(disco);
- {const g=new THREE.PlaneGeometry(250,250,120,120);g.rotateX(-Math.PI/2);const p=g.attributes.position;
+ {const g=new THREE.PlaneGeometry(350,350,166,166);g.rotateX(-Math.PI/2);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);x+=R(-.45,.45);z+=R(-.45,.45);p.setXYZ(i,x,altura(x,z),z)}
   const n=g.toNonIndexed(),q=n.attributes.position,cor=[],c=new THREE.Color();
   for(let i=0;i<q.count;i+=3){const x=q.getX(i),z=q.getZ(i),y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,s=Math.random(),trilha=Math.abs(x+Math.sin(z*.12)*2.5)<1.7&&z>9;
-   c.set(y<.45?[0x5e5674,0x524a66][s*2|0]:trilha?[0x55406a,0x5e4872][s*2|0]:[0x2f3a46,0x363c52,0x293240,0x3c3854][s*4|0]);if(y>=.45&&!trilha){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.55)c.set(s<.5?0x4c3a60:0x443456);else if(mancha_<-.6)c.set(s<.5?0x242436:0x2a283a)}for(let k=0;k<3;k++)cor.push(c.r,c.g,c.b)}
+   c.set(naCidade(x,z,-1+Math.sin(x*.7)*1.5)?(Math.abs(z+54.6)<5.1?[0x6a4e48,0x74564c][s*2|0]:[0x4e3c40,0x584446,0x463840][s*3|0]):y<.45?[0x5e5674,0x524a66][s*2|0]:trilha?[0x55406a,0x5e4872][s*2|0]:[0x2f3a46,0x363c52,0x293240,0x3c3854][s*4|0]);if(y>=.45&&!trilha&&!naCidade(x,z)){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.55)c.set(s<.5?0x4c3a60:0x443456);else if(mancha_<-.6)c.set(s<.5?0x242436:0x2a283a)}for(let k=0;k<3;k++)cor.push(c.r,c.g,c.b)}
   n.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));{const uv=n.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)*.19,q.getZ(i)*.19)}n.computeVertexNormals();
   const m=new THREE.Mesh(n,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}));m.receiveShadow=true;scene.add(m)}
  const mar=agua();scene.add(mar);const ceu=horizonte(scene.fog.color);scene.add(ceu);
 
  function sitio(min,max,folga=1){for(let i=0;i<80;i++){const a=R(0,6.283),d=R(min,max),x=Math.cos(a)*d,z=Math.sin(a)*d;
-  if(altura(x,z)>.5&&obstaculos.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+folga))return[x,z]}return[min,min*.3]}
+  if(altura(x,z)>.5&&!naCidade(x,z,folga*.5)&&obstaculos.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+folga))return[x,z]}return[min,min*.3]}
  const prop=(x,z,r)=>{const g=G(scene,x,altura(x,z),z);parados.push(g);if(r)obstaculos.push({x,z,r});return g};
  // árvores ficam fora da trilha, para não tapar a câmera
  const mata=(min,max)=>{let p;for(let i=0;i<10;i++){p=sitio(min,max);if(!(p[1]>9&&Math.abs(p[0]+Math.sin(p[1]*.12)*2.5)<4.2))break}return p};
  // construções primeiro, para as árvores desviarem delas
+ for(const[x,z]of TOMOS_POS)obstaculos.push({x,z,r:2,off:true});
+ construirCasas(scene,prop,sitio,obstaculos);
  assombrar(scene,prop,sitio,obstaculos);
  // floresta: árvores secas, pinheiros, troncos caídos, cogumelos, ruínas e círculos de pedra
- for(let i=0;i<120;i++){const[x,z]=mata(SEGURO+3,RAIO-6),g=prop(x,z,.42);arvoreSeca(g);g.rotation.y=R(0,6)}
- for(let i=0;i<190;i++){const[x,z]=mata(SEGURO+5,RAIO-5),g=prop(x,z,.45);pinheiro(g);g.rotation.y=R(0,6)}
- for(let i=0;i<80;i++){const[x,z]=mata(SEGURO+3,RAIO-8),g=prop(x,z,.5);arvoreOutono(g);g.rotation.y=R(0,6);
+ for(let i=0;i<200;i++){const[x,z]=mata(SEGURO+3,RAIO-6),g=prop(x,z,.42);arvoreSeca(g);g.rotation.y=R(0,6)}
+ for(let i=0;i<330;i++){const[x,z]=mata(SEGURO+5,RAIO-5),g=prop(x,z,.45);pinheiro(g);g.rotation.y=R(0,6)}
+ for(let i=0;i<135;i++){const[x,z]=mata(SEGURO+3,RAIO-8),g=prop(x,z,.5);arvoreOutono(g);g.rotation.y=R(0,6);
   const f=prop(x,z,0);for(let k=0;k<14;k++){const a=R(0,6.3),d=R(.5,2.2),m=plano(f,[[-.11,0],[0,.07],[.11,0],[0,-.07]],F(um([0xd8742c,0xb04830,0xd8a030])),Math.cos(a)*d,0,Math.sin(a)*d);m.position.y=altura(x+m.position.x,z+m.position.z)-altura(x,z)+.07;m.rotation.set(-1.5708,0,R(0,6))}}
- for(let i=0;i<34;i++){const[x,z]=sitio(SEGURO+2,RAIO-9),g=prop(x,z,.7);tronco(g);g.rotation.y=R(0,6)}
- for(let i=0;i<70;i++){const[x,z]=sitio(SEGURO+1,RAIO-8,.3),g=prop(x,z,0);cogumelos(g);if(i%3===0)aura(scene,x,altura(x,z)+.25,z,1.5,0x30c8b0,.32)}
- for(let i=0;i<16;i++){const[x,z]=sitio(SEGURO+8,RAIO-14,2),g=prop(x,z,.9),P=MT('pedra',0x706c8c);for(let k=0;k<4;k++){const h=R(.5,2.4);peca(g,new THREE.BoxGeometry(.55,h,.42),P,k*.56-.85,h/2,0).rotation.z=R(-.05,.05)}for(let k=0;k<7;k++)peca(g,new THREE.BoxGeometry(R(.2,.45),R(.15,.3),R(.2,.4)),P,R(-1.4,1.4),.1,R(-1,1)).rotation.set(R(0,3),R(0,3),R(0,3));g.rotation.y=R(0,6)}
- for(const[cx,cz]of[[-48,6],[22,-34],[40,38]]){for(let i=0;i<7;i++){const a=i/7*6.283,x=cx+Math.cos(a)*4,z=cz+Math.sin(a)*4,g=prop(x,z,.45);peca(g,new THREE.CylinderGeometry(.18,.42,R(1.6,2.6),5),MT('pedra',0x66787a),0,1,0).rotation.set(R(-.12,.12),a,R(-.12,.12));add(g,Box(.08,.35,.05),0x66ffe0,0,1.2,.33,glow(0x30e0c0,1.8));aura(scene,x,altura(x,z)+1.3,z,1.4,0x40f0d0,.3)}
+ for(let i=0;i<56;i++){const[x,z]=sitio(SEGURO+2,RAIO-9),g=prop(x,z,.7);tronco(g);g.rotation.y=R(0,6)}
+ for(let i=0;i<115;i++){const[x,z]=sitio(SEGURO+1,RAIO-8,.3),g=prop(x,z,0);cogumelos(g);if(i%3===0)aura(scene,x,altura(x,z)+.25,z,1.5,0x30c8b0,.32)}
+ for(let i=0;i<26;i++){const[x,z]=sitio(SEGURO+8,RAIO-14,2),g=prop(x,z,.9),P=MT('pedra',0x706c8c);for(let k=0;k<4;k++){const h=R(.5,2.4);peca(g,new THREE.BoxGeometry(.55,h,.42),P,k*.56-.85,h/2,0).rotation.z=R(-.05,.05)}for(let k=0;k<7;k++)peca(g,new THREE.BoxGeometry(R(.2,.45),R(.15,.3),R(.2,.4)),P,R(-1.4,1.4),.1,R(-1,1)).rotation.set(R(0,3),R(0,3),R(0,3));g.rotation.y=R(0,6)}
+ for(const[cx,cz]of[[-66,8],[56,-14],[54,40],[-34,76]]){for(let i=0;i<7;i++){const a=i/7*6.283,x=cx+Math.cos(a)*4,z=cz+Math.sin(a)*4,g=prop(x,z,.45);peca(g,new THREE.CylinderGeometry(.18,.42,R(1.6,2.6),5),MT('pedra',0x66787a),0,1,0).rotation.set(R(-.12,.12),a,R(-.12,.12));add(g,Box(.08,.35,.05),0x66ffe0,0,1.2,.33,glow(0x30e0c0,1.8));aura(scene,x,altura(x,z)+1.3,z,1.4,0x40f0d0,.3)}
   const s=pentagrama(3.4,0x40d8b8);s.material.opacity=.4;s.position.set(cx,altura(cx,cz)+.2,cz);scene.add(s)}
  recheio(prop,sitio,obstaculos,scene);
  // pedras chatas marcando a trilha
- for(let z=11;z<66;z+=1.15){const x=-Math.sin(z*.12)*2.5+R(-.8,.8);if(altura(x,z)<.4)continue;const g=prop(x,z,0),m=tubo(g,R(.26,.42),R(.3,.46),.09,6,um([0x6e6688,0x5e5878]),0,.04,0);m.rotation.y=R(0,6);m.scale.z=R(.6,.9)}
+ for(let z=11;z<94;z+=1.15){const x=-Math.sin(z*.12)*2.5+R(-.8,.8);if(altura(x,z)<.4)continue;const g=prop(x,z,0),m=tubo(g,R(.26,.42),R(.3,.46),.09,6,um([0x6e6688,0x5e5878]),0,.04,0);m.rotation.y=R(0,6);m.scale.z=R(.6,.9)}
  // lampiões na trilha
- for(let i=0;i<8;i++){const z=15+i*7,x=-Math.sin(z*.12)*2.5+(i%2?2.4:-2.4);if(altura(x,z)<.5)continue;const g=prop(x,z,.2);poste(g,scene,x,altura(x,z),z);if(i%2)g.rotation.y=3.14}
- for(let i=0;i<80;i++){const[x,z]=sitio(SEGURO+1,RAIO),s=R(.25,1.1),g=prop(x,z,s*.8);add(g,Dod(s),i%2?0x5a5670:0x484460,0,s*.4,0).rotation.set(R(0,3),R(0,3),0)}
- for(let i=0;i<40;i++){const[x,z]=sitio(SEGURO,RAIO-10);mancha(scene,x,z,R(.25,.65),M(0x4a0a10,WET)).castShadow=false;if(i%3===0){const g=prop(x,z,0);ossada(g)}}
+ for(let i=0;i<12;i++){const z=15+i*7,x=-Math.sin(z*.12)*2.5+(i%2?2.4:-2.4);if(altura(x,z)<.5)continue;const g=prop(x,z,.2);poste(g,scene,x,altura(x,z),z);if(i%2)g.rotation.y=3.14}
+ for(let i=0;i<135;i++){const[x,z]=sitio(SEGURO+1,RAIO),s=R(.25,1.1),g=prop(x,z,s*.8);add(g,Dod(s),i%2?0x5a5670:0x484460,0,s*.4,0).rotation.set(R(0,3),R(0,3),0)}
+ for(let i=0;i<64;i++){const[x,z]=sitio(SEGURO,RAIO-10);mancha(scene,x,z,R(.25,.65),M(0x4a0a10,WET)).castShadow=false;if(i%3===0){const g=prop(x,z,0);ossada(g)}}
  // cerca do santuário
  for(let i=0;i<40;i++){const a=i/40*6.283;if(Math.abs(Math.sin(a))<.22&&Math.cos(a)>0)continue;const x=Math.sin(a)*13,z=Math.cos(a)*13,g=prop(x,z,0);add(g,prism(.07,.1,1,5),0x2a221a,0,.5,0).rotation.z=R(-.14,.14);add(g,Cone(.09,.2,4),0x2a221a,0,1.08,0)}
 
@@ -132,7 +145,7 @@ function construirMundo(scene){
  aura(scene,fonte.x,2.2,fonte.z,3,0x50f0c0,.45);aura(scene,0,4.3,-7.4,3,0xffd8b0,.12);aura(scene,atril.x,2.35,atril.z,2,0xffa858,.45);
  for(const z of[-6,-2,2,6])for(const x of[-5.5,5.5])aura(scene,x,3.2,z,2.2,0xe87c30,.22);
  for(const s of[-1,1])aura(scene,s*2.6,2.75,10.6,2.4,0xffa030,.5);
- const verdes=grama(scene,(x,z)=>!(Math.abs(x)<7.5&&Math.abs(z)<9.5)&&!(Math.abs(x+Math.sin(z*.12)*2.5)<1.5&&z>9));
+ const verdes=grama(scene,(x,z)=>!(Math.abs(x)<7.5&&Math.abs(z)<9.5)&&!(naCidade(x,z,-2)&&Math.random()<.93)&&!CASAS.some(c=>Math.hypot(c.x-x,c.z-z)<Math.hypot(c.w,c.d)*c.s/2+1)&&!(Math.abs(x+Math.sin(z*.12)*2.5)<1.5&&z>9));
  const luzinhas=vagalumes(scene,55,0xa884ff,.12,18),poeira=vagalumes(scene,90,0x5a4a9c,.06,15),fauna=criarFauna(scene);
 
  // otimização: tudo que não se mexe vira poucas malhas
@@ -145,16 +158,18 @@ function construirMundo(scene){
  for(const n of nuvens)n.userData.h=R(.2,1.7);
  const brasas=[];{const mt=new THREE.MeshBasicMaterial({color:0xb090ff,transparent:true,opacity:.7});for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.025),mt);m.position.set(R(-16,16),R(.3,4),R(-16,16));scene.add(m);brasas.push(m)}}
 
- function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1};
-  scene.fog.density+=((Math.abs(p.x)<6&&Math.abs(p.z)<8?.048:.082)-scene.fog.density)*Math.min(1,dt*1.5);
+ function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1},dia=scene.userData.dia||0,abrigo=(Math.abs(p.x)<6&&Math.abs(p.z)<8)||!!(scene.userData.dentro);
+  scene.fog.density+=((abrigo?.048-.016*dia:.082-.016*dia)-scene.fog.density)*Math.min(1,dt*1.5);
+  forcaAura.value=.62-.44*dia;
+  if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');hemi.intensity=.4+.42*dia;lua.intensity=.56-.08*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
   for(let i=0;i<nuvens.length;i++){const n=nuvens[i];if(i>=Q.nuvens){n.visible=false;continue}n.position.x+=dt*(.35+n.userData.h*.2);if(n.position.x-p.x>42)n.position.x-=84;if(n.position.x-p.x<-42)n.position.x+=84;if(n.position.z-p.z>42)n.position.z-=84;if(n.position.z-p.z<-42)n.position.z+=84;
    const dentro=Math.abs(n.position.x)<8&&Math.abs(n.position.z)<10,perto=Math.hypot(n.position.x-p.x,n.position.z-p.z);
-   n.position.y=Math.max(0,altura(n.position.x,n.position.z))+n.userData.h;n.visible=!dentro&&perto<30;n.material.opacity=dentro?0:(1+(170-Q.nuvens)/260)*n.userData.op*clamp((perto-2)/7,.16,1)*(1+Math.sin(t*.5+n.userData.h*9)*.2);n.material.rotation=Math.sin(t*.08+n.userData.h*5)*.15}
-  for(const m of brasas){m.position.y+=dt*.25;m.position.x+=Math.sin(t+m.position.z)*dt*.2;if(m.position.y>4.5){m.position.set(p.x+R(-14,14),.3,p.z+R(-14,14))}}
+   n.position.y=Math.max(0,altura(n.position.x,n.position.z))+n.userData.h;n.visible=!dentro&&perto<30;n.material.opacity=dentro?0:(1-.28*dia)*(1+(170-Q.nuvens)/260)*n.userData.op*clamp((perto-2)/7,.16,1)*(1+Math.sin(t*.5+n.userData.h*9)*.2);n.material.rotation=Math.sin(t*.08+n.userData.h*5)*.15}
+  for(const m of brasas){m.position.y+=dt*(.25-.62*dia);if(m.position.y<.15)m.position.set(p.x+R(-14,14),4.4,p.z+R(-14,14));m.position.x+=Math.sin(t+m.position.z)*dt*.2;if(m.position.y>4.5){m.position.set(p.x+R(-14,14),.3,p.z+R(-14,14))}}
   for(const m of pedacos)m.visible=afastado(m,p)<Q.chunk-6;
    for(const m of verdes.lotes)m.visible=afastado(m,p)<Q.chunk-11;
-  if(Q.grama!==gramaK){gramaK=Q.grama;for(const m of verdes.lotes){if(!m.userData.total)m.userData.total=m.count;m.count=Math.floor(m.userData.total*Q.grama)}}verdes.tempo.value=t;luzinhas(t,p);poeira(t,p);fauna.atualizar(dt,t,p);
+  if(Q.grama!==gramaK){gramaK=Q.grama;for(const m of verdes.lotes){if(!m.userData.total)m.userData.total=m.count;m.count=Math.floor(m.userData.total*Q.grama)}}verdes.tempo.value=t;luzinhas(t,p,1-dia);poeira(t,p,1-dia*.8);fauna.atualizar(dt,t,p);
   mar.position.y=.05+Math.sin(t*.8)*.04;mar.userData.tempo.value=t;ceu.position.set(p.x,0,p.z);ceu.material.uniforms.tempo.value=t;selo.rotation.y=t*.15;chamaFonte.material.opacity=.18+Math.sin(t*3)*.07;
   lua.position.set(p.x-12,24,p.z+8);lua.target.position.set(p.x,p.y,p.z);disco.position.set(p.x-60,46,p.z-130)}
- return{obstaculos,sitio,atualizar,fonte,atril,nuvens,lua,fauna}
+ return{obstaculos,sitio,atualizar,fonte,atril,nuvens,lua,fauna,casas:criarCasasVivas(scene,obstaculos)}
 }

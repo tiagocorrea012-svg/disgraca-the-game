@@ -69,8 +69,8 @@
 <section id="pausa" class="tela escura" hidden>
  <h2>Pausa</h2>
  <dl class="controles">
-  <dt>WASD</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espaço</dt><dd>Rolar e esquivar</dd><dt>Clique</dt><dd>Atacar · combo de 3</dd><dt>Botão direito / G</dt><dd>Lançar magia</dd><dt>Roda / Z C</dt><dd>Escolher magia</dd>
-  <dt>R</dt><dd>Conjurar captura</dd><dt>1 a 0</dt><dd>Convocar uma alma</dd><dt>E</dt><dd>Pegar, interagir e ler</dd><dt>Q</dt><dd>Trocar de arma</dd><dt>H</dt><dd>Beber poção</dd><dt>F / L</dt><dd>Acender · trocar a luz</dd><dt>V</dt><dd>Trocar o ombro da câmera</dd><dt>M</dt><dd>Som</dd><dt>X</dt><dd>Filtro de câmera</dd><dt>Tab</dt><dd>Grimório</dd><dt>U</dt><dd>Modo administrador</dd>
+  <dt>WASD</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espaço</dt><dd>Pular</dd><dt>Ctrl</dt><dd>Rolar e esquivar</dd><dt>C</dt><dd>Agachar · furtividade</dd><dt>Clique</dt><dd>Atacar · combo de 3</dd><dt>Botão direito / G</dt><dd>Lançar magia</dd><dt>1 a 9 / roda</dt><dd>Escolher magia</dd>
+  <dt>R</dt><dd>Conjurar captura</dd><dt>T / Y</dt><dd>Convocar · trocar de alma</dd><dt>E</dt><dd>Pegar, portas, bike e ler</dd><dt>B</dt><dd>Buzina da bicicleta</dd><dt>N</dt><dd>Microfone (sala online)</dd><dt>I</dt><dd>Aceitar chamado de amigo</dd><dt>Q</dt><dd>Trocar de arma</dd><dt>H</dt><dd>Beber poção</dd><dt>F / L</dt><dd>Acender · trocar a luz</dd><dt>V</dt><dd>Trocar o ombro da câmera</dd><dt>M</dt><dd>Som</dd><dt>X</dt><dd>Filtro de câmera</dd><dt>Tab</dt><dd>Grimório</dd><dt>U</dt><dd>Modo administrador</dd>
  </dl>
  <div class="rotulo">Qualidade gráfica · <span id="fps"></span></div>
  <div id="qualidade"></div>
@@ -85,6 +85,13 @@
   <header><div><div class="rotulo">Grimório</div><h2>Almas</h2></div><button class="botao" id="fechar">Fechar</button></header>
   <ol id="almas"></ol>
   <p class="rotulo">Uma alma por vez · recolher exige 25 s de repouso</p>
+ </div>
+</section>
+
+<section id="saber" class="tela escura" hidden>
+ <div class="painel caixa">
+  <header><div><div class="rotulo" id="novamagia"></div><h2>Escolha um saber</h2></div></header>
+  <div id="dons"></div>
  </div>
 </section>
 
@@ -105,17 +112,24 @@
 <script src="objetos.js"></script>
 <script src="cenario.js"></script>
 <script src="halloween.js"></script>
+<script src="cidade.js"></script>
 <script src="fauna.js"></script>
 <script src="anim.js"></script>
 <script src="pos.js"></script>
 <script src="som.js"></script>
+<script src="bicicleta.js"></script>
+<script src="tempo.js"></script>
 <script src="efeitos.js"></script>
 <script src="magia.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="sala.js"></script>
+<script src="voz.js"></script>
 <script src="online.js"></script>
+<script src="susto.js"></script>
+<script src="ataques.js"></script>
 <script src="jogo.js"></script>
 <script src="toque.js"></script>
 <script src="cheia.js"></script>
+<script src="nuvem.js"></script>
 </body>
 </html>

@@ -10,8 +10,8 @@ const ESTILOS={
  mumia:    {passo:3.4,perna:.3,joelho:.12,braco:.04,quica:.035,inclina:.04,gingado:.13,torce:.04,manca:.3,golpe:'agarra'},
  fantasma: {voa:1,inclina:.42,gingado:.1,golpe:'investida'},
  vampiro:  {passo:1.9,perna:.45,joelho:.6,braco:.12,quica:.015,inclina:.2,gingado:.015,torce:.05,golpe:'orbe',alcance:5},
- lobisomem:{passo:1.8,perna:.8,joelho:.75,braco:1.0,quica:.17,inclina:.3,gingado:.05,torce:.14,golpe:'garras',quatro:1},
- bruxa:    {passo:3.6,perna:.18,joelho:.2,braco:.08,quica:.075,inclina:.14,gingado:.09,torce:.06,golpe:'feitico'},
+ lobisomem:{passo:2.2,perna:.6,joelho:.7,braco:.55,quica:.1,inclina:.16,gingado:.03,torce:.09,golpe:'garras',lobo:1},
+ bruxa:    {passo:3.6,perna:.18,joelho:.2,braco:.08,quica:.075,inclina:.14,gingado:.09,torce:.06,golpe:'feitico',alcance:10},
  demonio:  {passo:2.0,perna:.55,joelho:.8,braco:.25,quica:.09,inclina:.12,gingado:.05,torce:.1,golpe:'lanca'},
  aranha:   {passo:4.2,quica:.05,patas:1,golpe:'bote'},
  palhaco:  {passo:2.4,perna:.7,joelho:1.2,braco:.35,quica:.2,inclina:-.04,gingado:.14,torce:.18,golpe:'corte'},
@@ -141,11 +141,32 @@ function terror(b,t,dt,w,c,f){const rg=b.rg,E=b.eixo,s=Math.min(dt,.033);
   rg.hips.position.y-=arma*.13+solta*.07;rg.legL.hp.rotation.x-=solta*.6+arma*.12;rg.legL.kn.rotation.x+=solta*.5+arma*.35;rg.legR.hp.rotation.x+=solta*.35-arma*.1;rg.legR.kn.rotation.x+=arma*.4;
   rg.chest.rotation.y+=lado*(-arma*.5+solta*.42+volta*.5);rg.spine.rotation.x+=-arma*.2+solta*.26+volta;rg.head.rotation.x+=arma*.25-solta*.35-volta;rg.head.rotation.z+=Math.sin(t*38)*arma*.09;
   E.position.z+=solta*.28-arma*.14;E.position.x+=Math.sin(t*55)*arma*.014}}
+// o sobrevivente acompanha a mira: cabeça primeiro, tronco junto e o braço da lanterna apontando
+// olhar: {rel (rad, mira em relação ao corpo), pitch, luz} · giro: -1/1 enquanto as pernas se ajeitam
+const _amortece=(a,b,dt,v)=>a+(b-a)*(1-Math.exp(-dt*v));
+function mirarCorpo(b,dt,f,w,op){const rg=b.rg,m=op.olhar,E=b.eixo;
+ b.ok=_amortece(b.ok||0,m?1:0,dt,9);b.ag=_amortece(b.ag||0,op.agachado?1:0,dt,10);
+ // passinhos no lugar para o quadril alcançar a mira
+ b.gk=_amortece(b.gk||0,op.giro&&w<.5?1:0,dt,11);if(op.giro)b.gs=op.giro>0?1:-1;
+ if(b.gk>.01){b.gf=(b.gf||0)+dt*10.5;for(const[p,fa]of[[rg.legL,0],[rg.legR,Math.PI]]){const l=Math.max(0,Math.sin(b.gf+fa))*b.gk*(1-w);p.hp.rotation.x-=.5*l;p.kn.rotation.x+=.95*l;p.ft.rotation.x-=.4*l;p.hp.rotation.y+=b.gs*.3*l}
+  E.position.y+=Math.abs(Math.sin(b.gf))*.028*b.gk;rg.hips.rotation.y+=Math.sin(b.gf)*.05*b.gk;rg.spine.rotation.z+=Math.sin(b.gf)*.035*b.gk}
+ // agachado: joelhos dobrados, tronco baixo, passo curto
+ const a=b.ag;if(a>.01){rg.hips.position.y-=.3*a;for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=.92*a;p.kn.rotation.x+=1.5*a;p.ft.rotation.x-=.55*a}rg.spine.rotation.x+=.42*a;rg.head.rotation.x-=.3*a;rg.armR.sh.rotation.x-=.3*a;rg.armR.el.rotation.x-=.45*a;rg.armR.sh.rotation.z+=.14*a}
+ if(m){b.orel=_amortece(b.orel||0,clamp(m.rel,-1.9,1.9),dt,15);b.opit=_amortece(b.opit===undefined?m.pitch:b.opit,m.pitch,dt,15);b.olz=_amortece(b.olz||0,m.luz?1:0,dt,8)}
+ const k=b.ok;if(k<.01)return;
+ const rel=b.orel||0,el=(b.opit||0)-.1,luz=b.olz||0,tronco=.18+.2*luz,peito=.2+.17*luz;
+ rg.spine.rotation.y+=rel*tronco*k;rg.chest.rotation.y+=rel*peito*k;
+ if(w<.5)rg.hips.rotation.y+=rel*.07*luz*k;
+ const cy=clamp(rel*(1-tronco-peito),-1.25,1.25),cx=clamp(el*(.8-.2*luz),-.5,.75);
+ rg.head.rotation.y+=(cy-rg.head.rotation.y)*k;rg.head.rotation.x+=(cx-rg.head.rotation.x*.45)*k;rg.head.rotation.z*=1-.75*k;
+ rg.spine.rotation.x+=el*.22*luz*k;rg.spine.rotation.z-=rel*el*.08*luz*k;
+ const l=luz*k;if(l>.01){const br=rg.armL,mix=(o,e,v)=>o.rotation[e]+=(v-o.rotation[e])*l;
+  mix(br.sh,'x',-1.02+el*.68+Math.sin(f)*.05*w-.18*a);mix(br.sh,'y',clamp(rel*.12,-.2,.2));mix(br.sh,'z',-.07);mix(br.el,'x',-.55);mix(br.el,'y',0);mix(br.el,'z',0);mix(br.hn,'x',0);mix(br.hn,'z',0)}}
 // op: vel (m/s), corre 0..1, conj 0..1, ler 0..1, rolar 0..1, de_pe 0..1 (Chorona)
 function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
  b.peso+=((vel>.15?1:0)-b.peso)*Math.min(1,dt*8);b.corre+=((op.corre||0)-b.corre)*Math.min(1,dt*6);
  const w=b.peso,c=b.corre,M_=e.membros;
- if(e.passo)b.fase+=dt*(vel*e.passo*(1-c*.28));else b.fase+=dt*3;
+ if(e.passo)b.fase+=dt*(vel*e.passo*(1-c*.28))*(op.re?-1:1);else b.fase+=dt*3;
  let f=b.fase;if(e.seco)f=Math.floor(f*e.seco/3)/(e.seco/3);
  for(const[o,r,p]of b.juntas){o.rotation.copy(r);o.position.copy(p)}
  if(b.patas)b.patas.forEach((p,i)=>p.rotation.copy(b.patasBase[i]));
@@ -180,11 +201,13 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   mix(rg.armL.sh,.5+s*.4,0,-.65);mix(rg.armR.sh,.5-s*.4,0,.65);mix(rg.armL.el,-.45,0,0);mix(rg.armR.el,-.45,0,0)}
  // arma em repouso (o carrasco arrasta o machado)
  if(b.repouso&&rg&&!(op.morte>0)){const P=b.repouso,a=rg.armR;a.sh.rotation.x=P.sh[0]+Math.sin(f)*.06*w;a.sh.rotation.z=P.sh[1];a.sh.rotation.y=0;a.el.rotation.x=P.el}
- // lobisomem corre de quatro
- if(e.quatro&&rg&&c>.05&&w>0){const k=suave(Math.min(1,c*w)),s1=Math.sin(f),s2=Math.sin(f+.5),mix=(o,ei,v)=>o.rotation[ei]+=(v-o.rotation[ei])*k;
-  E.rotation.x+=1.0*k;mix(rg.spine,'x',.15);mix(rg.head,'x',-.95);mix(rg.armL.sh,'x',-1.05+s1*.75);mix(rg.armR.sh,'x',-1.05+s2*.75);mix(rg.armL.sh,'z',-.12);mix(rg.armR.sh,'z',.12);
-  mix(rg.armL.el,'x',-.25-Math.max(0,-s1)*.7);mix(rg.armR.el,'x',-.25-Math.max(0,-s2)*.7);mix(rg.legL.hp,'x',-1.2-s1*.7);mix(rg.legR.hp,'x',-1.2-s2*.7);
-  mix(rg.legL.kn,'x',1.1+Math.max(0,Math.cos(f))*.6);mix(rg.legR.kn,'x',1.1+Math.max(0,Math.cos(f+.5))*.6);E.position.y+=Math.abs(Math.sin(f))*.12*k;b.quatroK=k}else b.quatroK=0;
+ // o lobisomem trota em pé, encurvado como predador: passada longa, braços contrários às pernas
+ if(e.lobo&&rg&&w>0){const k=suave(Math.min(1,w)),mix=(o,ei,v)=>o.rotation[ei]+=(v-o.rotation[ei])*k,base=o=>{for(const[j,r]of b.juntas)if(j===o)return r;return o.rotation};
+  for(const[perna,fa]of[[rg.legL,0],[rg.legR,Math.PI]]){const sn=Math.sin(f+fa),cs=Math.cos(f+fa),ar=Math.max(0,cs);
+   mix(perna.hp,'x',base(perna.hp).x-sn*(.46+c*.2)-ar*.18-c*.06);mix(perna.kn,'x',base(perna.kn).x+ar*(.62+c*.3)-Math.max(0,sn)*.3);mix(perna.ft,'x',base(perna.ft).x-ar*.18+sn*.26)}
+  for(const[braco,s,lado]of[[rg.armL,Math.sin(f),-1],[rg.armR,-Math.sin(f),1]]){mix(braco.sh,'x',-.42-c*.18+s*(.42+c*.3));mix(braco.sh,'z',lado*(.36+c*.08));mix(braco.sh,'y',0);mix(braco.el,'x',-.72-c*.25-Math.max(0,-s)*.35);mix(braco.hn,'x',.15+s*.2)}
+  mix(rg.spine,'x',base(rg.spine).x+.14+c*.2+Math.cos(f*2)*.05);mix(rg.spine,'z',Math.sin(f)*.045);mix(rg.head,'x',base(rg.head).x-.16-c*.2-Math.cos(f*2)*.05);mix(rg.head,'y',Math.sin(t*1.3+b.pe)*.1);mix(rg.head,'z',-Math.sin(f)*.03);
+  E.position.set(0,.85+(Math.abs(Math.cos(f))-.6)*(.07+c*.09)*k,0);E.rotation.set(c*.14*k,0,0)}
  // ataque: preparação, estouro e retorno
  if(b.golpe>0){b.golpe=Math.max(0,b.golpe-dt);const k=1-b.golpe/b.dura,
    g=k<.4?-suave(k/.4):k<.56?-1+Math.pow((k-.4)/.16,2.2)*2:1-suave((k-.56)/.44),prep=Math.max(0,-g),bate=Math.max(0,g),tp=b.tp||e.golpe,alt=b.combo%2?1:-1;if(!b.bateu&&k>=IMPACTO){b.bateu=true;b.impactou=true}
@@ -202,14 +225,19 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
    else if(tp==='feitico'){for(const a of[R_,L_]){a.sh.rotation.x+=-prep*1.4-bate*1.0;a.sh.rotation.z+=(a===R_?-1:1)*prep*.5}E.position.y+=prep*.3}
    E.position.z+=bate*.4-prep*.12;E.rotation.x+=bate*.1}}
  if(rg&&b.tipo!=='heroi'&&!(op.morte>0))terror(b,t,dt,w,c,f);
+ // a bruxa chora com o rosto nas mãos, sacudindo os ombros
+ if(rg&&op.lamento>0){const k=suave(Math.min(1,op.lamento*1.6))*(1-w),sol=Math.pow(Math.max(0,Math.sin(t*8.5)),3),mix=(o,ei,v)=>o.rotation[ei]+=(v-o.rotation[ei])*k;
+  for(const[a,s]of[[rg.armL,-1],[rg.armR,1]]){mix(a.sh,'x',-1.05-sol*.1);mix(a.sh,'z',-s*.16);mix(a.el,'x',-1.85);mix(a.hn,'x',-.2)}rg.spine.rotation.x+=(.3+sol*.12)*k;rg.head.rotation.x+=(.3+sol*.14)*k;rg.head.rotation.z+=Math.sin(t*2.1)*.16*k;rg.chest.rotation.z+=Math.sin(t*26)*.025*sol*k}
  // conjurar, ler e rolar
  if(rg&&op.conj>0){const k=Math.min(1,op.conj*5),trem=Math.sin(t*31)*.035;rg.armL.sh.rotation.x+=(-1.6+trem-rg.armL.sh.rotation.x)*k;rg.armL.sh.rotation.z+=(.12-rg.armL.sh.rotation.z)*k;rg.armL.el.rotation.x+=(-.12-rg.armL.el.rotation.x)*k;
   rg.armR.sh.rotation.z-=.35*k;rg.chest.rotation.y-=.28*k;rg.spine.rotation.x-=.09*k;rg.legL.hp.rotation.x-=.28*k;rg.legR.hp.rotation.x+=.22*k;rg.legL.kn.rotation.x+=.22*k;E.position.y-=.05*k}
  if(rg&&op.ler>0){const k=Math.min(1,op.ler*6);rg.hips.position.y-=.42*k;for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=1.15*k;p.kn.rotation.x+=2.0*k;p.ft.rotation.x-=.5*k}rg.legR.hp.rotation.x+=.7*k;
   for(const a of[rg.armL,rg.armR]){a.sh.rotation.x+=(-.75-a.sh.rotation.x)*k;a.el.rotation.x+=(-1.15-a.el.rotation.x)*k}rg.head.rotation.x+=.42*k;rg.spine.rotation.x+=.2*k}
+ if(rg&&op.pulo>0){const k=op.pulo;rg.legL.hp.rotation.x-=.85*k;rg.legL.kn.rotation.x+=1.35*k;rg.legR.hp.rotation.x+=.2*k;rg.legR.kn.rotation.x+=.9*k;for(const[a,s]of[[rg.armL,1],[rg.armR,-1]]){a.sh.rotation.x-=.65*k;a.sh.rotation.z+=s*.45*k;a.el.rotation.x-=.35*k}rg.spine.rotation.x+=.14*k}
+ if(rg&&b.tipo==='heroi'&&!(op.morte>0)&&!(op.rolar>0)&&!op.bike){mirarCorpo(b,dt,f,w,op);if(op.re)rg.spine.rotation.x-=.13*w}
  if(op.rolar>0){const k=op.rolar,enc=Math.sin(k*Math.PI);E.rotation.x=suave(k)*Math.PI*2;E.position.y-=enc*.38;
   if(rg){for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=1.5*enc;p.kn.rotation.x+=1.9*enc}rg.spine.rotation.x+=.9*enc;rg.head.rotation.x+=.5*enc;for(const a of[rg.armL,rg.armR])a.sh.rotation.x-=.9*enc}}
- if(rg&&!(op.morte>0)&&!(op.rolar>0)&&!op.longe)fisica(b,dt);
+ if(rg&&!(op.morte>0)&&!(op.rolar>0)&&!(op.pulo>0)&&!op.longe&&!op.bike)fisica(b,dt);
  if(b.arma||b.balao)armas(b,dt,t,op);
  if(op.morte>0)morrer(b,t,op.morte);
  if(b.tranco>0){b.tranco=Math.max(0,b.tranco-dt);const k=Math.sin(b.tranco/.32*Math.PI);E.rotation.x-=k*.28;E.position.z-=k*.18;E.rotation.z+=Math.sin(t*45)*k*.05;if(rg)rg.head.rotation.x-=k*.45}
