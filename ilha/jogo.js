@@ -241,18 +241,26 @@ let primeira=guardar.ler('disgraca.primeira',false)===true;
 // troca de cenário sem corte: o quadro antigo fica por cima e se desmancha sobre o novo
 let cine=null;const camCine=new THREE.PerspectiveCamera(40,1,.1,400),luzCine=new THREE.HemisphereLight(0x9098d0,0x201428,0);scene.add(luzCine);
 const telaCine=document.createElement('div');telaCine.id='cine';telaCine.innerHTML='<i></i><i></i><p><b></b><span></span></p>';document.body.appendChild(telaCine);
-// ângulo de fora com menos coisa na frente da casa
-function planoDe(c){const f=c.mundo(0,c.d/2+1),frente=Math.atan2(f.x-c.x,f.z-c.z);let melhor=frente,menos=1e9;
- for(const d of[.35,-.35,.7,-.7,1.1,-1.1]){const a=frente+d;let n=Math.abs(d)*.5;for(const o of obstaculos){if(o.off||o.parede)continue;const dx=o.x-c.x,dz=o.z-c.z,s=dx*Math.sin(a)+dz*Math.cos(a);if(s>Math.max(c.w,c.d)*.7&&s<18&&Math.abs(dx*Math.cos(a)-dz*Math.sin(a))<1.8)n++}if(n<menos){menos=n;melhor=a}}return melhor}
-// a ilha se mexeu: o quadro antigo se desmancha numa tomada de fora do lugar, com zoom lento, e volta para você
-function dissolver(mudar,casa,tema){desmanchar(()=>{mudar();if(!casa)return;cine={casa,a:planoDe(casa),t0:performance.now()};telaCine.querySelector('b').textContent=tema;telaCine.querySelector('span').textContent=casa.nome;document.body.classList.add('cine')});
- if(casa)setTimeout(()=>desmanchar(()=>{cine=null;document.body.classList.remove('cine')}),5200)}
-function filmar(){const c=cine.casa,k=Math.min(1,(performance.now()-cine.t0)/7000),a=cine.a+(k-.4)*.16,d=(Math.max(c.w,c.d)*1.15+13)*(1-.24*k);
- camCine.position.set(c.x+Math.sin(a)*d,0,c.z+Math.cos(a)*d);camCine.position.y=Math.max(c.y+5.8-1.6*k,altura(camCine.position.x,camCine.position.z)+1.4);camCine.lookAt(c.x,c.y+2.1,c.z);camCine.aspect=camera.aspect;camCine.fov=42-5*k;camCine.far=camera.far;camCine.updateProjectionMatrix();
- c.pivo.visible=true;for(const l of[c.malhasTeto,c.malhasAlto,c.soltos||[]])for(const m of l)m.visible=true;luzCine.intensity=.5}
-function desmanchar(mudar){const cv3=renderer.domElement,copia=document.createElement('canvas');renderizar();copia.width=cv3.width;copia.height=cv3.height;copia.getContext('2d').drawImage(cv3,0,0);
- copia.id='dissolve';cv3.insertAdjacentElement('afterend',copia);mudar();for(let i=0;i<8;i++)atualizar(.03);renderizar();
- const a=copia.animate([{opacity:1,filter:'blur(0px)',transform:'scale(1)'},{opacity:.7,filter:'blur(5px)',transform:'scale(1.035)',offset:.4},{opacity:0,filter:'blur(14px)',transform:'scale(1.11)'}],{duration:1900,easing:'ease-in-out',fill:'forwards'});a.onfinish=()=>copia.remove();setTimeout(()=>copia.remove(),2600)}
+// posição da câmera de fora: p = plano (ângulo, distância, altura), k = andamento do zoom
+function posCine(c,p,k,v){const a=p.a+(k-.4)*.08,d=(Math.max(c.w,c.d)*1.15+13)*(1+.3*((c.andares||1)-1))*p.f*(1-.15*k);v.set(c.x+Math.sin(a)*d,0,c.z+Math.cos(a)*d);v.y=Math.max(c.y+p.h+2.5*((c.andares||1)-1)-k,altura(v.x,v.z)+1.4);return v}
+// escolhe o plano lançando raios: nada (árvore, parede, morro) pode ficar entre a câmera e a casa
+function planoDe(c){const f=c.mundo(0,c.d/2+1),frente=Math.atan2(f.x-c.x,f.z-c.z),malhas=[];scene.updateMatrixWorld(true);
+ scene.traverseVisible(o=>{if(o.isMesh&&!o.material.transparent&&Math.hypot(o.matrixWorld.elements[12]-c.x,o.matrixWorld.elements[14]-c.z)<200)malhas.push(o)});
+ const ray=new THREE.Raycaster(),de=new THREE.Vector3(),para=new THREE.Vector3(),lado=Math.max(c.w,c.d);let melhor=null,menos=1e9;
+ for(const[da,fd,h]of[[.35,1,5.8],[-.35,1,5.8],[0,1,5.8],[.75,1,5.8],[-.75,1,5.8],[.35,.72,5],[-.35,.72,5],[0,.72,5],[.35,1,10],[-.35,1,10],[1.3,.8,6],[-1.3,.8,6],[2.4,.8,7],[-2.4,.8,7],[3.14,.8,8],[0,.6,12]]){
+  const p={a:frente+da,f:fd,h};let n=Math.abs(da)*2.2+(h>7?1:0);
+  for(const k of[0,.8]){posCine(c,p,k,de);const rx=Math.cos(p.a),rz=-Math.sin(p.a);
+   for(const[u,y]of[[0,1.5],[0,3.2],[-.45,1],[.45,1],[-.45,3],[.45,3],[-1,2],[1,2],[-.8,5],[.8,5]]){para.set(c.x+Math.sin(p.a)*lado*.62+rx*u*lado,c.y+y,c.z+Math.cos(p.a)*lado*.62+rz*u*lado).sub(de);const dist=para.length();ray.set(de,para.normalize());ray.near=.05;ray.far=dist;if(ray.intersectObjects(malhas,false).length)n+=Math.abs(u)>.6?1:2}}
+  if(n<menos){menos=n;melhor=p}if(n<1)break}
+ return melhor}
+// a ilha se mexeu: corte direto para uma tomada de fora do lugar, com tarjas e zoom lento, e volta para você
+function dissolver(mudar,casa,tema){mudar();for(let i=0;i<8;i++)atualizar(.03);if(!casa)return;
+ c_roofs(casa);cine={casa,p:planoDe(casa),t0:performance.now()};telaCine.querySelector('b').textContent=tema;telaCine.querySelector('span').textContent=casa.nome;document.body.classList.add('cine');
+ setTimeout(()=>{if(cine&&performance.now()-cine.t0<5000)return;cine=null;document.body.classList.remove('cine')},5200)}
+function c_roofs(c){c.pivo.visible=true;for(const l of[c.malhasTeto,c.malhasAlto,c.soltos||[]])for(const m of l)m.visible=true}
+function filmar(){const c=cine.casa,k=Math.min(1,(performance.now()-cine.t0)/6500);
+ posCine(c,cine.p,k,camCine.position);camCine.lookAt(c.x,c.y+2.1+1.4*((c.andares||1)-1),c.z);camCine.aspect=camera.aspect;camCine.fov=42-5*k;camCine.far=camera.far;camCine.updateProjectionMatrix();
+ c_roofs(c);luzCine.intensity=.95}
 // a segunda arma vai na mão esquerda enquanto a luz está guardada
 let esqVista=null,esqMalha=null;
 function maoEsquerda(){const a=J.apagada&&!J.bike&&!bikes.levantando?magia.esquerda():null,chave=a?a+eu.raiz.uuid:null;
