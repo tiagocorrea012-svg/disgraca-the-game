@@ -127,3 +127,4 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 
 - v24: troca de cenario mostra tomada externa com zoom lento (dissolver/filmar em jogo.js).
 - v25: magias so por livros espalhados (J.sabidas, save 'mg'); sem 2 tomos no dia a magia fica selada no amanhecer (diario.selada).
+- v26: uma arma por mao (J.armas = maos + ate 2; pegar com as duas cheias larga a da direita); Tab abre o inventario (rpg.js abas maos/magias, jogo.js inventario/mexer).

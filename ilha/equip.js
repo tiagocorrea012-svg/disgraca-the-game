@@ -40,7 +40,7 @@ function criarEquip(ctx){
 
  // ---------- uso ----------
  function equipar(id){const i=achar(id);if(!i)return;
-  if(lugar(i)==='arma'){uso[chave(i)]=i.id;if(!J.armas.includes(i.base))J.armas.push(i.base);ctx.magia().empunhar(i.base)}
+  if(lugar(i)==='arma'){if(!J.armas.includes(i.base))return aviso('Essa arma não está nas suas mãos · pegue no chão',3);uso[chave(i)]=i.id;ctx.magia().empunhar(i.base)}
   else if(emUso(i))delete uso[chave(i)];else uso[chave(i)]=i.id;
   som.tocar('pegar',.7);mudou();ctx.pintar();ctx.salvar()}
  const custoMelhoria=i=>({essencia:15+i.nv*12+i.rar*10,mat:i.nv<3?{ferro:1+i.nv}:i.nv<6?{ferro:i.nv,couro:i.nv-2}:{ferro:i.nv,essencia:i.nv-4}});

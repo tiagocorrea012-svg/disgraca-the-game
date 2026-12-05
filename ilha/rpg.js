@@ -148,13 +148,14 @@ function criarRPG(ctx){
  // ---------- tela da mochila ----------
  const tela=document.createElement('section');tela.id='mochila';tela.className='tela escura';tela.hidden=true;
  tela.innerHTML='<div class="painel caixa"><header><div><div class="rotulo" id="mresumo"></div><h2>Sobrevivência</h2></div><button class="botao" data-sair>Fechar</button></header><nav></nav><div id="mcorpo"></div></div>';document.body.appendChild(tela);
- const ABAS=[['atributos','Atributos'],['equip','Equipamentos'],['mochila','Mochila'],['bestiario','Bestiário'],['registro','Registro']];
+ const ABAS=[['maos','Inventário'],['magias','Magias'],['atributos','Atributos'],['equip','Equipamentos'],['mochila','Mochila'],['bestiario','Bestiário'],['registro','Registro']];
  const pct=v=>Math.round(v*100)+'%';
  function pintar(){const rol=$('#mcorpo').scrollTop;aplicarAtributos();
   tela.querySelector('nav').innerHTML=ABAS.map(([k,n])=>`<button class="botao ${aba===k?'on':''}" data-aba="${k}">${n}${k==='atributos'&&R_.pontos?' ('+R_.pontos+')':''}</button>`).join('');
   $('#mresumo').textContent=R_.dias+(R_.dias>1?' dias':' dia')+' na ilha · nível '+J.nivel+' · corrupção '+Math.round(R_.corr)+'%';
   let h='';
-  if(aba==='equip')h=ctx.equip().html();
+  if(aba==='maos'||aba==='magias')h=ctx.inventario(aba);
+  else if(aba==='equip')h=ctx.equip().html();
   else if(aba==='atributos')h=`<p class="rotulo">Pontos livres: ${R_.pontos}</p><ul>`+Object.entries(ATRIBUTOS).map(([k,[n,d]])=>`<li><div class="info">${n} <b>${A(k)}</b><div class="rotulo">${d}</div></div><button class="botao" data-atr="${k}" ${R_.pontos<1||A(k)>=B.maxAtributo?'disabled':''}>+1</button></li>`).join('')+'</ul><dl>'+[['Vida máxima',ctx.maxVida()],['Mana máxima',ctx.maxMana()],['Dano com armas','+'+pct(J.fisico-1)],['Dano mágico','+'+pct(J.arcano-1)],['Crítico',pct(J.critico)],['Esquiva',pct(J.esquiva)],['Defesa',pct(J.defesa)],['Captura extra','+'+pct(J.captura)]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>';
   else if(aba==='mochila'){const l=Object.entries(MATERIAIS).filter(([k])=>R_.mat[k]);h='<div class="itens">'+(l.map(([k,[n,r]])=>`<div style="--rar:${RARIDADES[r].css}"><b>${R_.mat[k]}</b><span>${n}</span><small>${RARIDADES[r].nome}</small></div>`).join('')||'<p class="rotulo">Vazia · derrote criaturas e procure cristais de madrugada</p>')+'</div><p class="rotulo">Fabricar</p><ul>'+RECEITAS.map(r=>`<li><div class="info">${r.nome}<div class="rotulo">${r.desc} · ${Object.entries(r.custo).map(([m,q])=>(R_.mat[m]||0)+'/'+q+' '+MATERIAIS[m][0]).join(', ')}</div></div><button class="botao" data-fab="${r.id}" ${pode(r)?'':'disabled'}>Criar</button></li>`).join('')+'</ul>'}
   else if(aba==='bestiario'){const ids=Object.keys(TIPOS),v=ids.filter(k=>R_.best[k]&&R_.best[k].v);h=`<p class="rotulo">${v.length} de ${ids.length} encontradas</p><ul>`+ids.map(k=>{const f=R_.best[k];if(!f||!f.v)return'<li class="oculta"><div class="info">???<div class="rotulo">ainda não encontrada</div></div></li>';const r=RARIDADES[f.r]||RARIDADES[0];return`<li><div class="info">${TIPOS[k][0]}<div class="rotulo">derrotadas ${f.m|0} · capturadas ${f.c|0} · maior raridade <em style="color:${r.css}">${r.nome}</em></div></div></li>`}).join('')+'</ul>'}
@@ -162,9 +163,9 @@ function criarRPG(ctx){
   if(J.adm)h+='<p><button class="botao fraco" data-adm="lua">Adm · Lua de Sangue</button> <button class="botao fraco" data-adm="corr">Adm · +25 corrupção</button> <button class="botao fraco" data-adm="mat">Adm · materiais</button> <button class="botao fraco" data-adm="peca">Adm · equipamento</button></p>';
   $('#mcorpo').innerHTML=h;$('#mcorpo').scrollTop=rol}
  tela.addEventListener('click',ev=>{if(aba==='equip'){const r=ctx.equip().clique(ev.target);if(r===null)return;if(r)return pintar()}const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.sair!==undefined)ctx.ir('jogo');else if(d.aba){aba=d.aba;$('#mcorpo').scrollTop=0;pintar()}else if(d.atr)investir(d.atr);else if(d.fab)fabricar(d.fab);
+  if(d.mao){ctx.mexer(d.mao,d.v);pintar()}else if(d.sair!==undefined)ctx.ir('jogo');else if(d.aba){aba=d.aba;$('#mcorpo').scrollTop=0;pintar()}else if(d.atr)investir(d.atr);else if(d.fab)fabricar(d.fab);
   else if(d.adm){if(d.adm==='lua'){if(!noite())ctx.relogio().avancar((18.2-ctx.relogio().hora+24)%24);horaVista=ctx.relogio().hora;luaDeSangue(!R_.lua)}else if(d.adm==='corr'){const a=J.adm;J.adm=false;corromper(25);J.adm=a}else if(d.adm==='peca')ctx.equip().largar(heroi.position.x+1.8,heroi.position.z+.4,2+(Math.random()*4|0));else for(const k in MATERIAIS)ganhar(k,5);pintar()}});
- const abrir=()=>{ctx.ir('mochila');pintar()};
+ const abrir=a=>{if(typeof a==='string')aba=a;ctx.ir('mochila');pintar()};
  for(const[pai,antes]of[['#pausa','#continuar'],['#livro aside','#ficha']]){const b=document.createElement('button');b.type='button';b.className='botao fraco abreMochila';b.textContent='Atributos e mochila';b.onclick=abrir;$(pai).insertBefore(b,$(antes))}
 
  // altar da capela também purifica
