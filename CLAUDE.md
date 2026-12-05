@@ -103,9 +103,15 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - Controles de toque em ilha/toque.js + toque.css (ativos com window.TOQUE, definido em config.js; ?toque=1 forca no PC). Analogico usa jogo.eixo; camera usa jogo.virar.
 - Botao de tela cheia em ilha/cheia.js (menu, pausa e HUD do celular). Nao da para testar em navegador headless (permissao negada).
 
-## Em andamento depois da v12 (local, NÃO publicado)
+## v13 (publicada em 05/12/2026, commit 2ccdc6c; próximas mudanças só locais até o usuário pedir)
 - Controles novos: C agacha (furtividade), Z troca magia, 1 a 9 escolhem, Espaço pula, Ctrl rola, E portas/bike/ler, B buzina, N microfone, I aceita chamado de amigo.
 - Arquivos novos: cidade.js, bicicleta.js, tempo.js, susto.js, ataques.js, voz.js, nuvem.js (depois de cheia.js).
 - Escala: cidade desenhada em unidades de projeto e ampliada por ESCALA=1.42 (mundo.js, cidX/cidZ); RAIO=145.
 - Conta e amigos (nuvem.js): Supabase, projeto ajbrgqqnkpzsfmqdnvyi (conta pessoal do usuário; o conector Supabase do app é da Oneway, não usar). Login com nome + senha de 4 dígitos, tudo pelas funções dg_* de ferramentas/banco.sql (tabelas fechadas, trava após 5 erros). Só a chave pública vai no código (NUVEM.chave).
-- Testado só com banco simulado; o SQL ainda não rodou contra o projeto real.
+- SQL instalado e API testada no projeto real; o fluxo completo dentro do jogo foi testado com banco simulado.
+
+## v14 em diante (publicar sempre: o usuário pediu em 05/12/2026 que tudo pronto e testado suba ao site)
+- anim2.js: camadas extras de animação (pulo, rolamento, coldre da arma, molas, reação a golpe). Primeira pessoa dentro das casas (botão na pausa).
+- pos.js: profundidade em 24 bits e oclusão amostrada no centro do ponto (corrige listras pretas horizontais). Não voltar com linhas de varredura.
+- Expansão sandbox/survival/RPG (documento do usuário com 18 itens), feita por etapas. **Etapa 1 pronta**: ilha/dados.js (balanceamento e dados: raridades, traços, materiais, saque, receitas, atributos, corrupção, Lua de Sangue) e ilha/rpg.js (lógica, tela da mochila com tecla O). Save em h.dados.rpg.
+- Próximas etapas: equipamentos com raridade; magias por escola e captura avançada/bestiário; companheiros com funções, evolução e fusão; IAs especiais e mais eventos; exploração; construção e defesa; bosses; penalidade de morte.

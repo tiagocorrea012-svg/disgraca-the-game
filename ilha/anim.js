@@ -116,7 +116,7 @@ function tranco(b){b.tranco=.32}
 const IMPACTO=.52;
 
 // cada família cai do seu jeito
-function morrer(b,t,m){const E=b.eixo,rg=b.rg,k=suave(clamp(m*1.7,0,1)),fim=suave(clamp((m-.45)/.55,0,1));
+function morrer(b,t,m){const E=b.eixo,rg=b.rg,x=clamp(m*1.7,0,1),quique=Math.sin(clamp((m-.59)/.22,0,1)*Math.PI)*.1,k=x*x*(2.2-1.2*x)-quique,fim=suave(clamp((m-.45)/.55,0,1));
  if(b.e.patas){E.rotation.z=k*Math.PI;E.position.y-=k*.45;if(b.patas)b.patas.forEach((p,i)=>p.rotation.z+=(i%2?-1:1)*(k*.9+Math.sin(t*28+i)*.18*(1-fim)));return}
  if(b.e.voa){E.position.y+=k*.5-fim*1.1;E.rotation.y=k*k*9;E.scale.set(1-k*.55,1+k*.5-fim,1-k*.55);return}
  const joelhos=['carrasco','remendado','chorona','vampiro'].includes(b.tipo),lado=b.tipo==='palhaco'||b.tipo==='enfermeira',desmonta=b.tipo==='esqueleto';
@@ -177,7 +177,9 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
  assinatura(b,t,1-w*.35-(op.morte||0));
  if(e.voa){E.position.y+=Math.sin(t*2.1+b.pe)*.1;E.rotation.x=e.inclina*w;E.rotation.z=Math.sin(t*1.4+b.pe)*e.gingado}
  else if(e.patas){if(b.patas)b.patas.forEach((p,i)=>{const lado=i%2?1:-1,fa=f+((i>>1)%2?Math.PI:0)+(i%2?Math.PI:0);p.rotation.y=b.patasBase[i].y+Math.sin(fa)*.3*w;p.rotation.z=b.patasBase[i].z+lado*Math.max(0,Math.cos(fa))*.32*w});
-  E.position.y+=Math.abs(Math.sin(f*2))*e.quica*w;E.rotation.z=Math.sin(f)*.03*w}
+  E.position.y+=Math.abs(Math.sin(f*2))*e.quica*w;E.rotation.z=Math.sin(f)*.03*w;
+  // parada, a aranha arfa e tateia o chão
+  const q=1-w;if(q>.05){E.position.y+=Math.sin(t*2.3+b.pe)*.022*q;E.rotation.x=Math.sin(t*1.1+b.pe)*.03*q;if(b.patas)b.patas.forEach((p,i)=>{const bate=Math.pow(Math.max(0,Math.sin(t*1.7+i*2.4+b.pe)),12);p.rotation.z+=(i%2?1:-1)*bate*.3*q;p.rotation.y+=Math.sin(t*.9+i)*.03*q})}}
  else if(rg){const A=e.perna*(1+c*.45),s=Math.sin(f),co=Math.cos(f);
   for(const[perna,fa,lado]of[[rg.legL,0,-1],[rg.legR,Math.PI,1]]){const m=(e.manca&&lado>0?1-e.manca:1)*M_[lado<0?'pernaE':'pernaD'].forca,sn=Math.sin(f+fa),cs=Math.cos(f+fa);
    perna.hp.rotation.x+=(-sn*A*m-c*.12)*w;perna.kn.rotation.x+=(Math.max(0,cs)*e.joelho*m*(1+c*.5)+.06)*w;perna.ft.rotation.x+=(sn*.22-Math.max(0,cs)*.25)*w*m}
@@ -191,6 +193,7 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   E.rotation.z=s*e.gingado*.2*w;rg.spine.rotation.z+=s*e.gingado*.7*w;rg.head.rotation.z-=s*e.gingado*.4*w;
   for(const p of[rg.legL,rg.legR]){p.hp.rotation.y-=s*e.torce*w;p.ft.rotation.x+=(-(p.hp.rotation.x+p.kn.rotation.x)*.85-p.ft.rotation.x)*.7*w}
   if(e.manca)E.position.y-=Math.max(0,s)*e.manca*.09*w}
+ if(rg&&!e.voa&&!(op.morte>0)&&!op.bike&&!(op.rolar>0)&&!op.longe){descanso(b,t,w,op);embalo(b,dt,vel,w,c)}
  // a Chorona nunca anda agachada: ao se mover, levanta (também quando é uma alma sua)
  if(b.tipo==='chorona'&&w>(op.de_pe||0))op=Object.assign({},op,{de_pe:w});
  // Chorona: levanta do choro para correr
@@ -216,7 +219,7 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   else if(rg){const R_=rg.armR,L_=rg.armL;
    if(POSES_GOLPE[tp]){const P=POSES_GOLPE[tp],a=R_,[A,B,q]=k<.4?[null,P.prep,suave(k/.4)]:k<.56?[P.prep,P.bate,suave((k-.4)/.16)]:[P.bate,null,suave((k-.56)/.44)],mx=(cur,f)=>{const va=A?f(A):cur,vb=B?f(B):cur;return va+(vb-va)*q},env=Math.max(prep,bate);
     a.sh.rotation.x=mx(a.sh.rotation.x,p=>p.sh[0]);a.sh.rotation.z=mx(a.sh.rotation.z,p=>p.sh[1]);a.sh.rotation.y*=1-env;a.el.rotation.x=mx(a.el.rotation.x,p=>p.el);a.el.rotation.y*=1-env;a.el.rotation.z*=1-env;a.hn.rotation.set(a.hn.rotation.x*(1-env),0,0);
-    const tr=P.tronco||[0,0];rg.spine.rotation.x+=tr[0]*prep+tr[1]*bate;rg.chest.rotation.y+=(P.giro||0)*(bate-prep);E.position.z+=(P.avanca||0)*bate;E.position.y+=(P.pulo||0)*prep;if(P.prep.dir)b.mira={A:A&&A.dir,B:B&&B.dir,q}}
+    const tr=P.tronco||[0,0];rg.spine.rotation.x+=tr[0]*prep+tr[1]*bate;rg.chest.rotation.y+=(P.giro||0)*(bate-prep);E.position.z+=(P.avanca||0)*bate;E.position.y+=(P.pulo||0)*prep;if(P.prep.dir)b.mira={A:A&&A.dir,B:B&&B.dir,q};if(b.tipo==='heroi')corpoNoGolpe(b,P,prep,bate)}
    
    else if(tp==='agarra'){for(const a of[R_,L_]){a.sh.rotation.x+=-prep*.6-bate*1.25;a.el.rotation.x+=prep*-.8+bate*.3}rg.head.rotation.x+=-prep*.4+bate*.5;rg.spine.rotation.x+=bate*.35}
    else if(tp==='garras'){const a=alt>0?R_:L_;a.sh.rotation.x+=-prep*1.9-bate*1.0;a.sh.rotation.z+=alt*(-prep*.8+bate*.8);rg.chest.rotation.y+=alt*(-prep*.7+bate*.75);rg.spine.rotation.x+=bate*.2}
@@ -233,10 +236,13 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   rg.armR.sh.rotation.z-=.35*k;rg.chest.rotation.y-=.28*k;rg.spine.rotation.x-=.09*k;rg.legL.hp.rotation.x-=.28*k;rg.legR.hp.rotation.x+=.22*k;rg.legL.kn.rotation.x+=.22*k;E.position.y-=.05*k}
  if(rg&&op.ler>0){const k=Math.min(1,op.ler*6);rg.hips.position.y-=.42*k;for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=1.15*k;p.kn.rotation.x+=2.0*k;p.ft.rotation.x-=.5*k}rg.legR.hp.rotation.x+=.7*k;
   for(const a of[rg.armL,rg.armR]){a.sh.rotation.x+=(-.75-a.sh.rotation.x)*k;a.el.rotation.x+=(-1.15-a.el.rotation.x)*k}rg.head.rotation.x+=.42*k;rg.spine.rotation.x+=.2*k}
- if(rg&&op.pulo>0){const k=op.pulo;rg.legL.hp.rotation.x-=.85*k;rg.legL.kn.rotation.x+=1.35*k;rg.legR.hp.rotation.x+=.2*k;rg.legR.kn.rotation.x+=.9*k;for(const[a,s]of[[rg.armL,1],[rg.armR,-1]]){a.sh.rotation.x-=.65*k;a.sh.rotation.z+=s*.45*k;a.el.rotation.x-=.35*k}rg.spine.rotation.x+=.14*k}
+ if(rg&&!e.voa&&!(op.morte>0)&&!(op.rolar>0)&&!op.bike)pulo(b,t,dt,w,op);else b.noAr=false;
  if(rg&&b.tipo==='heroi'&&!(op.morte>0)&&!(op.rolar>0)&&!op.bike){mirarCorpo(b,dt,f,w,op);if(op.re)rg.spine.rotation.x-=.13*w}
- if(op.rolar>0){const k=op.rolar,enc=Math.sin(k*Math.PI);E.rotation.x=suave(k)*Math.PI*2;E.position.y-=enc*.38;
-  if(rg){for(const p of[rg.legL,rg.legR]){p.hp.rotation.x-=1.5*enc;p.kn.rotation.x+=1.9*enc}rg.spine.rotation.x+=.9*enc;rg.head.rotation.x+=.5*enc;for(const a of[rg.armL,rg.armR])a.sh.rotation.x-=.9*enc}}
+ if(op.rolar>0)rolamento(b,op.rolar);
+ if(rg&&op.guardada!==undefined&&!(op.morte>0))coldre(b,dt,op);
+ if(rg&&b.tranco>0&&!(op.morte>0))baque(b);
+ if(!(op.morte>0))molas(b,t,dt,op);
+ if(rg&&op.rolar>0)apoiarRolando(b,op.rolar);
  if(rg&&!(op.morte>0)&&!(op.rolar>0)&&!(op.pulo>0)&&!op.longe&&!op.bike)fisica(b,dt);
  if(b.arma||b.balao)armas(b,dt,t,op);
  if(op.morte>0)morrer(b,t,op.morte);

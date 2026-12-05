@@ -36,7 +36,26 @@ function saia(raio,h,n=8){const p=[],topo=[0,h,0],aro=[];for(let i=0;i<n*2;i++){
  for(let i=0;i<aro.length;i++){const a=aro[i],b=aro[(i+1)%aro.length];p.push(...topo,...b,...a,0,h*.22,0,...a,...b)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(p.length/3*2),2));g.computeVertexNormals();return g}
 function pinheiro(g){const H=R(7,10.5),c=um([0x545224,0x6c5222,0x3a4024,0x7a4c20]),n=5;tubo(g,.08,R(.22,.32),H*.7,6,0x4e3428,0,H*.38,0);
  for(let i=0;i<n;i++){const k=i/n,m=peca(g,saia((1-k)*R(1.5,1.9)+.45,(H-3.1)/n*1.75),F(c),R(-.08,.08),3+k*(H-3.5),R(-.08,.08));m.rotation.set(R(-.07,.07),R(0,6),R(-.07,.07))}}
-function tronco(g){const c=um(CASCAS),L=R(2,3.4),r=R(.24,.36);girar(tubo(g,r*.85,r,L,7,c,0,r*.8,0),0,0,1.5708);for(const s of[-1,1])girar(tubo(g,r*.62,r*.62,.04,7,0xc89868,s*L/2,r*.8,0),0,0,1.5708);for(let i=0;i<3;i++){const x=R(-L/3,L/3);vara(g,[x,r*1.4,0],[x+R(-.3,.3),r*1.4+R(.25,.5),R(-.3,.3)],.08,.01,c,4)}}
+// ---------- madeira de verdade: casca riscada por fora, anéis no corte ----------
+let _texCasca=null,_texCorte=null;const _madeiras=new Map();
+function texCasca(){if(_texCasca)return _texCasca;_texCasca=texturaCanvas(128,(g,n)=>{g.fillStyle='#b9aca2';g.fillRect(0,0,n,n);
+ for(let i=0;i<90;i++){const x=Math.random()*n,w=1+Math.random()*4,v=Math.random();g.strokeStyle=v<.55?'rgba(38,24,18,.75)':v<.8?'rgba(70,48,36,.6)':'rgba(255,240,222,.5)';g.lineWidth=w;g.beginPath();let px=x;g.moveTo(px,-4);for(let y=0;y<=n+8;y+=12){px+=(Math.random()-.5)*7;g.lineTo(px,y)}g.stroke()}
+ for(let i=0;i<26;i++){g.fillStyle='rgba(30,18,14,.8)';g.fillRect(Math.random()*n,Math.random()*n,3+Math.random()*9,1.5+Math.random()*2.5)}
+ for(let i=0;i<5;i++){const x=Math.random()*n,y=Math.random()*n;g.strokeStyle='rgba(34,20,14,.85)';for(let k=3;k>0;k--){g.lineWidth=2;g.beginPath();g.ellipse(x,y,k*2.4,k*3.6,0,0,6.3);g.stroke()}}});
+ _texCasca.wrapS=_texCasca.wrapT=THREE.RepeatWrapping;return _texCasca}
+function texCorte(){if(_texCorte)return _texCorte;_texCorte=texturaCanvas(128,(g,n)=>{const c=n/2;g.fillStyle='#4a342a';g.fillRect(0,0,n,n);g.fillStyle='#f0d2a4';g.beginPath();g.arc(c,c,c*.84,0,6.3);g.fill();
+ for(let r=c*.76;r>3;r-=5+Math.random()*3){g.strokeStyle='rgba(128,80,44,'+(.45+Math.random()*.4)+')';g.lineWidth=1.4+Math.random()*1.8;g.beginPath();for(let a=0;a<=6.4;a+=.2){const q=r+Math.sin(a*3+r)*1.6,x=c+Math.cos(a)*q+3,y=c+Math.sin(a)*q-2;a?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ g.fillStyle='#6a4028';g.beginPath();g.arc(c+3,c-2,4,0,6.3);g.fill();
+ for(let i=0;i<4;i++){const a=Math.random()*6.3;g.strokeStyle='rgba(60,34,20,.85)';g.lineWidth=2;g.beginPath();g.moveTo(c+3,c-2);g.lineTo(c+Math.cos(a)*c*(.4+Math.random()*.4),c+Math.sin(a)*c*(.4+Math.random()*.4));g.stroke()}});return _texCorte}
+function matMadeira(corte,cor){const k=(corte?'t':'c')+cor;let m=_madeiras.get(k);if(!m)_madeiras.set(k,m=new THREE.MeshStandardMaterial({color:cor,map:corte?texCorte():texCasca(),flatShading:true,roughness:1}));return m}
+// tora deitada ao longo do eixo z, torta e cheia de calombos
+function tora(g,r,L,cor,x,y,z){const geo=new THREE.CylinderGeometry(r*.93,r,L,11,3,true),p=geo.attributes.position,calombo=Array.from({length:12},()=>R(.9,1.1));
+ for(let i=0;i<p.count;i++){const px=p.getX(i),pz=p.getZ(i),a=Math.round((Math.atan2(pz,px)+Math.PI)/6.2832*11)%11,k=calombo[a]*(1+Math.sin(p.getY(i)*7+a)*.025);p.setX(i,px*k);p.setZ(i,pz*k)}
+ const uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*2,uv.getY(i)*L*1.1);geo.computeVertexNormals();
+ const o=G(g,x,y,z);o.rotation.x=1.5708;peca(o,geo,matMadeira(false,cor),0,0,0);
+ for(const s of[-1,1]){const d=peca(o,new THREE.CircleGeometry(r*(s>0?.93:1)*1.01,11),matMadeira(true,0xe8cca4),0,s*L/2,0);d.rotation.x=-s*1.5708;d.rotation.z=R(0,6)}
+ return o}
+function tronco(g){const c=um(CASCAS),L=R(2,3.4),r=R(.26,.38),o=G(g,0,r*.82,0);o.rotation.y=1.5708;tora(o,r,L,0x96705a,0,0,0);for(let i=0;i<3;i++){const x=R(-L/3,L/3);vara(g,[x,r*1.4,0],[x+R(-.3,.3),r*1.4+R(.25,.5),R(-.3,.3)],.09,.015,c,5)}}
 function cogumelos(g){const brilha=Math.random()<.3,c=brilha?um([0x39e0a0,0xa870ff]):um([0xc83a2c,0xb87440]);for(let i=0;i<4;i++){const x=R(-.4,.4),z=R(-.4,.4),h=R(.12,.34);tubo(g,h*.13,h*.18,h,5,0xe8dcc0,x,h/2,z);peca(g,new THREE.SphereGeometry(h*.52,7,3,0,6.283,0,1.5),brilha?E(c,1.3):F(c),x,h*.9,z).scale.y=.75;
   if(!brilha&&c===0xc83a2c)for(let k=0;k<3;k++)bola(g,h*.07,0xf4ecd8,x+Math.cos(k*2.1)*h*.3,h*1.17,z+Math.sin(k*2.1)*h*.3)}}
 
@@ -108,7 +127,12 @@ function sala(g){caixa(g,4.6,.05,3.6,0x5c3a2c,0,.03,0);for(let x=-2;x<2.3;x+=.52
 // ---------- cercas, bancos, pedras ----------
 function cerca(g){const c=um([0x7a5238,0x6a4430,0x8a6044]);let x=-1.7;while(x<1.7){const w=R(.17,.25),h=R(.65,.95);if(Math.random()<.9){const m=caixa(g,w,h,.07,c,x,h/2,R(-.02,.02));m.rotation.z=R(-.09,.09)}x+=w+R(.03,.12)}for(const y of[.2,.52])caixa(g,3.5,.08,.05,0x44281c,0,y,-.06)}
 function banco(g){const c=0x6c5a50,t=0xb85c3c;for(const s of[-.85,.85]){caixa(g,.1,.46,.56,c,s,.23,0);caixa(g,.1,.62,.1,c,s,.74,-.3).rotation.x=-.18}for(let i=0;i<3;i++){caixa(g,1.85,.05,.14,t,0,.48,-.18+i*.18);caixa(g,1.85,.13,.05,t,0,.66+i*.17,-.27-i*.035).rotation.x=-.18}}
-function lenha(g){for(let f=0;f<3;f++)for(let i=0;i<4-f;i++){const y=.14+f*.23,x=(i-(3-f)/2)*.28;girar(tubo(g,.13,.13,.95,6,0x7a4c34,x,y,0),1.5708);girar(tubo(g,.095,.095,.97,6,0xd8a878,x,y,0),1.5708)}vara(g,[.9,0,.2],[.75,.85,.2],.04,.035,0x8a5c3c);caixa(g,.32,.16,.07,0x9098a8,.77,.82,.2).rotation.z=.18}
+function lenha(g){const r=.2;for(let f=0;f<3;f++)for(let i=0;i<4-f;i++){const x=(i-(3-f)/2)*r*2.04;const o=tora(g,r*R(.88,1.08),R(1.35,1.6),um([0x8a6450,0x9a7458,0x7a5844]),x,r+f*r*1.72,R(-.08,.08));o.rotation.z=R(-.03,.03)}
+ for(const s of[-1,1])for(const z of[-.45,.45])tubo(g,.045,.055,.62,6,0x4a3224,s*.88,.31,z);
+ // toco de rachar com o machado cravado e lascas no chão
+ const t=G(g,1.35,0,.25);{const c=G(t,0,.21,0);const o=tora(c,.24,.42,0x8a6450,0,0,0);o.rotation.x=0}
+ vara(t,[.02,.5,0],[.46,.92,.04],.032,.028,0x8a5c3c);caixa(t,.2,.13,.05,0x9098a8,0,.47,0).rotation.z=.75;
+ for(let i=0;i<9;i++)caixa(t,R(.07,.18),.025,R(.03,.07),0xc89a6a,R(-.5,.55),.015,R(-.55,.55)).rotation.y=R(0,3)}
 function barraca(g){const pano=new THREE.MeshStandardMaterial({color:0x8a9a38,flatShading:true,roughness:1,side:THREE.DoubleSide});const m=peca(g,new THREE.SphereGeometry(1.5,7,3,0,6.283,0,1.15),pano,0,.5,0);m.scale.y=.95;for(let i=0;i<5;i++){const a=i*1.256;vara(g,[Math.cos(a)*1.36,0,Math.sin(a)*1.36],[Math.cos(a)*1.36,1.15,Math.sin(a)*1.36],.06,.05,0x5c3c2a)}caldeirao(g,0,0)}
 
 // ---------- casas ----------
@@ -137,7 +161,7 @@ function assombrar(scene,prop,sitio,obstaculos){
  for(let i=0;i<16;i++)por(cerca,[[-1.2,0,.35],[-.4,0,.35],[.4,0,.35],[1.2,0,.35]]);
  for(let i=0;i<10;i++)por(banco,[[-.5,0,.45],[.5,0,.45]]);
  for(let i=0;i<6;i++){const q=por(g=>{mesa(g);cadeira(g,-.5,.8,3.14);cadeira(g,.55,-.8,.2);vassoura(g,1.05,0,.1,.3);chapeu(g,-1.15,0,.4)},[[-.45,0,.55],[.45,0,.55]]);brilho(q,-.45,1.2,0,1.4,0xffa028,.5)}
- for(let i=0;i<8;i++)por(lenha,[[0,0,.65]]);
+ for(let i=0;i<8;i++)por(lenha,[[-.35,0,.7],[.35,0,.7],[1.35,.25,.35]]);
  for(let i=0;i<7;i++){const q=por(bancada,[[-.75,-.1,.55],[0,-.1,.55],[.75,-.1,.55],[1.55,.1,.35],[-1.55,.2,.35]]);brilho(q,.95,1.2,-.1,1.4,0xffa028,.5)}
  for(let i=0;i<7;i++){const q=por(g=>{caldeirao(g,0,0);vassoura(g,.85,0,0,.45);chapeu(g,-.9,0,.3,um([0x6a50a0,0x2e2a40]));ossada(G(g,.2,0,1))},[[0,0,.65]]);brilho(q,0,1.15,0,2.2,0x60f050,.45)}
  for(let i=0;i<17;i++){const q=por(g=>{vela(g,0,0,0,.35);vela(g,.22,0,.1,.22);vela(g,-.12,0,.2,.16);caveira(g,-.25,0,-.1)},[],SEGURO+1,RAIO-8,.5);brilho(q,0,.45,0,1.3,0xffa028,.45)}

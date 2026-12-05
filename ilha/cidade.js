@@ -77,6 +77,8 @@ function erguer(scene,prop,obstaculos,def){const{x,z,ry,w,d,tipo}=def,andares=ti
  const paredes=(par,base,frenteCheia)=>{const m=base+PAREDE/2;caixa(par,w,PAREDE,.2,cor,0,m,-d2);for(const s of[-1,1]){caixa(par,.2,PAREDE,d,cor,s*w2,m,0);janela2(par,s*w2,.2,base+1.45,true);for(const t of[-d2,d2])caixa(par,.26,PAREDE+.06,.26,trim,s*w2,m,t)}
   if(frenteCheia){caixa(par,w,PAREDE,.2,cor,0,m,d2);for(const s of[-1,1])janela2(par,s*(w2*.55),d2,base+1.45)}
   else{const L=w2-VAO/2;for(const s of[-1,1]){caixa(par,L,PAREDE,.2,cor,s*(VAO/2+L/2),m,d2);if(L>1.3)janela2(par,s*(VAO/2+L/2),d2,base+1.45);caixa(par,.14,2.24,.28,trim,s*(VAO/2+.05),base+1.12,d2)}caixa(par,VAO,PAREDE-2.2,.2,cor,0,base+2.2+(PAREDE-2.2)/2,d2);caixa(par,VAO+.3,.14,.28,trim,0,base+2.22,d2)}
+  // viga no alto, fechando o vão entre a parede e o forro (de dentro se via o céu)
+  const alto_=ANDAR-PAREDE+.04,yv=base+PAREDE+alto_/2-.01;for(const t of[-d2,d2])caixa(par,w+.2,alto_,.22,trim,0,yv,t);for(const s of[-1,1])caixa(par,.22,alto_,d,trim,s*w2,yv,0);
   for(const h of[.75,1.95]){caixa(par,w+.04,.04,.23,trim,0,base+h,-d2);for(const s of[-1,1])caixa(par,.23,.04,d,trim,s*w2,base+h,0)}};
  paredes(g,0,false);
  linha(-w2,-d2,w2,-d2);linha(-w2,-d2,-w2,d2);linha(w2,-d2,w2,d2);linha(-w2,d2,-VAO/2-.25,d2);linha(VAO/2+.25,d2,w2,d2);
@@ -141,11 +143,16 @@ function pracas(scene,prop,obstaculos){
  // forca
  em(-28.5,-57,0,g=>{caixa(g,3,.9,2.4,0x5c4030,0,.45,0);for(const x of[-1.3,1.3])caixa(g,.2,3,.2,0x4a2e24,x,2.4,0);caixa(g,3,.2,.2,0x4a2e24,0,3.9,0);for(const x of[-.55,.55]){tubo(g,.015,.015,1,3,0xb0986a,x,3.35,0);peca(g,new THREE.TorusGeometry(.17,.025,4,10),F(0xb0986a),x,2.7,0)}caveira(g,1.1,.9,.8,.9);corvoParado(g,-.9,4,0)});
  for(const x of[-29.4,-28.5,-27.6])barra(x,-57,.9);luz(-28.5,3.4,-56,0x8a40ff,1.3,.25);
- em(0,-55,.85,g=>{tubo(g,.85,.9,.75,10,0x6c5e6e,0,.38,0);tubo(g,.66,.66,.04,10,0x08060c,0,.76,0);for(const s of[-1,1])caixa(g,.13,1.8,.13,0x4a2e24,s*.75,1.2,0);for(const s of[-1,1])caixa(g,1.05,.08,1.1,0x4e302a,s*.42,2.25,0).rotation.z=-s*.55;peca(g,new THREE.CircleGeometry(.62,10),E(0x30ff70,.8),0,.79,0).rotation.x=-1.5708});luz(0,1.5,-55,0x40ff80,1.2,.3,3);
+ em(0,-55,.98,g=>{peca(g,new THREE.CylinderGeometry(.84,.9,.8,16,1,true),F(0x443a4a),0,.4,0);
+  for(let f=0;f<3;f++)for(let i=0;i<14;i++){const a=(i+f*.5)/14*6.283,m=caixa(g,.34,.22,.13,um([0x544a5c,0x4a4252,0x5e5466,0x3e3846]),Math.sin(a)*(.885-f*.018),.14+f*.245,Math.cos(a)*(.885-f*.018));m.rotation.y=a+R(-.06,.06)}
+  for(let i=0;i<13;i++){const a=i/13*6.283,m=caixa(g,.43,R(.15,.19),.3,um([0x665c70,0x5a5064,0x6e6478]),Math.sin(a)*.8,.86,Math.cos(a)*.8);m.rotation.y=a+R(-.05,.05)}
+  for(const s of[-1,1])caixa(g,.13,1.8,.13,0x4a2e24,s*.75,1.2,0);for(const s of[-1,1])caixa(g,1.05,.08,1.1,0x4e302a,s*.42,2.25,0).rotation.z=-s*.55;vara(g,[0,2.2,0],[0,1.45,0],.012,.012,0xb0986a,3);tubo(g,.13,.1,.2,8,0x5c4030,0,1.36,0)});
+ buraco(scene,cidX(0),1+.865*ESCALA,cidZ(-55),.68*ESCALA);// só a luz, sem o clarão: o plano dele cortava a boca do poço numa linha reta
+ LUMES.push({x:cidX(0),y:alto_(1.8)-.2,z:cidZ(-55),cor:0x40ff80,forca:1.34,treme:.3,fase:R(0,9)});
  // postes da rua
  for(const[i,x]of[-26,-12.6,12.4,24.8].entries())for(const z of[-57.6,-52.2]){if((i%2===0)!==(z<-55))continue;const cor=[0xff3a28,0xffa030,0x8a50ff,0x50ff90][i];em(x,z,.18,g=>{vara(g,[0,0,0],[.04,3.1,0],.09,.06,0x34242a);vara(g,[0,3.05,0],[.6,3.15,0],.045,.035,0x34242a);tubo(g,.008,.008,.24,3,0x30303c,.58,3,0);peca(g,cil(.12,.16,.34,6),E(cor,1.5),.58,2.72,0);peca(g,new THREE.ConeGeometry(.24,.18,6),F(0x30303c),.58,2.98,0)});luz(x+.58,2.7,z,cor,1.55,i===0?.55:.2,3)}
  // tralhas, amarradouros e velas
- for(const[x,z]of[[-12.4,-59],[12.2,-58.8],[-12.6,-50],[13,-50.4],[24,-59.5],[-27,-49]])em(x,z,.55,g=>{barril(g,0,0);if(Math.random()<.6)caixote(g,.8,0,.15,.6)});
+ for(const[x,z]of[[-12.4,-59],[12.2,-58.8],[-12.6,-50],[13,-50.4],[24,-59.5],[-27,-49]])em(x,z,.55,g=>{barril(g,0,0);if(Math.random()<.6){caixote(g,.8,0,.15,.6);barra(x+.8,z+.15,.42)}});
  for(const[x,z]of[[-14.5,-57.4],[11.5,-52.4],[-.8,-58.2]])em(x,z,0,g=>{for(const s of[-.9,.9]){tubo(g,.08,.09,1,6,0x4a2e24,s,.5,0);barra(x+s,z,.15,{baixo:true})}vara(g,[-1,.95,0],[1,.95,0],.06,.06,0x6a4434,5)});
  for(const[x,z]of[[1.8,-53],[-2.2,-57.2],[24.5,-53.5],[-12,-54.4],[13.4,-56.8]]){em(x,z,0,g=>{vela(g,0,0,0,.32);vela(g,.2,0,.12,.2);caveira(g,-.22,0,-.08,.8)});aura(scene,cidX(x),1+.45*ESCALA,cidZ(z),1.3*ESCALA,0xffa028,.45)}
  // caminhonetes abandonadas, em tamanho de verdade
@@ -154,6 +161,22 @@ function pracas(scene,prop,obstaculos){
  for(const s of[-1,1]){const x=s*31.5;em(x,-55,0,g=>{for(const z of[-4.2,4.2]){caixa(g,.34,4.4,.34,0x4a2e24,0,2.2,z);caveira(g,0,4.35,z,1.1)}caixa(g,.26,.3,8.8,0x4a2e24,0,4,0)});for(const z of[-59.2,-50.8])barra(x,z,.3);
   const L=placa(letreiro('POUSO DAS ALMAS',4.6),x+s*.18,3.3,-55);L.rotation.y=s*Math.PI/2;const L2=L.clone();L2.position.x=cidX(x-s*.18);L2.rotation.y=-s*Math.PI/2;scene.add(L2);luz(x,3.9,-55,0xb050ff,1,.2,2)}
  barra(0,-55,4,{off:true})}
+// o fundo do poço não existe na malha: para cada ponto da boca, calcula onde o olhar bateria lá dentro
+function buraco(scene,x,y,z,raio){const u={tempo:{value:0},olho:{value:new THREE.Vector3()},centro:{value:new THREE.Vector2(x,z)},raio:{value:raio}};
+ const mat=new THREE.MeshBasicMaterial({color:0xffffff});
+ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader=`uniform float tempo,raio;uniform vec2 centro;uniform vec3 olho;varying vec3 vP;
+  float sorte(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+`+s.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',`vec3 d=normalize(vP-olho);vec2 o=vP.xz-centro;float A=max(dot(d.xz,d.xz),1e-5),B=dot(o,d.xz),C=dot(o,o)-raio*raio;
+  float tp=(-B+sqrt(max(B*B-A*C,0.)))/A,fundo=2.3,baixo=max(-d.y,1e-4),h=baixo*tp;vec3 cor;
+  if(h<fundo){vec2 p=o+d.xz*tp;float a=atan(p.y,p.x)/6.2832*16.,fi=h*4.2,col=a+mod(floor(fi),2.)*.5;float junta=smoothstep(.0,.09,fract(col))*smoothstep(.0,.16,fract(fi));
+   vec3 pedra=vec3(.27,.22,.3)*(.65+.55*sorte(vec2(floor(col),floor(fi))))*mix(.35,1.,junta);cor=pedra*exp(-h*1.25)+vec3(.05,.5,.17)*pow(smoothstep(.25,fundo,h),1.8)*(.5+.5*junta);}
+  else{vec2 p=o+d.xz*(fundo/baixo);float r=length(p)/raio;float o1=sin(p.x*7.+tempo*1.4)*sin(p.y*6.-tempo*1.1),o2=sin(r*18.-tempo*2.3);
+   cor=mix(vec3(.16,1.,.36),vec3(.02,.3,.12),clamp(.45+.4*o1+.18*o2,0.,1.))*(1.05-.4*r*r);
+   float bolha=step(.985,sorte(floor(p*11.)+floor(tempo*1.7)));cor+=vec3(.35,.7,.35)*bolha;}
+  vec4 diffuseColor=vec4(cor,opacity);`)};
+ const m=new THREE.Mesh(new THREE.CircleGeometry(raio*1.06,28),mat);m.rotation.x=-1.5708;m.position.set(x,y,z);// o three só entrega cameraPosition a alguns materiais: o olho vai por conta própria
+ m.onBeforeRender=(r,cena,cam)=>{u.tempo.value=performance.now()/1000%600;u.olho.value.setFromMatrixPosition(cam.matrixWorld)};scene.add(m);return m}
 function corvoParado(g,x,y,z){bola(g,.15,0x141014,x,y+.15,z).scale.set(.85,.85,1.4);bola(g,.09,0x181318,x,y+.28,z+.16);peca(g,new THREE.ConeGeometry(.035,.14,5),F(0x4a342a),x,y+.26,z+.3).rotation.x=1.65}
 
 // ---------- funcionamento ----------
@@ -189,12 +212,12 @@ function criarCasasVivas(scene,obstaculos){
  const focos=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xffffff,0,12.5,1.6);scene.add(l);return{l,alvo:null,k:0}});let rever=0,quantos=4;
  function atualizar(dt,t,hp,noite=1){ultimo.x=hp.x;ultimo.z=hp.z;const aqui=dentro(hp);
   for(const c of CASAS){c.k+=((c.aberta?1:0)-c.k)*Math.min(1,dt*7);c.eixo.rotation.y=-c.k*1.95;const d=Math.hypot(c.x-hp.x,c.z-hp.z),v=d<48;c.pivo.visible=v;
-   const meu=aqui===c,cima=meu&&nivel(c,hp)===1;for(const m of c.malhasTeto)m.visible=v&&!meu;for(const m of c.malhasAlto)m.visible=v&&(!meu||cima);if(c.soltos)for(const m of c.soltos)m.visible=v&&!meu;
+   const meu=aqui===c,cima=meu&&nivel(c,hp)===1;const tapa=!meu||api.primeira;for(const m of c.malhasTeto)m.visible=v&&tapa;for(const m of c.malhasAlto)m.visible=v&&(tapa||cima);if(c.soltos)for(const m of c.soltos)m.visible=v&&tapa;
    if(magia){c.pocoes=c.pocoes.filter(i=>!i.saindo);if(!c.pocoes.length&&d>45){if((c.espera+=dt)>110){c.espera=0;abastecer(c)}}else c.espera=0}}
   if((rever-=dt)<=0){rever=.35;const l=LUMES.filter(q=>Math.hypot(q.x-hp.x,q.z-hp.z)<24&&(!q.casa||aqui===q.casa||Math.hypot(q.x-hp.x,q.z-hp.z)<13)).sort((a,b)=>Math.hypot(a.x-hp.x,a.z-hp.z)-(a.casa===aqui&&aqui?9:0)-(Math.hypot(b.x-hp.x,b.z-hp.z)-(b.casa===aqui&&aqui?9:0))).slice(0,quantos);
    for(const f of focos)if(f.alvo&&!l.includes(f.alvo))f.alvo=null;for(const q of l)if(!focos.some(f=>f.alvo===q)){const f=focos.find(f=>!f.alvo&&f.k<.05)||focos.find(f=>!f.alvo);if(f){f.alvo=q;f.k=0;f.l.position.set(q.x,q.y,q.z);f.l.color.setHex(q.cor)}}}
   for(const f of focos){f.k+=((f.alvo?1:0)-f.k)*Math.min(1,dt*5);const q=f.alvo;if(!q){f.l.intensity*=f.k;continue}const falha=Math.sin(t*23+q.fase)*Math.sin(t*7.1+q.fase*2)>.78?1-q.treme*1.7:1;f.l.intensity=q.forca*f.k*(1+Math.sin(t*9+q.fase)*q.treme*.35)*Math.max(.08,falha)*(q.casa?1:.35+noite*.65)}}
  // há parede, porta fechada ou um andar inteiro entre os dois pontos?
  function separa(p,q){const a=dentro(p),b=dentro(q);if(a===b)return !!a&&!!a.escada&&p.y!==undefined&&q.y!==undefined&&Math.abs(p.y-q.y)>2.2;if(a&&b)return true;const c=a||b;if(!c.aberta)return true;const f=frente(c);return !(Math.hypot(p.x-f.x,p.z-f.z)<2.5&&Math.hypot(q.x-f.x,q.z-f.z)<2.5)}
- const api={separa,lista:CASAS,local,dentro,dentroDe,nivel,abrigado,piso,rumo,ateAPorta,frente,porta,dica,usar,perto,ligar,atualizar,ultima:null,poucas(n){quantos=Math.min(4,Math.max(2,n+1));focos.forEach((f,i)=>f.l.visible=i<quantos)}};
+ const api={separa,lista:CASAS,local,dentro,dentroDe,nivel,abrigado,piso,rumo,ateAPorta,frente,porta,dica,usar,perto,ligar,atualizar,ultima:null,primeira:false,poucas(n){quantos=Math.min(4,Math.max(2,n+1));focos.forEach((f,i)=>f.l.visible=i<quantos)}};
  return api}

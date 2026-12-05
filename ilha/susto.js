@@ -1,9 +1,9 @@
 'use strict';
 // Raio de medo e sustos: perto de uma criatura, a cada segundo há uma pequena chance de a cara dela
-// tomar a tela, com um grito, furadeira ou trem. Depois de um susto, só outro dali a 2 ou 3 minutos.
-const RAIO_MEDO=12,CHANCE_SUSTO=.04,PAUSA_SUSTO=[120,180];
+// tomar a tela, com um grito, furadeira ou trem. Depois de um susto, só outro dali a um ou dois minutos.
+const RAIO_MEDO=13,CHANCE_SUSTO=.065,PAUSA_SUSTO=[80,135];
 function criarSustos(ctx){const{J,heroi,selvagens}=ctx;
- let ligado=guardar.ler('disgraca.sustos',true)!==false,espera=30,relogio=0,ativo=null,pulso=0;
+ let ligado=guardar.ler('disgraca.sustos',true)!==false,espera=22,relogio=0,ativo=null,pulso=0;
  const raio=document.createElement('div');raio.id='raio';document.body.appendChild(raio);
  const tela=document.createElement('canvas');tela.id='susto';tela.hidden=true;document.body.appendChild(tela);const g=tela.getContext('2d');
  // quadros de chuvisco prontos

@@ -19,4 +19,14 @@ novo($('#pausa'),'botao fraco',$('#continuar'));
 novo($('#atalhos'),'cheiaHud');
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,pintar);
 pintar();
+// barra de baixo do jogo: há PCs em que a barra de tarefas do Windows fica por cima da tela cheia
+const ALTURAS=[['auto','automática'],['normal','normal'],['alta','alta'],['maxima','bem alta']];
+let altura=guardar.ler('disgraca.barra','auto');
+function subir(){const barra=Math.max(0,screen.height-screen.availHeight),inteira=innerHeight>=screen.height-2;
+ const px=altura==='alta'?52:altura==='maxima'?96:altura==='auto'&&inteira&&!window.TOQUE?Math.min(72,barra):0;r.style.setProperty('--ui-sobe',px+'px')}
+const bb=document.createElement('button');bb.type='button';bb.className='botao fraco';bb.id='barraBaixo';
+const rotular=()=>bb.textContent='Barra de baixo: '+(ALTURAS.find(a=>a[0]===altura)||ALTURAS[0])[1];
+bb.onclick=()=>{const i=ALTURAS.findIndex(a=>a[0]===altura);altura=ALTURAS[(i+1)%ALTURAS.length][0];guardar.gravar('disgraca.barra',altura);rotular();subir()};
+if(!window.TOQUE){$('#pausa').insertBefore(bb,$('#continuar'));rotular()}
+addEventListener('resize',subir);for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>setTimeout(subir,300));subir();
 })();

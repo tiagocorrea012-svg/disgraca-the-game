@@ -34,7 +34,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   efeito(dt=>{t+=dt;const q=t/dur,r=.2+raio*(1-Math.pow(1-Math.min(1,q),3));m.scale.set(r,1,r);m.material.opacity=Math.min(1,q*8)*(1-q);if(q>=1){solta(m);return false}return true})}
  const vivos=()=>ctx.selvagens.filter(e=>e.surge<=0);
  function machucar(e,q){if(!ctx.selvagens.includes(e))return;ctx.ferir(e,q,ctx.mago)}
- const poder=()=>(1+(J.sab-1)*.08+J.dons.dano*.15+J.melhoria.poder*.06)*ARMAS[J.arma].poder;
+ const poder=()=>(1+(J.sab-1)*.08+J.dons.dano*.15+J.melhoria.poder*.06)*ARMAS[J.arma].poder*(J.arcano||1);
  // projétil em linha: para na primeira criatura, obstáculo ou no fim do alcance
  function naMira(alcance){const c=ctx.camera,o=c.position,d=c.getWorldDirection(new THREE.Vector3()),p=heroi.position;let melhor=null,mt=1e9;
   for(const e of vivos()){const q=e.h.position,dx=q.x-o.x,dz=q.z-o.z,h=d.x*d.x+d.z*d.z,s=(dx*d.x+dz*d.z)/h;if(s<0||s>=mt)continue;const lado=Math.hypot(dx-d.x*s,dz-d.z*s),y=o.y+d.y*s-q.y;if(lado<.65&&y>-.3&&y<2.4&&Math.hypot(q.x-p.x,q.z-p.z)<alcance){melhor=e;mt=s}}
@@ -91,6 +91,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
  function lancar(){const m=MAGIAS[J.magia];if(!m||J.magia>=liberadas()||pendente||J.rolar>0||J.atq>0||J.chegada>0)return;
   if((J.recargas[m.id]||0)>0)return;if(!J.adm&&J.mana<custoDe(m))return ctx.aviso('Mana insuficiente',1.2);
   if(!J.adm){J.mana-=custoDe(m);J.recargas[m.id]=m.recarga*(1-J.dons.pressa*.12)}
+  ctx.lancou(m.id);
   const y=ctx.yaw();heroi.rotation.y=y;J.mirando=.6;J.atq=.5;golpear(ctx.eu(),'feitico',.58);const p=heroi.position;
   const carga=aura(scene,p.x+Math.sin(y)*.65,p.y+1.35,p.z+Math.cos(y)*.65,.2,m.cor,0);clarao(carga.position,m.cor,2.4,.6);let t=0;
   efeito(dt=>{t+=dt;const q=t/.45;carga.position.set(p.x+Math.sin(heroi.rotation.y)*.65,p.y+1.35,p.z+Math.cos(heroi.rotation.y)*.65);carga.scale.setScalar(.2+Math.sin(Math.min(1,q)*Math.PI)*.7);carga.material.opacity=.7*Math.sin(Math.min(1,q)*Math.PI);if(q>=1){solta(carga);return false}return true});
@@ -107,11 +108,11 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   const it={tipo,g,corpo,auras,selo,x,z,t:R(0,9),k:solto?0:1,saindo:0};itens.push(it);return it}
  item('machado',17,15);item('cajado',3.4,-3.5);item('grimorio',-22,-9);item('pocao',-3,6.5);item('pocao',9,24);item('pocao',-27,20);
  const perto=()=>itens.find(i=>i.tipo!=='pocao'&&!i.saindo&&Math.hypot(i.x-heroi.position.x,i.z-heroi.position.z)<1.9);
- function empunhar(a){J.arma=a;J.combo=0;const arm=ctx.eu().raiz.userData.armas;for(const k in arm)arm[k].visible=k===a}
+ function empunhar(a){J.arma=a;J.combo=0;const arm=ctx.eu().raiz.userData.armas;for(const k in arm)arm[k].visible=k===a;J.calmo=0}
  function trocar(){if(J.armas.length<2)return ctx.aviso('Só há uma arma com você · procure outras pela ilha',2);if(J.atq>0)return;empunhar(J.armas[(J.armas.indexOf(J.arma)+1)%J.armas.length]);som.tocar('pegar',.7);brilhoMao();ctx.aviso(ARMAS[J.arma].nome,1.4);ctx.pintar()}
  function brilhoMao(){const h=new THREE.Vector3();ctx.eu().rg.armR.hn.getWorldPosition(h);explosaoDe(h,parseInt(ARMAS[J.arma].css.slice(1),16),14,2,.5)}
  function pegar(){const i=perto();if(!i)return false;if(!J.armas.includes(i.tipo))J.armas.push(i.tipo);i.saindo=.001;empunhar(i.tipo);som.tocar('pegar');onda(i.g.position,parseInt(ARMAS[i.tipo].css.slice(1),16),2.2,.8);materializar(scene,i.corpo,'some',.9,parseInt(ARMAS[i.tipo].css.slice(1),16));ctx.aviso(ARMAS[i.tipo].nome+' · '+ARMAS[i.tipo].desc,3);ctx.pintar();return true}
- function beber(){if(J.pocoes<=0)return ctx.aviso('Sem poções',1.2);if(J.vida>=ctx.maxVida()&&J.mana>=ctx.maxMana())return ctx.aviso('Você já está inteiro',1.2);if(!J.adm)J.pocoes--;J.vida=Math.min(ctx.maxVida(),J.vida+55);J.mana=Math.min(ctx.maxMana(),J.mana+45);som.tocar('beber');onda(heroi.position,0xff5070,1.8,.8);for(let i=0;i<22;i++){const a=R(0,6.3);particula(new THREE.Vector3(heroi.position.x+Math.cos(a)*.5,heroi.position.y+R(0,.6),heroi.position.z+Math.sin(a)*.5),i%2?0xff5070:0x70f0d0,R(.12,.28),R(.7,1.3),new THREE.Vector3(0,R(.8,1.8),0))}ctx.pintar()}
+ function beber(){if(J.pocoes<=0)return ctx.aviso('Sem poções',1.2);if(J.vida>=ctx.maxVida()&&J.mana>=ctx.maxMana()&&!ctx.corrompido())return ctx.aviso('Você já está inteiro',1.2);if(!J.adm)J.pocoes--;ctx.bebeu();J.vida=Math.min(ctx.maxVida(),J.vida+55);J.mana=Math.min(ctx.maxMana(),J.mana+45);som.tocar('beber');onda(heroi.position,0xff5070,1.8,.8);for(let i=0;i<22;i++){const a=R(0,6.3);particula(new THREE.Vector3(heroi.position.x+Math.cos(a)*.5,heroi.position.y+R(0,.6),heroi.position.z+Math.sin(a)*.5),i%2?0xff5070:0x70f0d0,R(.12,.28),R(.7,1.3),new THREE.Vector3(0,R(.8,1.8),0))}ctx.pintar()}
  const largar=e=>{if(Math.random()<.4)item('pocao',e.h.position.x,e.h.position.z,true)};
  function sincronizar(){for(let i=itens.length-1;i>=0;i--){const it=itens[i];if(J.armas.includes(it.tipo)){scene.remove(it.g,it.selo);itens.splice(i,1)}}empunhar(J.arma)}
  function atualizar(dt,t){for(const k in J.recargas)J.recargas[k]=Math.max(0,J.recargas[k]-dt);

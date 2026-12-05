@@ -30,10 +30,10 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
   const a=m.alma;if(o.alma&&(!a||a.tipo!==o.alma.tipo)){const e=o.alma.e;materializar(scene,e.b.raiz,'some',1);setTimeout(()=>ctx.remover(e),1100);o.alma=null}
   if(a&&TIPOS[a.tipo]){if(!o.alma){const e=ctx.criar(a.tipo,1,num(a.x),num(a.z),true);o.alma={tipo:a.tipo,e,x:0,z:0,r:0,g:a.g}}const q=o.alma;q.x=num(a.x);q.z=num(a.z);q.r=num(a.r);if(a.g!==q.g){q.g=a.g;golpear(q.e.b)}}}
  // anfitrião: retrato de todas as criaturas
- const foto=()=>selvagens.map(e=>{if(!e.rid)e.rid=++contador;return[e.rid,e.tipo,e.nivel,r2(e.h.position.x),r2(e.h.position.z),r2(e.h.rotation.y),Math.round(e.vida),e.max,e.b.combo||0,e.b.tp||'',r2(e.dePe||0),e.estado||'',e.forca||0,r2(e.gelo||0),r2(e.tonto||0),r2(e.queima||0)]});
- function receberFoto(l){const vistos=new Set();for(const c of l){const[id,tipo,nivel,x,z,r,vida,max,g,tp,dePe,estado,forca,gelo,tonto,queima]=c;if(!TIPOS[tipo]||sumidos.has(id))continue;vistos.add(id);let e=porId.get(id);
+ const foto=()=>selvagens.map(e=>{if(!e.rid)e.rid=++contador;return[e.rid,e.tipo,e.nivel,r2(e.h.position.x),r2(e.h.position.z),r2(e.h.rotation.y),Math.round(e.vida),e.max,e.b.combo||0,e.b.tp||'',r2(e.dePe||0),e.estado||'',e.forca||0,r2(e.gelo||0),r2(e.tonto||0),r2(e.queima||0),e.rar||0,e.traco||'']});
+ function receberFoto(l){const vistos=new Set();for(const c of l){const[id,tipo,nivel,x,z,r,vida,max,g,tp,dePe,estado,forca,gelo,tonto,queima,rar,traco]=c;if(!TIPOS[tipo]||sumidos.has(id))continue;vistos.add(id);let e=porId.get(id);
    if(!e){e=ctx.criar(tipo,num(nivel,1,99),num(x),num(z),false);e.rid=id;e.g=g;e.alvo={x,z};e.r=r;porId.set(id,e);selvagens.push(e)}
-   e.alvo.x=num(x);e.alvo.z=num(z);e.r=num(r);if(forca!==e.forca)e.fRede=num(forca,0,8);e.vidaRede=num(vida,0,1e6);e.maxRede=num(max,1,1e6);e.dePe=num(dePe,0,1);e.estado=String(estado);
+   if(rar!==undefined&&e.rar!==num(rar,0,5))ctx.vestir(e,num(rar,0,5),String(traco));e.alvo.x=num(x);e.alvo.z=num(z);e.r=num(r);if(forca!==e.forca)e.fRede=num(forca,0,8);e.vidaRede=num(vida,0,1e6);e.maxRede=num(max,1,1e6);e.dePe=num(dePe,0,1);e.estado=String(estado);
    if(g!==e.g){e.g=g;if(DURA_GOLPE[tp])golpear(e.b,tp);else golpear(e.b)}
    e.gelo=Math.max(e.gelo||0,num(gelo,0,10));e.tonto=Math.max(e.tonto||0,num(tonto,0,10));e.queima=Math.max(e.queima||0,num(queima,0,10));e.sg=e.gelo;e.sf=e.queima;e.st=e.tonto}
   for(const[id,e]of porId)if(!vistos.has(id)){porId.delete(id);const i=selvagens.indexOf(e);if(i>=0){selvagens.splice(i,1);ctx.partir(e,false)}}}

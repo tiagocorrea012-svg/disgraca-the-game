@@ -4,13 +4,18 @@ const ferro=c=>MT('metal',c),tabua=c=>MT('madeira',c);
 function barril(g,x=0,z=0,cor=0x7a5636){peca(g,cil(.34,.34,.92,9),cor===0x7a5636?tabua(cor):ferro(cor),x,.46,z);for(const y of[.12,.46,.8])peca(g,cil(.37,.37,.07,9),ferro(0x6a6058),x,y,z);peca(g,cil(.3,.3,.03,9),tabua(0x4a3420),x,.93,z)}
 function caixote(g,x,y,z,t){const m=peca(g,new THREE.BoxGeometry(t,t,t),tabua(0x8a6a42),x,y+t/2,z);m.rotation.y=R(-.4,.4);for(const s of[-1,1]){const r=peca(m,new THREE.BoxGeometry(t*1.04,t*.12,t*1.04),tabua(0x5a3e24),0,s*t*.42,0);r.castShadow=false}peca(m,new THREE.BoxGeometry(t*1.25,t*.1,t*1.05),tabua(0x5a3e24),0,0,0).rotation.z=.78}
 function palete(g){for(let i=-2;i<=2;i++)peca(g,new THREE.BoxGeometry(.2,1.7,.06),tabua(0x9a7448),i*.27,.85,0).rotation.z=R(-.025,.025);for(const y of[.2,.85,1.5])peca(g,new THREE.BoxGeometry(1.36,.15,.07),tabua(0x6a4a2a),0,y,.06)}
+let _feno=null;
+function matFeno(){if(_feno)return _feno;const tx=texturaCanvas(128,(g,n)=>{g.fillStyle='#d8bc68';g.fillRect(0,0,n,n);for(let i=0;i<700;i++){const x=Math.random()*n,y=Math.random()*n,v=Math.random();g.strokeStyle=v<.4?'rgba(110,80,26,.75)':v<.75?'rgba(255,236,160,.8)':'rgba(160,126,44,.8)';g.lineWidth=1+Math.random()*1.4;g.beginPath();g.moveTo(x,y);g.lineTo(x+8+Math.random()*14,y+(Math.random()-.5)*7);g.stroke()}});tx.wrapS=tx.wrapT=THREE.RepeatWrapping;return _feno=new THREE.MeshStandardMaterial({color:0xc8ac5c,map:tx,flatShading:true,roughness:1})}
+function fardo(g,x,y,z,ry){const geo=new THREE.BoxGeometry(.98,.6,.66,4,3,3),p=geo.attributes.position,s=R(0,9);for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=1+Math.sin(a*17+b*23+c*19+s)*.035;p.setXYZ(i,a*k,b*k,c*k)}geo.computeVertexNormals();
+ const o=G(g,x,y,z);o.rotation.y=ry;peca(o,geo,matFeno());for(const q of[-.24,.24])peca(o,new THREE.BoxGeometry(.045,.64,.7),MT('corda',0x6a4a2a),q,0,0);
+ for(let i=0;i<8;i++){const m=peca(o,new THREE.BoxGeometry(.018,R(.12,.24),.018),MT('palha',0xd8b85c),R(-.48,.48),R(.28,.34),R(-.33,.33));m.rotation.set(R(-1,1),0,R(-1,1));m.castShadow=false}}
 const ADERECOS=[
  // pilha de caixotes e barris
  g=>{caixote(g,0,0,0,.9);caixote(g,.95,0,.2,.7);caixote(g,.15,.9,0,.65);barril(g,-.95,.35);barril(g,-.8,-.5);return 1.35},
  // muro em L com janela
  g=>{const P=MT('pedra',0x7c8886);for(const[x,y,w,h]of[[-1.6,1.2,1.2,2.4],[0,.4,2,.8],[0,2.25,2,.3],[1.5,1.05,1,2.1]])peca(g,new THREE.BoxGeometry(w,h,.4),P,x,y,0);peca(g,new THREE.BoxGeometry(.4,1.7,2),P,-2,.85,1.2);for(let i=0;i<7;i++)peca(g,new THREE.BoxGeometry(R(.2,.45),R(.15,.25),R(.2,.4)),P,R(-2,2),.1,R(.4,1.4)).rotation.set(R(0,3),R(0,3),0);return[[-1.6,0],[0,0],[1.4,0],[-2,1.4]]},
  // fardos de feno e cerca quebrada
- g=>{const H=MT('palha',0xb09440);for(const[x,y,z]of[[0,.36,0],[1.05,.36,.15],[.5,1,.05]])peca(g,cil(.36,.36,.95,9),H,x,y,z).rotation.z=1.57;for(let i=0;i<6;i++){const m=peca(g,new THREE.BoxGeometry(.12,R(.7,1.2),.1),tabua(0x6a5034),-1.4-i*.55,.45,R(-.15,.15));m.rotation.z=R(-.25,.25)}peca(g,new THREE.BoxGeometry(2.8,.09,.06),tabua(0x5a4028),-2.7,.65,.1).rotation.z=.04;return .95},
+ g=>{for(const[x,y,z,ry]of[[0,.3,0,.08],[1.05,.3,.12,-.12],[.52,.9,.05,.04]])fardo(g,x,y,z,ry);for(let i=0;i<6;i++){const m=peca(g,new THREE.BoxGeometry(.12,R(.7,1.2),.1),tabua(0x6a5034),-1.4-i*.55,.45,R(-.15,.15));m.rotation.z=R(-.25,.25)}peca(g,new THREE.BoxGeometry(2.8,.09,.06),tabua(0x5a4028),-2.7,.65,.1).rotation.z=.04;return .95},
  // caminhonete velha enferrujada, no tamanho do sobrevivente
  g=>{const F=ferro(0x8a4a34),F2=ferro(0x5c3226),V=M(0x0c141a),P=M(0x121212),A=ferro(0x6a6058),cx=(w,h,d,m,x,y,z=0)=>peca(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
   cx(5.5,.34,1.9,F2,-.1,.74);

@@ -57,7 +57,8 @@ function horizonte(nevoa){const m=new THREE.Mesh(new THREE.SphereGeometry(190,48
   float nuv=sin(a*5.+tempo*.02+y*9.)*sin(a*11.-tempo*.015+y*23.);c+=vec3(.035,.025,.085)*smoothstep(0.,.8,nuv)*smoothstep(.06,.25,y)*(1.-smoothstep(.3,.7,y));
   // de dia: céu fechado, branco sujo, com o sol só adivinhado atrás da névoa
   vec3 cd=mix(nevoa,nevoa*.8,smoothstep(.03,.6,y))+vec3(.2,.19,.16)*pow(lua,34.)+vec3(.045)*smoothstep(-.2,.9,nuv)*smoothstep(.05,.3,y);c=mix(c,cd,dia);
-  c=mix(c,nevoa*.74,smoothstep(.004,-.004,y-mata(a,38.,.07,.035)));c=mix(c,nevoa*.52,smoothstep(.004,-.004,y-mata(a+1.7,61.,.025,.028)));
+  // de dia a mata distante quase some na névoa: nunca mais escura que as árvores de verdade à frente
+  c=mix(c,nevoa*mix(.74,.955,dia),smoothstep(.004,-.004,y-mata(a,38.,.07,.035)));c=mix(c,nevoa*mix(.52,.9,dia),smoothstep(.004,-.004,y-mata(a+1.7,61.,.025,.028)));
   c=mix(c,nevoa,1.-smoothstep(-.02,.035,y));gl_FragColor=vec4(c,1.);}`}));m.renderOrder=-1;m.frustumCulled=false;return m}
 
 function construirMundo(scene){
