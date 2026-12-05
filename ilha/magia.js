@@ -38,7 +38,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   efeito(dt=>{t+=dt;const q=t/dur,r=.2+raio*(1-Math.pow(1-Math.min(1,q),3));m.scale.set(r,1,r);m.material.opacity=Math.min(1,q*8)*(1-q);if(q>=1){solta(m);return false}return true})}
  const vivos=()=>ctx.selvagens.filter(e=>e.surge<=0);
  function machucar(e,q){if(!ctx.selvagens.includes(e))return;ctx.ferir(e,q,ctx.mago)}
- const poder=()=>(1+(J.sab-1)*.08+J.dons.dano*.15+J.melhoria.poder*.06)*ARMAS[J.arma].poder*(J.arcano||1);
+ const poder=()=>(1+(J.sab-1)*.08+J.dons.dano*.15+J.melhoria.poder*.06)*ARMAS[J.arma].poder*(J.arcano||1)*(J.modo==='magia'&&ctx.prof?ctx.prof(MAGIAS[J.magia].id):1);
  // projétil em linha: para na primeira criatura, obstáculo ou no fim do alcance
  function naMira(alcance){const c=ctx.camera,o=c.position,d=c.getWorldDirection(new THREE.Vector3()),p=heroi.position;let melhor=null,mt=1e9;
   for(const e of vivos()){const q=e.h.position,dx=q.x-o.x,dz=q.z-o.z,h=d.x*d.x+d.z*d.z,s=(dx*d.x+dz*d.z)/h;if(s<0||s>=mt)continue;const lado=Math.hypot(dx-d.x*s,dz-d.z*s),y=o.y+d.y*s-q.y;if(lado<.65&&y>-.3&&y<2.4&&Math.hypot(q.x-p.x,q.z-p.z)<alcance){melhor=e;mt=s}}
@@ -88,7 +88,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   for(const e of emVolta(p,7)){e.tonto=2.8;empurra(e,p,2);machucar(e,18*poder())}}
  const FEITIOS={fogo,gelo,anel,raio,escudo,meteoro,passo,seiva,nova:estouro};
  const liberadas=()=>J.adm?MAGIAS.length:Math.min(MAGIAS.length,1+J.lidos);
- const custoDe=m=>Math.round(m.custo*(ARMAS[J.arma].desconto||1)*(1-J.dons.custo*.1));
+ const custoDe=m=>Math.round(m.custo*(ARMAS[J.arma].desconto||1)*(1-J.dons.custo*.1)*(ctx.profCusto?ctx.profCusto(m.id):1));
  function escolher(i){const n=liberadas();if(i>=n)return ctx.aviso('Leia mais tomos para aprender esta magia',2);J.magia=i;if(MAGIAS[i].id!=='passo')J.modo='magia';som.tocar('clique',.8);ctx.aviso(MAGIAS[i].nome+(MAGIAS[i].id==='passo'?' · nos pés (botão direito usa)':''),1.6)}
  const girar=d=>{const n=liberadas();if(n>1)escolher((J.magia+d+n)%n)};
  let pendente=null;

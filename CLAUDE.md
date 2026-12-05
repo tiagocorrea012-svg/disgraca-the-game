@@ -120,3 +120,4 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - **v16**: heroi comeca de maos vazias (ARMAS maos/faca/pau/taco no chao); lanterna so quando equipada (F), mao esquerda; Q arma na direita, 1-9 magia na mao direita com brilho (Passo brilha nos pes); V alterna ombros e primeira pessoa. Heroi e espelhado (raiz.scale.x=-1 em posar).
 - **v17**: ilha/embaralha.js: com todos dentro de casa, 50% de a porta bater e o grupo acordar em outra casa com cenario novo (5 temas, semente do anfitriao, msg 'troca').
 - **v18**: ilha/diario.js: 2 tomos de manha, 1 a noite (mais forte), oracao diaria no altar (botao Orar); faltando o tomo da noite ou a oracao, vida maxima cai a 50%. Numeros em RITO.
+- **v19**: ilha/escolas.js: escolas e proficiencia das magias (nivel 1-5 pelo uso; save h.dados.esc); selos de captura (raro/epico = selo, lendario/abissal = selo_maior, fabricados na mochila) e bonus por criatura em chamas/gelo/tonta.

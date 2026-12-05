@@ -107,7 +107,7 @@ function criarRPG(ctx){
  // ---------- fabricação ----------
  const pode=r=>Object.entries(r.custo).every(([m,q])=>(R_.mat[m]||0)>=q);
  function fabricar(id){const r=RECEITAS.find(x=>x.id===id);if(!r||!pode(r))return;if(id==='pocao'&&J.pocoes>=9)return ctx.aviso('Não cabe mais poção',2);for(const[m,q]of Object.entries(r.custo))R_.mat[m]-=q;
-  if(id==='pocao')J.pocoes++;else if(id==='elixir')corromper(C.elixir);else if(id==='rito')R_.pontos++;else if(id==='oferta')J.essencia+=90;
+  if(id==='pocao')J.pocoes++;else if(id==='elixir')corromper(C.elixir);else if(id==='rito')R_.pontos++;else if(id==='oferta')J.essencia+=90;else if(MATERIAIS[id])R_.mat[id]=(R_.mat[id]||0)+1;
   som.tocar('nivel',.7);registrar('Fabricou: '+r.nome);ctx.pintar();pintar();ctx.salvar()}
  function purificar(){if(R_.corr<1||(!J.adm&&J.essencia<C.custoAltar))return;if(!J.adm)J.essencia-=C.custoAltar;corromper(C.altar);som.tocar('conjurar',.8);ctx.pintar();ctx.salvar()}
 

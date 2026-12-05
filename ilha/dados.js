@@ -18,7 +18,7 @@ const TRACOS={
  apagador:['Apagador','sopra a sua luz quando chega perto']};
 const MATERIAIS={
  carne:['Carne podre',0],osso:['Osso antigo',0],seda:['Seda negra',0],ferro:['Ferro enferrujado',1],couro:['Couro maldito',1],
- essencia:['Essência elemental',2],po:['Pó espectral',2],alma:['Fragmento de alma',3],cristal:['Cristal amaldiçoado',3],sangue:['Cristal de sangue',4]};
+ essencia:['Essência elemental',2],po:['Pó espectral',2],alma:['Fragmento de alma',3],cristal:['Cristal amaldiçoado',3],sangue:['Cristal de sangue',4],selo:['Selo de captura',2],selo_maior:['Selo maior',4]};
 // o que cada criatura deixa: [material, chance]
 const SAQUE={zumbi:[['carne',.65]],esqueleto:[['osso',.7]],aranha:[['seda',.7]],mumia:[['osso',.45],['seda',.35]],fantasma:[['po',.55]],
  bruxa:[['essencia',.6]],palhaco:[['ferro',.55]],chorona:[['po',.9],['alma',.35]],enfermeira:[['carne',.45],['ferro',.35]],
@@ -26,6 +26,8 @@ const SAQUE={zumbi:[['carne',.65]],esqueleto:[['osso',.7]],aranha:[['seda',.7]],
  demonio:[['essencia',.8],['alma',.25]],carrasco:[['ferro',.9],['alma',.2]]};
 // fabricação rápida na mochila
 const RECEITAS=[
+ {id:'selo',nome:'Selo de captura',desc:'Necessário para prender almas raras e épicas',custo:{osso:2,seda:1}},
+ {id:'selo_maior',nome:'Selo maior',desc:'Prende almas lendárias e abissais',custo:{alma:1,cristal:1,po:2}},
  {id:'pocao',nome:'Poção',desc:'Cura vida e mana',custo:{carne:2,seda:1}},
  {id:'elixir',nome:'Elixir de purificação',desc:'Reduz a corrupção em 35',custo:{po:2,osso:1}},
  {id:'rito',nome:'Rito das almas',desc:'+1 ponto de atributo',custo:{alma:3,cristal:2}},
