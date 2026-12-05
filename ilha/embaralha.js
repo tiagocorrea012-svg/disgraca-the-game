@@ -28,22 +28,19 @@ function criarEmbaralho(ctx){
  function montarCenario(casa,qual,semente){desmontarCenario();const T=TEMAS[qual],r=sorte(semente),molde=new THREE.Group(),porta=casas.frente(casa);grupo=new THREE.Group();scene.add(grupo);tema=qual;
   const livre=(x,z)=>altura(x,z)>.25&&Math.hypot(x,z)>SEGURO+3&&Math.hypot(x,z)<RAIO-3&&Math.hypot(x-porta.x,z-porta.z)>3.2&&!casas.lista.some(c=>Math.abs(x-c.x)<12&&Math.abs(z-c.z)<12&&casas.dentroDe(c,{x,z},-1.8));
   for(let i=0,k=0;i<T.n*4&&k<T.n;i++){const a=r()*6.283,d=EMBARALHO.raio[0]+r()*(EMBARALHO.raio[1]-EMBARALHO.raio[0]),x=casa.x+Math.sin(a)*d,z=casa.z+Math.cos(a)*d;if(!livre(x,z))continue;k++;
-   const g=new THREE.Group();g.position.set(x,altura(x,z),z);g.rotation.y=r()*6.283;molde.add(g);const raio=PECA[T.peca](g,r);if(raio){const o={x,z,r:raio};postos.push(o);ctx.obstaculos.push(o)}}
+   const g=new THREE.Group();g.position.set(x,assento(x,z,.5),z);g.rotation.y=r()*6.283;molde.add(g);const raio=PECA[T.peca](g,r);if(raio){const o={x,z,r:raio};postos.push(o);ctx.obstaculos.push(o)}}
   molde.updateMatrixWorld(true);const l=[];molde.traverse(m=>{if(m.isMesh)l.push([m,m.matrixWorld,m.material.color])});
   if(l.length){const m=new THREE.Mesh(juntarGeometrias(l),new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;grupo.add(m)}
   for(let i=0;i<26;i++){const a=r()*6.283,d=7+r()*26,x=casa.x+Math.sin(a)*d,z=casa.z+Math.cos(a)*d,y=Math.max(0,altura(x,z));fumaca(grupo,x,y+.7,z,4+r()*4,.2,T.nevoa);if(i%3===0)aura(grupo,x,y+.5+r()*1.4,z,.9,T.luz,.5)}}
 
  // ---------- a troca ----------
- function aplicar(m){const destino=casas.lista[m.c|0];if(!destino||!TEMAS[m.tm|0]||J.bike)return;
-  const antes=casas.dentro(heroi.position);if(antes)casas.porta(antes,false);som.tocar('pesado',.9);J.tranco=Math.max(J.tranco||0,.5);descanso=EMBARALHO.intervalo;
-  setTimeout(()=>{ctx.dissolver(()=>{casas.porta(destino,false,true);destino.k=0;destino.eixo.rotation.y=0;montarCenario(destino,m.tm|0,m.s|0);
-   const lugar=((ctx.eu_id()%3)-1)*.55,p=destino.mundo(lugar,destino.d/2-1.25),f=destino.mundo(lugar,destino.d/2+1);
-   heroi.position.set(p.x,destino.y+.07*destino.s,p.z);J.chao=heroi.position.y;J.alt=J.vy=J.rolar=J.conj=0;J.vel.set(0,0);ctx.virarPara(Math.atan2(f.x-p.x,f.z-p.z));},destino,TEMAS[m.tm|0].nome);
-   fechadaAntes=true;marcado=destino;sorteado=true;J.tens=Math.min(1,(J.tens||0)+.5);som.tocar('sussurro',.9);
-   aviso('A ilha se mexeu · lá fora agora é: '+TEMAS[m.tm|0].nome,5);ctx.registrar('A ilha se embaralhou: '+TEMAS[m.tm|0].nome);ctx.salvar()},650)}
+ // a troca é invisível: ninguém sai do lugar e a casa fica igual; com a porta batida, só o lado de fora muda
+ function aplicar(m){const casa=casas.lista[m.c|0];if(!casa||!TEMAS[m.tm|0]||J.bike)return;
+  const aqui=casas.dentro(heroi.position);if(aqui)casas.porta(aqui,false);som.tocar('pesado',.9);descanso=EMBARALHO.intervalo;sorteado=true;fechadaAntes=true;
+  setTimeout(()=>{montarCenario(casa,m.tm|0,m.s|0);ctx.registrar('A ilha se embaralhou: '+TEMAS[m.tm|0].nome);ctx.salvar()},650)}
  function disparar(){const aqui=casas.dentro(heroi.position);if(!aqui)return false;
-  const outras=casas.lista.map((c,i)=>i).filter(i=>casas.lista[i]!==aqui),temas=TEMAS.map((t,i)=>i).filter(i=>i!==tema);
-  const m={t:'troca',c:outras[Math.random()*outras.length|0],tm:temas[Math.random()*temas.length|0],s:Math.random()*1e9|0};ctx.mandar(m);aplicar(m);return true}
+  const temas=TEMAS.map((t,i)=>i).filter(i=>i!==tema);
+  const m={t:'troca',c:casas.lista.indexOf(aqui),tm:temas[Math.random()*temas.length|0],s:Math.random()*1e9|0};ctx.mandar(m);aplicar(m);return true}
 
  function atualizar(dt){descanso=Math.max(0,descanso-dt);const rede=ctx.rede();
   if(rede&&rede.convidado)return;

@@ -4,6 +4,7 @@ const CIANO=0x7fd4e0,RAIO=145,SEGURO=14;
 // construções e cidade são desenhadas em medida de projeto e ampliadas para o tamanho do sobrevivente
 const ESCALA=1.42,cidX=x=>x*ESCALA,cidZ=z=>-56+(z+56)*ESCALA;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>k*k*(3-2*k);
+function assento(x,z,r){const q=Math.max(.45,(r||0)+.25);let h=altura(x,z);for(let a=0;a<6.28;a+=.785)h=Math.min(h,altura(x+Math.cos(a)*q,z+Math.sin(a)*q));return h-.12}
 function altura(x,z){const d=Math.hypot(x,z);let h=1.1+Math.sin(x*.09)*Math.cos(z*.07)*1.1+Math.sin(x*.23+z*.17)*.35;
  h=1+(h-1)*clamp((d-SEGURO)/10,0,1);h=1+(h-1)*clamp(Math.max((Math.abs(x)-45.5)/9,(Math.abs(z+56)-25.5)/9),0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
 
@@ -82,7 +83,7 @@ function construirMundo(scene){
 
  function sitio(min,max,folga=1){for(let i=0;i<80;i++){const a=R(0,6.283),d=R(min,max),x=Math.cos(a)*d,z=Math.sin(a)*d;
   if(altura(x,z)>.5&&!naCidade(x,z,folga*.5)&&obstaculos.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+folga))return[x,z]}return[min,min*.3]}
- const prop=(x,z,r)=>{const g=G(scene,x,altura(x,z),z);parados.push(g);if(r)obstaculos.push({x,z,r});return g};
+ const prop=(x,z,r)=>{const g=G(scene,x,assento(x,z,r),z);parados.push(g);if(r)obstaculos.push({x,z,r});return g};
  // árvores ficam fora da trilha, para não tapar a câmera
  const mata=(min,max)=>{let p;for(let i=0;i<10;i++){p=sitio(min,max);if(!(p[1]>9&&Math.abs(p[0]+Math.sin(p[1]*.12)*2.5)<4.2))break}return p};
  // construções primeiro, para as árvores desviarem delas

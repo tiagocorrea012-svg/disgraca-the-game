@@ -266,12 +266,13 @@ let esqVista=null,esqMalha=null;
 function maoEsquerda(){const a=J.apagada&&!J.bike&&!bikes.levantando?magia.esquerda():null,chave=a?a+eu.raiz.uuid:null;
  if(chave!==esqVista){if(esqMalha&&esqMalha.parent)esqMalha.parent.remove(esqMalha);esqMalha=null;esqVista=chave;const o=a&&eu.raiz.userData.armas[a];if(o){esqMalha=o.clone();esqMalha.visible=true;eu.rg.armL.hn.add(esqMalha)}}}
 function inventario(aba){const linha=(t,d,b)=>`<li><div class="info">${t}<div class="rotulo">${d}</div></div>${b}</li>`,bt=(m,v,n,off)=>`<button class="botao" data-mao="${m}" data-v="${v}" ${off?'disabled':''}>${n}</button>`;
- if(aba==='magias')return'<p class="rotulo">Magias se aprendem achando livros'+(magia.selada()?' · SELADAS: leia 2 tomos hoje':'')+'</p><ul>'+MAGIAS.map((m,i)=>{const ok=magia.sabe(i);return linha(ok?m.nome:'???',ok?m.desc+' · '+magia.custoDe(m)+' mana · tecla '+(i+1):'livro ainda não encontrado',ok?bt('magia',i,i===J.magia?'Escolhida':'Usar',magia.selada()):'')}).join('')+'</ul>';
+ const ico=x=>'<span class="ico">'+svg(x)+'</span>';
+ if(aba==='magias')return'<p class="rotulo">Magias se aprendem achando livros'+(magia.selada()?' · SELADAS: leia 2 tomos hoje':'')+'</p><ul>'+MAGIAS.map((m,i)=>{const ok=magia.sabe(i);return linha(ico(m.ic)+(ok?m.nome:'???'),ok?m.desc+' · '+magia.custoDe(m)+' mana · tecla '+(i+1):'livro ainda não encontrado',ok?bt('magia',i,i===J.magia?'Escolhida':'Usar',magia.selada()):'')}).join('')+'</ul>';
  const d=J.arma!=='maos'?J.arma:null,e=magia.esquerda(),luz=J.luz==='lanterna'?'Lanterna':'Lampião';
- return'<p class="rotulo">Uma arma por mão · para pegar outra, uma fica no chão</p><ul>'+linha('Mão direita: '+(d?ARMAS[d].nome:'vazia'),d?ARMAS[d].desc:'procure uma arma',d?bt('largar',d,'Largar'):'')
-  +linha('Mão esquerda: '+(!J.apagada?luz:e?ARMAS[e].nome:'vazia'),!J.apagada&&e?ARMAS[e].nome+' no cinto enquanto a luz está acesa':e?ARMAS[e].desc:'livre',(e?bt('trocar','','Trocar de mão')+bt('largar',e,'Largar'):''))
+ return'<p class="rotulo">Uma arma por mão · para pegar outra, uma fica no chão</p><ul>'+linha(ico(ARMAS[d||'maos'].ic)+'Mão direita: '+(d?ARMAS[d].nome:'vazia'),d?ARMAS[d].desc:'procure uma arma',d?bt('largar',d,'Largar'):'')
+  +linha(ico(ARMAS[e||'maos'].ic)+'Mão esquerda: '+(!J.apagada?luz:e?ARMAS[e].nome:'vazia'),!J.apagada&&e?ARMAS[e].nome+' no cinto enquanto a luz está acesa':e?ARMAS[e].desc:'livre',(e?bt('trocar','','Trocar de mão')+bt('largar',e,'Largar'):''))
   +linha(luz,J.apagada?'guardada':'em mãos',bt('luz','',J.apagada?'Pegar':'Guardar')+bt('tipoluz','','Trocar tipo'))
-  +linha('Poções: '+J.pocoes,'vida e mana',bt('beber','','Beber',J.pocoes<=0))
+  +linha(ico(IC_POCAO)+'Poções: '+J.pocoes,'vida e mana',bt('beber','','Beber',J.pocoes<=0))
   +linha('Almas','capturadas, ordens, evolução e fusão',bt('almas','','Abrir'))+'</ul>'}
 function mexer(o,v){if(o==='largar')magia.largarArma(v);else if(o==='trocar'){J.modo='arma';magia.trocar()}else if(o==='luz')alternarLampiao();else if(o==='tipoluz')trocarLuz();else if(o==='beber')magia.beber();else if(o==='magia'){magia.escolher(+v);pintar()}else if(o==='almas')setTimeout(()=>{ir('livro');pintar()},0);salvar()}
 function trocarVisao(){if(primeira){primeira=false;J.lado=1;aviso('Câmera no ombro direito',1.4)}else if((J.lado||1)>0){J.lado=-1;aviso('Câmera no ombro esquerdo',1.4)}else{J.lado=1;primeira=true;aviso('Primeira pessoa',1.4)}guardar.gravar('disgraca.primeira',primeira)}
