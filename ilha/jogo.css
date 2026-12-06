@@ -522,3 +522,15 @@ body:has(.tela:not([hidden])) #jornada,body:has(#hud[hidden]) #jornada,body:has(
 #bilhete small{display:block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#c8a878;padding-bottom:7px;margin-bottom:9px;border-bottom:1px solid #c8a87855}
 #bilhete p{margin:0;font-size:15px;line-height:1.55;font-style:italic}
 #bilhete i{display:block;margin-top:9px;font-size:10px;letter-spacing:.2em;opacity:.45;font-style:normal;text-transform:uppercase}
+
+/* uma só fonte em todo o jogo (a do Vida/Mana/Vigor) e menus só de palavras: sem caixas nem quadrados */
+*,*::before,*::after{font-family:var(--fonte)!important}
+.tela h2,.folha h2,.caixa h2,#pausa>h2,#cine h2,#conquista b{font-weight:600!important;letter-spacing:.18em!important;text-transform:uppercase}
+.tela button:not(.casa),.folha button,.caixa button,.lista button,#pausa button,#loja button,#livro button,#feitos button,#missoes button,#herois button,a.botao,
+.tela .oferta,#loja .oferta,#lgrade>*,.tela select{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;outline:0;text-transform:uppercase;letter-spacing:.2em;color:#e4dcf6;padding:10px 12px;cursor:pointer;transition:color .2s,text-shadow .2s}
+.tela button:not(.casa):hover,.folha button:hover,.caixa button:hover,.lista button:hover,#pausa button:hover,#loja button:hover,#livro button:hover,#feitos button:hover,#missoes button:hover,#herois button:hover,a.botao:hover,.tela .oferta:hover,#lgrade>*:hover{color:#fff;text-shadow:0 0 14px rgba(190,160,255,.8);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.tela button:disabled,.folha button:disabled,.caixa button:disabled{opacity:.35;cursor:default;text-decoration:none}
+.tela input,.tela textarea,#nomeHeroi{background:transparent!important;border:0!important;border-bottom:1px solid rgba(220,205,255,.3)!important;border-radius:0!important}
+kbd{background:transparent!important;border:0!important;padding:0 .3em;color:#cdb8ff;font-weight:700}
+.botao,.botao.principal,#titulo nav #retomar,.tela#pausa>#continuar,.botao:hover,.botao:focus-visible{background:transparent!important;border:0!important;box-shadow:none!important}
+#titulo nav #retomar,.tela#pausa>#continuar{color:#fff;font-weight:700}

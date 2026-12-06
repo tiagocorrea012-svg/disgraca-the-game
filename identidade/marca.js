@@ -38,10 +38,10 @@
   galho(y,0,[esq+16,112],3.6,120,6,1);galho(y,0,[dir-16,112],-.46,120,6,1);
   x.shadowColor='rgba(150,130,255,.75)';x.shadowBlur=16;x.drawImage(t,0,0);x.shadowBlur=3;x.shadowColor='rgba(0,0,0,.8)';x.drawImage(t,0,0);
   // subtítulo e símbolo
-  x.shadowColor='rgba(150,130,255,.8)';x.shadowBlur=10;x.fillStyle='#e8ecf8';x.font='500 46px Cinzel, "Times New Roman", serif';x.textAlign='left';
+  x.shadowColor='rgba(150,130,255,.8)';x.shadowBlur=10;x.fillStyle='#e8ecf8';x.font='500 46px "Barlow Semi Condensed", "Segoe UI", sans-serif';x.textAlign='left';
   const letras=[...SUB],esp=19,ws=letras.reduce((s,l)=>s+x.measureText(l).width+esp,-esp);let sx=(W-ws)/2;const sy=392;for(const l of letras){x.fillText(l,sx,sy);sx+=x.measureText(l).width+esp}
   for(const s of[-1,1]){const ix=W/2+s*(ws/2+34);const g=x.createLinearGradient(ix,0,ix+s*190,0);g.addColorStop(0,'#e8ecf8');g.addColorStop(1,'rgba(232,236,248,0)');x.fillStyle=g;x.fillRect(Math.min(ix,ix+s*190),sy-17,190,3)}
-  simbolo(x,W/2,442,1.2);return c.toDataURL('image/png')}
+  return c.toDataURL('image/png')}
  // floresta morta com névoa e círculo de runas, atrás do menu
  function floresta(){const W=1600,H=900,[c,x]=tela(W,H);semente=23;x.lineCap='round';
   const camada=(n,cor,l0,l1,centro)=>{x.strokeStyle=cor;for(let i=0;i<n;i++){const lado=i%2?1:-1,px=W/2+lado*R(centro,W/2+40),w=R(l0,l1);galho(x,0,[px,H*R(.8,.94)],-1.5708+R(-.06,.06),H*R(.85,1.15),w,2)}};
