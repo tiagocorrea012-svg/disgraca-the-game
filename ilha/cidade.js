@@ -70,6 +70,10 @@ function erguer(scene,prop,obstaculos,def){const{x,z,ry,w,d,tipo}=def,andares=ti
  const cor=def.cor,trim=MAD2,w2=w/2,d2=d/2;
  const bloco=(u,v,r,andar,extra)=>{const p=mundo(u,v),o=Object.assign({x:p.x,z:p.z,r:r*E_,andar,base:y},extra);obstaculos.push(o);return o};
  const linha=(u0,v0,u1,v1,r=.2,andar,extra)=>{const L=Math.hypot(u1-u0,v1-v0),n=Math.max(1,Math.ceil(L/.34));for(let i=0;i<=n;i++)bloco(u0+(u1-u0)*i/n,v0+(v1-v0)*i/n,r,andar,Object.assign({parede:true},extra))};
+ // degraus na porta quando a casa está acima do chão da frente
+ {const q=mundo(0,d/2+1.1),queda=y+.07*E_-altura(q.x,q.z);if(queda>.2){const L=Math.max(1.1,Math.min(3.2,queda*1.9))/E_,p=mundo(0,d/2+L),pe=altura(p.x,p.z),alt=(y+.07*E_-pe)/E_,n=Math.max(2,Math.ceil(alt*E_/.2));c.frente={L,larg:2.2,pe};
+  for(let i=0;i<n;i++){const topo=.07-alt*(i+.5)/n,m=caixa(g,2.2,.14,L/n+.03,i%2?0x6a4a32:0x7a5640,0,topo-.07,d/2+(i+.5)*L/n);caixa(g,1.9,.7,.12,0x4a342a,0,topo-.48,d/2+(i+.5)*L/n)}
+  for(const s of[-1.18,1.18]){caixa(g,.12,.95,.12,0x3a2a20,s,.45,d/2+.12);caixa(g,.12,.95+alt,.12,0x3a2a20,s,.45-alt*.5-.1,d/2+L-.08);caixa(g,.08,.08,Math.hypot(L,alt),0x4a342a,s,.88-alt/2,d/2+L/2).rotation.x=Math.atan2(alt,L)}}}
  // reserva o terreno para nada nascer dentro
  obstaculos.push({x,z,r:Math.hypot(w2,d2)*E_+.6,off:true});
  caixa(g,w+.2,1.1,d+.2,0x5e4c46,0,-.5,0);caixa(g,w,.1,d,tipo==='lanchonete'?0x3a343c:0x7a5640,0,.01,0);if(tipo!=='lanchonete')for(let i=-w2+.45;i<w2;i+=.45)caixa(g,.02,.01,d-.1,MAD2,i,.065,0).castShadow=false;
@@ -188,7 +192,9 @@ function criarCasasVivas(scene,obstaculos){
  const nivel=(c,p)=>c.andares>1&&p.y!==undefined&&p.y-c.y>1.5*c.s?1:0;
  const abrigado=p=>{const c=dentro(p);return c&&!c.aberta?c:null};
  // altura do chão dentro de uma casa: o mais alto que se alcança com um passo
- function piso(x,z,y){const c=dentro({x,z});if(!c)return null;let h=c.y+.07*c.s;const e=c.escada;if(!e)return h;const l=local(c,{x,z}),ate=(y===undefined?c.y:y)+.55,naEscada=l.u>e.uS-.1&&l.v<e.v0&&l.v>e.v1;
+ // escada da frente: quando o piso fica acima do terreno, sobe-se por ela
+ function naFrente(x,z){for(const c of CASAS){const r=c.frente;if(!r||Math.abs(x-c.x)>16||Math.abs(z-c.z)>16)continue;const l=local(c,{x,z});if(Math.abs(l.u)<r.larg/2&&l.v>=c.d/2-.12&&l.v<c.d/2+r.L){const t=Math.max(0,(l.v-c.d/2)/r.L),topo=c.y+.07*c.s;return Math.max(altura(x,z),topo-(topo-r.pe)*t)}}return null}
+ function piso(x,z,y){const c=dentro({x,z});if(!c)return naFrente(x,z);let h=c.y+.07*c.s;const e=c.escada;if(!e)return h;const l=local(c,{x,z}),ate=(y===undefined?c.y:y)+.55,naEscada=l.u>e.uS-.1&&l.v<e.v0&&l.v>e.v1;
   if(naEscada){const r=c.y+(.07+ANDAR*(e.v0-l.v)/(e.v0-e.v1))*c.s;if(r<=ate)h=Math.max(h,r)}else{const s=c.y+(ANDAR+.07)*c.s;if(s<=ate)h=s}return h}
  // para onde uma criatura deve andar agora para chegar até q, contornando paredes, porta e escada
  function rumo(p,q){const a=dentro(p),b=dentro(q);if(a&&a===b){if(!a.escada)return q;const e=a.escada,l=local(a,p),meio=l.u>e.uS-.1&&l.v<e.v0&&l.v>e.v1,la=nivel(a,p),lb=nivel(a,q),pe=a.mundo(e.um,e.v0+.65),topo=a.mundo(e.um,e.v1-.65);

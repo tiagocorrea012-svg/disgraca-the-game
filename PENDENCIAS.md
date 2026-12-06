@@ -89,3 +89,9 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 ## Revisão de modelos 3D (primeira passada)
 - Refeitos: facão, faca, machado, revólver, escopeta, rifle, bazuca, tocha, cruz, barraca e arco.
 - Falta revisar em imagem: interiores das casas e do hotel, fauna, moto e cenários grandes montados no mapa. Vitrine: testes/vitrine.js.
+
+## Chão, IA e mapa velho
+- Cabanas em terreno inclinado ganharam escada com corrimão até a porta (antes o piso ficava até 1,27 m acima do chão).
+- Inimigos: contornam obstáculos, cercam pelos lados, lembram onde viram o jogador e vasculham, ouvem tiros (besta é silenciosa) e voltam ao posto.
+- Mapa em pergaminho rasgado e queimado, com manchas, anotações e sangue. Pausa em grade compacta.
+- Falta: capelinhas e sítios em terreno inclinado; testar online em dois aparelhos; testes/jogo.js falha "mapa igual" na primeira carga depois de mudar o mapa.

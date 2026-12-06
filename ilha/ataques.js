@@ -65,7 +65,7 @@ function criarAtaques(ctx){const{scene,heroi,J,casas,aplicar,andar,perseguir,enc
   if(casas.separa(e.h.position,q))return[perseguir(e,q,vm,dt),vm>2.9?1:0];
   e.manobra=(e.manobra===undefined?R(1,3.5):e.manobra)-dt;
   if(e.manobra<=0){const pode=(MANOBRAS[e.tipo]||[]).filter(m=>ad>=m[0]&&ad<m[1]);if(pode.length){const m=pode[Math.random()*pode.length|0];e.manobra=R(m[2],m[3])*folego(e);if(m[4](e,a)!==false)return[0,0]}else e.manobra=.35}
-  if(ad>(e.b.e.alcance||1.75))return[perseguir(e,q,vm,dt),vm>2.9?1:0];
+  if(ad>(e.b.e.alcance||1.75)){let alvo=q;if(ad>3.2&&ad<14){const p=e.h.position,l=e.flanco||(e.flanco=R(-1,1)||.5),k=l*Math.min(3.2,(ad-3)*.55);alvo={x:q.x-(q.z-p.z)/ad*k,z:q.z+(q.x-p.x)/ad*k,y:q.y}}return[perseguir(e,alvo,vm,dt),vm>2.9?1:0]}
   encarar(e,q,dt);if(e.recarga<=0){e.recarga=(e.b.e.golpe==='marreta'||e.b.e.golpe==='machado'?2.4:e.b.e.alcance?2.2:1.7)*folego(e);investir(e,a)}return[0,0]}
  // sem presa: a bruxa choraminga baixinho para quem chega perto, e volta a chorar do começo depois de um tempo
  function ocioso(e,d,dt){if(e.tipo!=='bruxa')return;e.sossego=(e.sossego||0)+dt;if(e.sossego>7){e.chorou=false;e.lamento=0;e.ferida=false}e.dePe=!e.chorou&&d<24?.12:0}
