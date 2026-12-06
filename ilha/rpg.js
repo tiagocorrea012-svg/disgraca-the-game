@@ -27,7 +27,7 @@ function criarRPG(ctx){
   J.almaDano=1+A('dominacao')*.03;
   J.regenMana=1+A('espirito')*.02}
  function investir(k){if(!ATRIBUTOS[k]||R_.pontos<1||A(k)>=B.maxAtributo)return;R_.atr[k]++;R_.pontos--;aplicarAtributos();if(k==='vitalidade')J.vida+=8;som.tocar('clique',.8);ctx.pintar();pintar();ctx.salvar()}
- function subiuNivel(){R_.pontos+=B.pontosPorNivel;registrar('Nível '+J.nivel+' alcançado');setTimeout(()=>ctx.aviso('+'+B.pontosPorNivel+' pontos de atributo · '+(window.TOQUE?'abra o grimório':'tecla O'),3),3100)}
+ function subiuNivel(){R_.pontos+=B.pontosPorNivel;registrar('Aura desperta: '+AURAS[J.nivel-1][0]);setTimeout(()=>ctx.aviso('+'+B.pontosPorNivel+' pontos de atributo · '+(window.TOQUE?'abra o grimório':'tecla O'),3),3100)}
 
  // ---------- salvamento ----------
  const salvar=()=>({dias:R_.dias,pontos:R_.pontos,atr:Object.assign({},R_.atr),mat:Object.assign({},R_.mat),corr:Math.round(R_.corr*10)/10,best:R_.best,log:R_.log.slice(0,20),lua:R_.lua});
@@ -152,7 +152,7 @@ function criarRPG(ctx){
  const pct=v=>Math.round(v*100)+'%';
  function pintar(){const rol=$('#mcorpo').scrollTop;aplicarAtributos();
   tela.querySelector('nav').innerHTML=ABAS.map(([k,n])=>`<button class="botao ${aba===k?'on':''}" data-aba="${k}">${n}${k==='atributos'&&R_.pontos?' ('+R_.pontos+')':''}</button>`).join('');
-  $('#mresumo').textContent=R_.dias+(R_.dias>1?' dias':' dia')+' na ilha · '+J.ouro+' de ouro · nível '+J.nivel+' · corrupção '+Math.round(R_.corr)+'%';
+  $('#mresumo').textContent=R_.dias+(R_.dias>1?' dias':' dia')+' na ilha · '+J.ouro+' de ouro · aura '+AURAS[rankAura(J.aura||0)][0]+' · corrupção '+Math.round(R_.corr)+'%';
   let h='';
   if(aba==='equip')aba='maos';
   if(aba==='maos')h=ctx.bolsa().html();else if(aba==='magias')h=ctx.inventario(aba);

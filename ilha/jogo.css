@@ -412,3 +412,17 @@ body.cinema #hud,body.cinema #barra,body.cinema #dica,body.cinema #aviso,body.ci
 #cine .pontos b::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:16px;background:rgba(190,165,255,.7)}
 #cine.on .pontos b{opacity:1}
 #cine.fim{opacity:0;transition:opacity .85s}
+
+/* conquistas */
+#conquista{position:fixed;left:50%;top:7vh;z-index:58;transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:.5s;text-align:center;padding:9px 22px;background:rgba(18,10,36,.9);border:1px solid rgba(255,208,102,.7);color:#fff}
+#conquista.on{opacity:1;transform:translate(-50%,0)}
+#conquista small{display:block;font:500 10px var(--fonte);letter-spacing:.2em;text-transform:uppercase;color:#ffd066}
+#conquista b{font-family:var(--titulo);font-weight:400;font-size:24px}
+#feitos{z-index:20;background:#07040f!important}
+#feitos[hidden]{display:none}
+#feitos .folha{width:min(720px,94vw);max-height:88vh;overflow:auto;padding:4px}
+#feitos ul{list-style:none;margin:12px 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;text-align:left}
+#feitos li{padding:9px 12px;border:1px solid rgba(180,150,255,.2);opacity:.45}
+#feitos li.feita{opacity:1;border-color:#ffd066;background:rgba(255,208,102,.08)}
+#feitos li b{display:block;font:600 13px var(--fonte)}
+#feitos li span{font-size:12px;opacity:.8}

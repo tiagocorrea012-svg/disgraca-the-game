@@ -59,7 +59,7 @@ const ATRIBUTOS={
  dominacao:['Dominação','captura melhor e almas mais fortes'],
  espirito:['Espírito','resiste à corrupção e recupera mana']};
 const BALANCO={
- pontosPorNivel:3,maxAtributo:40,
+ pontosPorNivel:5,maxAtributo:40,
  // a cada quantos dias as criaturas ganham um nível
  diasPorNivel:2,
  // criaturas que passam a caçar à noite em cada dia sobrevivido

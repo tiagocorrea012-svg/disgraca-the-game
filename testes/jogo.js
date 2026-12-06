@@ -70,6 +70,8 @@
   J.adm=true;j.heroi.position.x+=14;passa(80);const dc=Math.hypot(c.g.position.x-j.heroi.position.x,c.g.position.z-j.heroi.position.z);diz(dc<6,'cão acompanha',dc.toFixed(1)+' m');}
   // placas: a cena aérea abre, mostra pontos só na primeira visita e devolve a câmera
   {j.ir('jogo');J.visto=[];const p=j.mapa.placas.find(q=>q.nome==='cemiterio');j.heroi.position.set(p.x+.6,altura(p.x,p.z),p.z+.6);passa(2);const abriu=j.mapa.usar()&&j.cinema.ativo,n=j.cinema.marcas;passa(60);j.cinema.pular();j.cinema.iniciar('cemiterio');const n2=j.cinema.marcas;passa(240);diz(abriu&&n>=2&&n2===0&&!j.cinema.ativo,'placa abre a cena aérea',n+' pontos, depois '+n2);}
+  // aura no lugar de nível, mais forte à noite, e conquistas
+  {const de=forcaDaAura(900,false,3),noi=forcaDaAura(900,true,3);diz(de>1&&noi>de,'aura fortalece mais à noite',de.toFixed(2)+' / '+noi.toFixed(2));J.adm=false;J.feitos=[];J.abates=1;J.cao=true;const n=j.conquistas.conferir();j.conquistas.abrir();diz(n>=2&&document.querySelectorAll('#feitos li.feita').length===J.feitos.length,'conquistas registradas',J.feitos.length);document.getElementById('feitos').hidden=true;J.adm=true}
   // save ilegível vai para uma cópia
   const guardado=localStorage['disgraca.teste'];localStorage['disgraca.teste']='{quebrado';diz(guardar.ler('disgraca.teste',7)===7&&localStorage['disgraca.teste.corrompido']==='{quebrado','save ilegível é preservado');localStorage.removeItem('disgraca.teste');localStorage.removeItem('disgraca.teste.corrompido');
  }catch(e){diz(false,'exceção',e.stack.slice(0,400))}
