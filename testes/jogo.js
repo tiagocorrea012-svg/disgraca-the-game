@@ -5,7 +5,7 @@
 (async()=>{const j=window.jogo,J=j.J,r=[],erros=[];const ouvir=e=>erros.push(e.message);addEventListener('error',ouvir);
  const diz=(ok,t,extra)=>r.push((ok?'ok    ':'FALHA ')+t+(extra!==undefined?' · '+extra:''));
  const passa=(n,dt=.05)=>{for(let i=0;i<n;i++)j.atualizar(dt)};
- try{j.congelar();if(!J.comecou){J.id=null;j.comecar()}j.ir('jogo');J.chegada=0;if(!J.adm)j.administrar();passa(100);
+ try{j.congelar();if(!J.comecou){J.id=null;j.comecar()}j.ir('jogo');J.chegada=0;if(!J.adm)j.administrar();j.acordarTudo();passa(100);
   diz(j.selvagens.every(e=>Number.isFinite(e.h.position.x+e.h.position.y+e.h.position.z)),'criaturas em posições válidas',j.selvagens.length);
   for(let m=0;m<MAGIAS.length;m++){j.magia.escolher(m);j.magia.lancar();passa(30)}diz(true,MAGIAS.length+' magias lançadas');
   // chefes: a vida multiplicada precisa continuar depois dos primeiros quadros

@@ -426,3 +426,43 @@ body.cinema #hud,body.cinema #barra,body.cinema #dica,body.cinema #aviso,body.ci
 #feitos li.feita{opacity:1;border-color:#ffd066;background:rgba(255,208,102,.08)}
 #feitos li b{display:block;font:600 13px var(--fonte)}
 #feitos li span{font-size:12px;opacity:.8}
+
+/* objetivo da jornada: uma linha discreta */
+#jornada{position:fixed;left:50%;top:5.5vh;z-index:9;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .9s,transform .9s;text-align:center;text-shadow:0 2px 10px #000,0 0 3px #000}
+#jornada.on{opacity:.92;transform:translate(-50%,0)}
+#jornada small{display:block;font:500 10px var(--fonte);letter-spacing:.3em;text-transform:uppercase;color:#9ff4ff;opacity:.8;margin-bottom:3px}
+#jornada b{font:500 clamp(14px,1.9vw,19px) var(--fonte);letter-spacing:.04em;color:#f4efff}
+body.cinema #jornada{visibility:hidden}
+
+/* ===== Acabamento premium e limpo (menus e celular) ===== */
+.botao,.botao.fraco{clip-path:none!important;border-radius:3px;font:600 12px var(--fonte);letter-spacing:.22em;text-transform:uppercase;color:#ece8f6;background:rgba(22,14,42,.62);border:1px solid rgba(200,175,255,.28);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 8px 24px -14px #000;backdrop-filter:blur(6px);transform:none!important;transition:background .25s,border-color .25s,color .25s,box-shadow .25s}
+.botao:hover,.botao:focus-visible,.botao.fraco:hover,.botao.fraco:focus-visible{background:rgba(120,84,200,.32);border-color:rgba(225,205,255,.7);color:#fff;letter-spacing:.22em;box-shadow:0 0 0 1px rgba(200,170,255,.25),0 10px 28px -14px #7a52d8;filter:none;text-shadow:none}
+.botao.fraco{font-size:11px;color:#bdb0e0;background:rgba(18,11,34,.5)}
+.botao.principal,#titulo nav #retomar,.tela#pausa>#continuar{background:linear-gradient(180deg,rgba(150,108,230,.55),rgba(84,52,150,.55));border-color:rgba(228,210,255,.6);color:#fff}
+.botao.principal:hover,#titulo nav #retomar:hover,.tela#pausa>#continuar:hover{background:linear-gradient(180deg,rgba(176,134,250,.7),rgba(104,68,180,.7))}
+#quem .botao.on,#qualidade .botao.on{background:rgba(217,200,255,.9);color:#160c2c;border-color:#fff}
+.botao[disabled]{opacity:.35}
+/* pausa: cartão central, grade de duas colunas, nada de pontas */
+#pausa:not([hidden]){grid-template-columns:repeat(2,minmax(0,170px));gap:10px;padding:28px 16px;background:radial-gradient(ellipse at center,rgba(20,12,40,.9),rgba(6,3,14,.96))}
+.tela#pausa>.botao{padding:13px 10px;font-size:11px;letter-spacing:.16em}
+.tela#pausa>#continuar{width:min(352px,100%);padding:16px;font-size:13px;letter-spacing:.26em}
+.tela#pausa>#sair{width:min(352px,100%);color:#e8a8a8;border-color:rgba(230,140,140,.3)}
+#pausa>h2,.tela h2,.folha h2,.caixa h2{font-family:var(--titulo);font-weight:400;letter-spacing:.04em;text-align:center}
+.folha,.caixa,.lateral aside,.lista{border-radius:6px;clip-path:none!important;border:1px solid rgba(200,175,255,.22);background:rgba(14,9,28,.9);box-shadow:0 24px 60px -20px #000}
+.tela.sobre input,#nomeHeroi{border-radius:3px;border:1px solid rgba(200,175,255,.3);background:rgba(10,6,22,.85);text-align:center}
+/* leitura: texto de interface sempre em sans legível; serifa decorativa só em títulos */
+body,.tela p,.tela li,.tela span,.tela label,#hud,#dica,#aviso,.casa,kbd,button,input{font-family:var(--fonte)}
+kbd{clip-path:none;border-radius:3px}
+/* celular: mais parecido com o PC (HUD legível, sem encolher a fonte) */
+.toque #hud{font-size:13px}
+.toque .botao{font-size:12px;padding:12px 16px}
+.toque #pausa:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 14px;max-width:420px;margin-inline:auto}
+.toque #aviso,.toque #dica{font-size:14px;letter-spacing:.02em;text-shadow:0 2px 8px #000}
+.toque #jornada{top:3.5vh}
+#pausa>h2,.tela h2,.folha h2,.caixa h2{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(18px,2.2vw,26px)}
+@media(max-height:520px){
+ #pausa:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));max-width:640px;padding:14px 12px;gap:7px}
+ .tela#pausa>.botao{padding:9px 6px;font-size:10px;letter-spacing:.12em}
+ .tela#pausa>#continuar,.tela#pausa>#sair{width:min(340px,100%);padding:11px}
+ #pausa>h2{margin:0 0 2px}
+}

@@ -1,6 +1,6 @@
 'use strict';
-// Relógio da ilha: o dia (06h às 18h) passa em 4 minutos e a noite, mais longa, em 8.
-const DURA={dia:240,noite:480};
+// Relógio da ilha: o dia (06h às 18h) passa em 5 minutos e a noite em 3,5.
+const DURA={dia:300,noite:210};
 function criarTempo({scene,aviso,persistir}){
  const salvo=persistir&&guardar.ler('disgraca.hora',null);
  let h=salvo&&Number.isFinite(salvo.h)?((salvo.h%24)+24)%24:20,dia=salvo&&salvo.dia>0?salvo.dia|0:1,gravar=0,htmlR='';
@@ -16,5 +16,5 @@ function criarTempo({scene,aviso,persistir}){
  // o anfitrião manda a hora; os convidados acertam o relógio por ela
  function acertar(nh,nd){if(!Number.isFinite(nh))return;const antes=h;h=((nh%24)+24)%24;if(Number.isFinite(nd))dia=Math.max(1,nd|0);if(h-antes>0&&h-antes<1)avisar(antes);scene.userData.dia=luzDoDia(h)}
  scene.userData.dia=luzDoDia(h);pintar();
- return{atualizar,acertar,avancar(horas=3){passar(horas);scene.userData.dia=luzDoDia(h);pintar();aviso('Relógio adiantado',1.5)},
+ return{reiniciar(){h=7;dia=1;scene.userData.dia=luzDoDia(h);pintar()},atualizar,acertar,avancar(horas=3){passar(horas);scene.userData.dia=luzDoDia(h);pintar();aviso('Relógio adiantado',1.5)},
   paraRede:()=>[Math.round(h*100)/100,dia],get hora(){return h},get dia(){return dia},get claridade(){return scene.userData.dia}}}

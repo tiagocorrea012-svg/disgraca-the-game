@@ -123,3 +123,11 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Online (dois jogadores) não retestado; versões antigas e novas não se misturam (mapa mudou).
 - Caminhar pelas ruas novas jogando; trilha do norte encosta nas casas da Rua do Alto.
 - Mais lore e animações de história; conquistas com recompensas; cão no online.
+
+## Rodada de 05/12 (parte 2): começo tranquilo e jornada
+- Dia dura 5 min e a noite 3,5 min; personagem novo acorda às 07:00 do dia 1, com ~100 s de calmaria.
+- Grupos de criaturas nascem dormindo e só acordam entre 42 e 105 m do jogador, limitados por dias/aura; 40% dos grupos viram criatura isolada.
+- Jornada guiada (ilha/jornada.js): fogo-fátuo segue a estrada até Pouso das Almas → arma → matar uma criatura isolada → capela. Saves antigos pulam a jornada.
+- Fontes: a URL do Google Fonts tinha `family=family=` (HTTP 400), então nenhuma fonte carregava e o celular caía no `cursive`. Corrigido em identidade/tema.css.
+- Menus: botões facetados trocados por vidro fosco com fio fino; pausa compacta no celular em paisagem.
+- Falta conferir: online (sala com jornada/cão), sensação real de jogo no celular, ritmo do dia/noite jogando de verdade.

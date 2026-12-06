@@ -1,6 +1,6 @@
 /* Identidade Horror Story / História de Terror: floresta morta, névoa violeta, letras de prata com espinhos */
-@import url('https://fonts.googleapis.com/css2?family=family=Jolly+Lodger&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Cinzel:wght@500;600;800&display=swap');
-:root{color-scheme:dark;--noite:#0a0714;--osso:#ece8f6;--nevoa:#9a8fbc;--magia:#b48cff;--sangue:#a3262c;--vigor:#6f9468;--linha:rgba(180,140,255,.26);--painel:rgba(14,9,28,.86);--fonte:"Barlow Semi Condensed","Segoe UI",sans-serif;--titulo:"Jolly Lodger","Chiller",cursive;--brasa:#ff9a3c}
+@import url('https://fonts.googleapis.com/css2?family=Jolly+Lodger&family=Barlow+Semi+Condensed:wght@400;500;600;700&family=Cinzel:wght@500;600;800&display=swap');
+:root{color-scheme:dark;--noite:#0a0714;--osso:#ece8f6;--nevoa:#9a8fbc;--magia:#b48cff;--sangue:#a3262c;--vigor:#6f9468;--linha:rgba(180,140,255,.26);--painel:rgba(14,9,28,.86);--fonte:"Barlow Semi Condensed","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--titulo:"Jolly Lodger","Chiller",Georgia,"Times New Roman",serif;--brasa:#ff9a3c}
 body{background:var(--noite);color:var(--osso);font-family:var(--fonte)}
 .painel{background:var(--painel);border:1px solid var(--linha)}
 .rotulo{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--nevoa)}
