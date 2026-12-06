@@ -44,9 +44,13 @@ function criarCinema(ctx){const{scene,camera,heroi,J,casas,mundo}=ctx,DURA=11;
  tela.addEventListener('pointerdown',pular);
  // chamado no fim de cada quadro: toma a câmera enquanto a cena durar
  const fila=[];function evento(id){if(!CENAS_CIN[id]||(J.cenas||(J.cenas=[])).includes(id))return false;J.cenas.push(id);if(!iniciar(id))fila.push(id);return true}
- function quadro(t){if(!cena){if(fila.length)iniciar(fila.shift());return}if(cena.ini===undefined)cena.ini=t;cena.t=t-cena.ini;const{l}=cena,k=Math.min(1,cena.t/cena.dur),s=k*k*(3-2*k),ang=cena.de+s*1.9,raio=l.r*(1.4-.65*s)+7,alto=l.r*(.95-.45*s)+10;
+ // chegada a um lugar-chave pela primeira vez: a câmera sobe e mostra o lugar, como numa abertura de jogo
+ let _ch=0,auto=true;const CHAVES=['capela','pouso','ponte',...REGIOES.map(r=>r.id)];
+ function chegada(t){if(!auto||t<_ch)return;_ch=t+.6;if((J.etapa===undefined?99:J.etapa)<99||heroi.position.x>1000||J.bike||casas.dentro(heroi.position)||!ctx.seguro||!ctx.seguro())return;
+  for(const id of CHAVES){if((J.visto||[]).includes(id))continue;const l=lugar(id);if(l&&Math.hypot(heroi.position.x-l.x,heroi.position.z-l.z)<l.r*.75){iniciar(id);return}}}
+ function quadro(t){if(!cena){if(fila.length)iniciar(fila.shift());else chegada(t);return}if(cena.ini===undefined)cena.ini=t;cena.t=t-cena.ini;const{l}=cena,k=Math.min(1,cena.t/cena.dur),s=k*k*(3-2*k),ang=cena.de+s*1.9,raio=l.r*(1.4-.65*s)+7,alto=l.r*(.95-.45*s)+10;
   camera.position.set(l.x+Math.sin(ang)*raio,cena.y+alto,l.z+Math.cos(ang)*raio);camera.lookAt(l.x,cena.y+1.5,l.z);camera.updateMatrixWorld();
   const q=cena.q||{chunk:42,nuvens:170,grama:1};scene.userData.q=Object.assign({},q,{chunk:Math.max(q.chunk,l.r*2+55),nuvens:0});mundo.atualizar(t,0,{x:l.x,y:cena.y,z:l.z});scene.fog.density=.009;luar.intensity=.9*Math.min(1,cena.t/1.2);
   for(const m of cena.marcas){v.set(m.x,m.y,m.z).project(camera);const fora=v.z>1||Math.abs(v.x)>.95||Math.abs(v.y)>.72;m.e.style.left=(v.x+1)*50+'%';m.e.style.top=(1-v.y)*50+'%';m.e.style.visibility=fora?'hidden':''}
   tela.className=(cena.t>.05?'on ':'')+(cena.t>cena.dur-.9?'fim':'');if(cena.t>=cena.dur)terminar()}
- return{evento,iniciar,pular,terminar,quadro,get ativo(){return!!cena},get marcas(){return cena?cena.marcas.length:0}}}
+ return{evento,iniciar,pular,terminar,quadro,chegada,get auto(){return auto},set auto(v){auto=!!v},get ativo(){return!!cena},get marcas(){return cena?cena.marcas.length:0}}}

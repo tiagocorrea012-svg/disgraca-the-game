@@ -37,7 +37,7 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
   const descanso=vara(tip,[.02,.34,-.2],[.2,.02,-.26],.012,.012,0x34343e,4),chao=casas.piso(x,z,altura(x,z)+.6);
   const b={id:lista.length,g,tip,rt,rf,dir,guidao,coroa,pedais,descanso,x,z,ry,y:chao!==null?chao:altura(x,z),estado:'apoiada',ang:.13,va:0,lado:1,vel:0,giro:Math.random()*6,pedal:Math.random()*6,virar:0,inclina:0,k:0,dono:null,bateu:false};
   lista.push(b);desenhar(b);return b}
- function desenhar(b){b.g.position.set(b.x,b.y,b.z);b.g.rotation.y=b.ry;b.tip.rotation.z=b.estado==='montada'||b.estado==='remota'?b.inclina:b.ang*b.lado;
+ function desenhar(b){let by=b.y;if(b.estado!=='montada'&&b.estado!=='remota'){const sn=Math.sin(b.ry),cs=Math.cos(b.ry),deitada=b.estado==='caida'||b.estado==='caindo';for(const f of[-.9,0,.9])for(const l of deitada?[-.55,0,.55]:[0]){const px=b.x+sn*f+cs*l,pz=b.z+cs*f-sn*l;by=Math.max(by,solo(px,pz,b.y)+(deitada?.05:0))}}b.g.position.set(b.x,by,b.z);b.g.rotation.y=b.ry;b.tip.rotation.z=b.estado==='montada'||b.estado==='remota'?b.inclina:b.ang*b.lado;
   b.rt.rotation.x=b.rf.rotation.x=b.giro;b.dir.rotation.y=b.virar;b.coroa.rotation.x=b.pedal;for(const[p,braco]of b.pedais)p.rotation.x=-(b.pedal+braco.rotation.x);b.descanso.visible=b.estado==='apoiada'}
  const solo=(x,z,y)=>{const c=chaoDe(x,z,y);return Math.max(c,-.5)};
  // ---------- onde há bicicletas ----------

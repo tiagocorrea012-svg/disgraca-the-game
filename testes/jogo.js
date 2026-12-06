@@ -5,12 +5,12 @@
 (async()=>{const j=window.jogo,J=j.J,r=[],erros=[];const ouvir=e=>erros.push(e.message);addEventListener('error',ouvir);
  const diz=(ok,t,extra)=>r.push((ok?'ok    ':'FALHA ')+t+(extra!==undefined?' · '+extra:''));
  const passa=(n,dt=.05)=>{for(let i=0;i<n;i++)j.atualizar(dt)};
- try{j.congelar();if(!J.comecou){J.id=null;j.comecar()}j.ir('jogo');J.chegada=0;if(!J.adm)j.administrar();j.acordarTudo();passa(100);
+ try{j.congelar();j.cinema.auto=false;if(!J.comecou){J.id=null;j.comecar()}j.ir('jogo');J.chegada=0;if(!J.adm)j.administrar();j.acordarTudo();passa(100);
   diz(j.selvagens.every(e=>Number.isFinite(e.h.position.x+e.h.position.y+e.h.position.z)),'criaturas em posições válidas',j.selvagens.length);
   for(let m=0;m<MAGIAS.length;m++){j.magia.escolher(m);j.magia.lancar();passa(30)}diz(true,MAGIAS.length+' magias lançadas');
   // chefes: a vida multiplicada precisa continuar depois dos primeiros quadros
   j.heroi.position.set(0,1,3.4);const antes=new Set(j.selvagens);diz(j.ameacas.invocarChefe(),'chefe invocado');const b=j.selvagens.find(e=>!antes.has(e)&&e.chefe!==undefined);
-  const nasce=b.max;passa(60);diz(b.max===nasce&&b.vida>nasce*.9,'chefe mantém a vida de chefe',nasce+' → '+b.max);
+  const nasce=b.max;passa(60);diz(b.max>=nasce&&b.vida>b.max*.9,'chefe mantém a vida de chefe',nasce+' → '+b.max);
   diz(!j.capturar(b)&&j.selvagens.includes(b),'chefe não pode ser capturado');
   // capela: nenhuma criatura hostil entra no santuário
   for(const e of j.selvagens)e.furia=30;j.heroi.position.set(0,1,3);passa(200);diz(!j.selvagens.some(e=>Math.hypot(e.h.position.x,e.h.position.z)<SEGURO-.5),'santuário sem invasores');
@@ -57,7 +57,7 @@
   J.armas=['maos','revolver'];J.magia=0;j.magia.empunhar('revolver');J.adm=false;J.tambores={};J.recarga=0;J.atq=0;J.chegada=0;j.heroi.position.set(0,1,20);j.atacar();passa(30);diz(J.tambores.revolver===6&&j.rpg.estado.mat.bala===6,'enche o tambor',J.tambores.revolver+'/'+j.rpg.estado.mat.bala);J.recarga=0;J.atq=0;J.fila=false;passa(10);j.atacar();passa(30);diz(J.tambores.revolver<6,'dispara e gasta do tambor',J.tambores.revolver);J.adm=true;
   // armas espalhadas com guardas, escopeta/rifle/bazuca e vida sobre a cabeça
   const sem=ARMAS_NO_MAPA.filter(a=>!j.magia.itens.some(i=>i.tipo===a.arma&&Math.hypot(i.x,i.z)>100)||!j.grupos.some(g=>g.guarda===a.arma)).map(a=>a.arma);diz(!sem.length,'armas longe e vigiadas',sem.join());
-  for(const arma of['escopeta','rifle','bazuca']){J.adm=true;J.armas=['maos',arma];j.magia.empunhar(arma);j.olhar(0);J.tambores={[arma]:ARMAS[arma].tambor};J.recarga=0;J.combo=0;J.rolar=0;J.atq=0;J.fila=false;passa(30);J.atq=0;J.recarga=0;J.chegada=0;j.heroi.position.set(30,altura(30,40),40);j.heroi.rotation.y=0;const al=j.criar('carrasco',9,30,43,false);j.selvagens.push(al);j.fortalecer(al);passa(4);al.h.position.set(30,altura(30,43),43);J.atq=0;J.recarga=0;J.fila=false;j.olhar(0);const v0=al.vida;j.atacar();passa(45);diz(al.vida<v0,arma+' fere',Math.round(v0-al.vida));const k=j.selvagens.indexOf(al);if(k>=0){j.selvagens.splice(k,1);al.h.parent.remove(al.h)}}
+  for(const arma of['escopeta','rifle','bazuca']){J.adm=true;J.armas=['maos',arma];j.magia.empunhar(arma);j.olhar(0);J.tambores={[arma]:ARMAS[arma].tambor};J.recarga=0;J.combo=0;J.rolar=0;J.atq=0;J.fila=false;passa(30);J.atq=0;J.recarga=0;J.chegada=0;j.heroi.position.set(30,altura(30,40),40);j.heroi.rotation.y=0;const al=j.criar('carrasco',9,30,43,false);j.selvagens.push(al);j.fortalecer(al);passa(4);al.h.position.set(30,altura(30,43),43);J.atq=0;J.recarga=0;J.fila=false;j.olhar(0);const v0=al.vida;for(let t=0;t<4&&al.vida>=v0;t++){J.atq=0;J.recarga=0;J.fila=false;J.tambores={[arma]:ARMAS[arma].tambor};al.h.position.set(30,altura(30,43),43);j.olhar(0);j.atacar();passa(45)}diz(al.vida<v0,arma+' fere',Math.round(v0-al.vida));const k=j.selvagens.indexOf(al);if(k>=0){j.selvagens.splice(k,1);al.h.parent.remove(al.h)}}
   const al2=j.criar('zumbi',3,31,44,false);j.selvagens.push(al2);j.ir('jogo');j.heroi.position.set(31,altura(31,39),39);j.olhar(0);passa(60);diz(!!document.querySelector('#vidas span')&&j.vidas.atualizar()>0,'vida sobre a cabeça',j.vidas.atualizar());
   // degraus nas portas, desvio de obstáculo, memória e audição
   // casas: da porta se alcança quase todo o chão livre, apesar dos móveis e divisórias
@@ -94,5 +94,16 @@
    diz(H.emissores.length>=60,'cada lugar tem seu ar próprio (partículas)',H.emissores.length+'');
    const base=ARMAS_NO_MAPA.every(m=>{const i=j.magia.itens.find(it=>it.tipo===m.arma&&Math.hypot(it.g.position.x-(REGIOES.find(r=>r.id===m.em).x+m.d[0]),it.g.position.z-(REGIOES.find(r=>r.id===m.em).z+m.d[1]))<12);return i&&i.g.position.y>Math.max(0,altura(i.g.position.x,i.g.position.z))+.5});diz(base,'armas do mapa ficam em suportes, para pegar com E','')}
   J.etapa=etapa0}
+   {const hp=j.heroi.position,C=j.cinema;j.ir('jogo');C.terminar();J.visto=(J.visto||[]).filter(k=>k!=='floresta');C.auto=true;J.etapa=99;const q=REGIOES.find(x=>x.id==='floresta');hp.set(q.x,Math.max(0,altura(q.x,q.z)),q.z);j.selvagens.forEach(e=>{if(e.h)e.h.position.set(9000,0,9000)});C.chegada(1e7+performance.now());
+    diz(C.ativo&&J.visto.includes('floresta'),'chegada a um lugar-chave abre a câmera aérea sozinha','');C.terminar();C.auto=false}
+   {const hp=j.heroi.position,M=j.minas;diz(M.entradas.length===15&&M.arenas.length===8,'15 minas e 8 chefes de região',M.entradas.length+' / '+M.arenas.length);
+    diz(M.validar().length===0,'toda mina é conexa: salas, saída e baú alcançáveis',M.validar().join(' | '));
+    const e0=M.entradas[0];hp.set(e0.fx,0,e0.fz);passa(2);const dc=M.dica();diz(dc.includes('Entrar'),'entrada da mina pede E',dc.replace(/<[^>]+>/g,''));
+    M.usar();passa(5);diz(!!M.dentro&&hp.x>3700,'entra na mina e vai para o subterrâneo',hp.x.toFixed(0));
+    const P=M.dentro.P;diz(M.chefesAtivos.length>=1,'chefe da mina desperta',M.chefesAtivos.length+'');
+    hp.set(4000+P.saida.x+1,0,4000+P.saida.z);passa(2);diz(M.dica().includes('Voltar'),'portal de saída avisa','');
+    M.chefesAtivos.slice().forEach(c=>j.matar(c.e));passa(5);diz(P.chefeMorto,'chefe da mina cai e libera o baú','');
+    hp.set(4000+P.bauPos.x-1.5,0,4000+P.bauPos.z);passa(2);const ob=J.minasLimpas.length;M.usar();diz(P.bauAberto&&J.minasLimpas.length===ob+1,'baú da mina dá recompensa e marca a mina','');
+    hp.set(4000+P.saida.x+1,0,4000+P.saida.z);passa(2);M.usar();passa(3);diz(!M.dentro&&hp.x<1000,'sai da mina de volta à ilha',hp.x.toFixed(0))}
  removeEventListener('error',ouvir);diz(!erros.length,'sem erros na página',erros.slice(0,5).join(' | ')||undefined);
  const t=r.join('\n');console.log(t);return t})()

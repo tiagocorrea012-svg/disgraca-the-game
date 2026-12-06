@@ -5,7 +5,7 @@ const AURAS=[['Apagada',0,0x6a6a90],['Fagulha',120,0x8aa0ff],['Chama',380,0x9a70
 const rankAura=a=>{let r=0;while(r+1<AURAS.length&&a>=AURAS[r+1][1])r++;return r};
 const textoAura=a=>{const r=rankAura(a),p=AURAS[r+1];return AURAS[r][0]+(p?' · '+Math.floor(a)+'/'+p[1]:' · no auge')};
 // de dia a aura soma pouco; de noite ela cresce com as noites sobrevividas
-const forcaDaAura=(a,noite,dias)=>{const r=rankAura(a);return 1+r*.05+(noite?.06+r*.03+Math.min(15,dias||1)*.01:0)};
+const forcaDaAura=(a,noite,dias)=>{const r=rankAura(a);return 1+r*.1+(noite?.06+r*.03+Math.min(15,dias||1)*.01:0)};
 // saves antigos: o nível vira aura equivalente
 const auraDeNivel=(n,xp)=>{let s=xp||0;for(let i=1;i<(n||1);i++)s+=60+i*40;return s};
 

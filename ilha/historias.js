@@ -148,4 +148,5 @@ function criarHistorias(ctx){const{scene,heroi,casas,obstaculos,J}=ctx,notas=[],
   if(aberta){tempo-=dt;if(tempo<=0||Math.hypot(aberta.x-hp.x,aberta.z-hp.z)>3.6)fechar()}
   for(const n of notas){const d=Math.hypot(n.x-hp.x,n.z-hp.z);n.g.visible=d<46;if(n.luz&&!n.lido)n.luz.material.opacity=.32+Math.sin(performance.now()*.003+n.x)*.1}
   for(const e of emissores){const d=Math.hypot(e.x-hp.x,e.z-hp.z),v=d<e.rx+e.rz+44;if(v!==e.vis){e.vis=v;e.m.visible=v}if(v)atualizarEmissor(e,dt)}}
- return{atualizar,usar,dica,fechar,notas,emissores,get lidos(){return J.bilhetes.length},get aberta(){return aberta}}}
+ function mostrar(tit,txt){aberta={x:heroi.position.x,z:heroi.position.z};tempo=Math.max(7,txt.length*.085);cTit.textContent=tit;cTxt.textContent=txt;cartao.classList.add('on');som.tocar('abrir',.35)}
+ return{atualizar,usar,dica,fechar,mostrar,notas,emissores,get lidos(){return J.bilhetes.length},get aberta(){return aberta}}}

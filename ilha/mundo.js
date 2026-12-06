@@ -4,7 +4,7 @@ const CIANO=0x7fd4e0,RAIO=320,NUCLEO=145,SEGURO=14;
 // construções e cidade são desenhadas em medida de projeto e ampliadas para o tamanho do sobrevivente
 const ESCALA=1.42,cidX=x=>x*ESCALA,cidZ=z=>-56+(z+56)*ESCALA;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>k*k*(3-2*k);
-function assento(x,z,r){const q=Math.max(.45,(r||0)+.25);let h=altura(x,z);for(let a=0;a<6.28;a+=.785)h=Math.min(h,altura(x+Math.cos(a)*q,z+Math.sin(a)*q));return h-.12}
+function assento(x,z,r){const q=Math.max(.45,(r||0)+.25);const c=altura(x,z);let h=c;for(let a=0;a<6.28;a+=.785)h=Math.min(h,altura(x+Math.cos(a)*q,z+Math.sin(a)*q));return h+(c-h)*.7-.02}
 function altura(x,z){const d=Math.hypot(x,z);let h=1.1+Math.sin(x*.09)*Math.cos(z*.07)*1.1+Math.sin(x*.23+z*.17)*.35;
  h=1+(h-1)*clamp((d-SEGURO)/10,0,1);h=1+(h-1)*clamp(Math.max((Math.abs(x)-45.5)/9,(z<-56?-56-z-51:z+56-25.5)/9),0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
 
@@ -158,7 +158,7 @@ function construirMundo(scene){
  aura(scene,fonte.x,2.2,fonte.z,3,0x50f0c0,.45);aura(scene,0,4.3,-7.4,3,0xffd8b0,.12);aura(scene,atril.x,2.35,atril.z,2,0xffa858,.45);
  for(const z of[-6,-2,2,6])for(const x of[-5.5,5.5])aura(scene,x,3.2,z,2.2,0xe87c30,.22);
  for(const s of[-1,1])aura(scene,s*2.6,2.75,10.6,2.4,0xffa030,.5);
- const verdes=grama(scene,(x,z)=>!(Math.abs(x)<7.5&&Math.abs(z)<9.5)&&!(naCidade(x,z,-2)&&Math.random()<.93)&&!CASAS.some(c=>Math.hypot(c.x-x,c.z-z)<Math.hypot(c.w,c.d)*c.s/2+1)&&!(Math.abs(x+Math.sin(z*.12)*2.5)<1.5&&z>9));
+ const verdes=grama(scene,(x,z)=>!(Math.abs(x)<7.5&&Math.abs(z)<9.5)&&!(naCidade(x,z,-2)&&Math.random()<.93)&&!CASAS.some(c=>Math.hypot(c.x-x,c.z-z)<Math.hypot(c.w,c.d)*c.s/2+1)&&!(Math.abs(x+Math.sin(z*.12)*2.5)<3&&z>9&&z<104)&&!naTrilha(x,z,1.2)&&altura(x,z)>=.7&&(m=>m<=.45&&m>=-.5)(Math.sin(x*.17)*Math.sin(z*.13+x*.05)));
  const luzinhas=vagalumes(scene,55,0xa884ff,.12,18),poeira=vagalumes(scene,90,0x5a4a9c,.06,15),fauna=criarFauna(scene);
 
  // otimização: tudo que não se mexe vira poucas malhas
@@ -173,9 +173,10 @@ function construirMundo(scene){
 
  function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1},dia=scene.userData.dia||0,abrigo=(Math.abs(p.x)<6&&Math.abs(p.z)<8)||!!(scene.userData.dentro);
   telhadoCap.visible=!(Math.abs(p.x)<6.6&&Math.abs(p.z)<9.5);
-  scene.fog.density+=((abrigo?.056-.034*dia:.098-.052*dia)-scene.fog.density)*Math.min(1,dt*1.5);
+  scene.fog.density+=((abrigo?.056-.034*dia:.098-.036*dia)-scene.fog.density)*Math.min(1,dt*1.5);
   forcaAura.value=.62-.44*dia;
-  if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');matChao.color.setRGB(1+.32*dia,1+.65*dia,1+.02*dia);hemi.intensity=.4+.55*dia;lua.intensity=.56+.4*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
+  if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');matChao.color.setRGB(1+.18*dia,1+.36*dia,1+.01*dia);hemi.intensity=.4+.36*dia;lua.intensity=.56+.26*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
+  {const mi=scene.userData.mina;if(mi){scene.fog.density=mi.d;scene.fog.color.setHex(mi.cor);scene.background.setHex(mi.cor);hemi.intensity=.62;lua.intensity=0;diaK=-9}}
   for(let i=0;i<nuvens.length;i++){const n=nuvens[i];if(i>=Q.nuvens){n.visible=false;continue}n.position.x+=dt*(.35+n.userData.h*.2);if(n.position.x-p.x>42)n.position.x-=84;if(n.position.x-p.x<-42)n.position.x+=84;if(n.position.z-p.z>42)n.position.z-=84;if(n.position.z-p.z<-42)n.position.z+=84;
    const dentro=Math.abs(n.position.x)<8&&Math.abs(n.position.z)<10,perto=Math.hypot(n.position.x-p.x,n.position.z-p.z);
    n.position.y=Math.max(0,altura(n.position.x,n.position.z))+n.userData.h;n.visible=!dentro&&perto<30;n.material.opacity=dentro?0:(1-.28*dia)*(1+(170-Q.nuvens)/260)*n.userData.op*clamp((perto-2)/7,.16,1)*(1+Math.sin(t*.5+n.userData.h*9)*.2);n.material.rotation=Math.sin(t*.08+n.userData.h*5)*.15}

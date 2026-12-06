@@ -33,9 +33,6 @@ function criarMapa(ctx){const{scene,heroi,J,casas,obstaculos,aviso}=ctx,placas=[
  const base=(x,z)=>{const g=new THREE.Group();g.position.set(x,Math.max(0,altura(x,z)),z);scene.add(g);return g};
  function placa(nome,x,z,ry,linhas){const[px,pz]=perto(x,z,.4),g=base(px,pz);g.rotation.y=ry;for(const s of[-1.05,1.05])peca(g,cil(.08,.11,2.3,6),tabua(0x3e2a18),s,1.15,0);tabuleta(g,linhas,2.5,.85,1.9);peca(g,new THREE.BoxGeometry(2.75,.1,.24),tabua(0x2e1e10),0,2.42,0);g.rotation.z=(Math.random()-.5)*.07;{const t=new THREE.Group();t.position.set(1.75,0,.35);g.add(t);tocha(t);aura(g,1.75,2.4,.35,2.8,0xff8820,.42)}
   for(const s of[-1.05,1.05])obstaculos.push({x:px+Math.cos(ry)*s,z:pz-Math.sin(ry)*s,r:.16});placas.push({nome,x:px,z:pz,g})}
- // poste com setas na saída da capela: uma para cada lugar
- {const[x,z]=perto(3.6,16.5,.4),g=base(x,z);peca(g,cil(.11,.15,4.3,7),tabua(0x3e2a18),0,2.15,0);
-  const destinos=[{nome:'Pouso das Almas',x:0,z:-55}].concat(REGIOES);destinos.forEach((q,i)=>tabuleta(g,[q.nome+' · '+Math.round(Math.hypot(q.x-x,q.z-z))+' m'],1.75,.3,1.25+i*.34,Math.atan2(-(q.z-z),q.x-x),true));obstaculos.push({x,z,r:.3});placas.push({nome:'capela',x,z,g,setas:destinos.length})}
  // entrada de cada região, ao lado da trilha, de frente para quem chega
  for(const q of REGIOES){const L=Math.hypot(q.x,q.z),[x,z]=pontoTrilha(q,L-q.r-3);placa(q.id,x+q.z/L*3,z-q.x/L*3,Math.atan2(-q.x,-q.z),[q.nome.toUpperCase(),ARENAS.includes(q.id)?'arena · cuidado':'área de risco'])}
  placa('pouso',-6,-27,0,['POUSO DAS ALMAS','Armazém · Hotel']);placa('capela',-4,17,0,['CAPELA','santuário']);

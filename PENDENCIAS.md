@@ -176,3 +176,16 @@ Média aproximada: ~77%. Não testado: online (campanha não sincroniza), celula
 - **IA**: reação escalonada (cada criatura do grupo demora um pouco diferente a reagir), flanco em grupo (giram em volta do alvo em vez de fila indiana) e criaturas muito feridas recuam por alguns segundos.
 - Bateria no navegador: 79 testes ok. Falhas esporádicas já vistas e não reproduzíveis na repetição: "rifle fere", "chefe muda de fase" (1 vez). "Mapa igual entre cargas" só falha na primeira carga depois de mudar o código.
 - Não verificado: aparência real dos caixotes/chaminés/partículas em tela (câmera de teste difícil), desempenho medido (FPS/draw calls), online (bilhetes e armários não sincronizam), celular real.
+
+## Parte 4 — minas, chefes, cinema e ajustes
+
+Feito e testado no navegador (bateria 89/89 + `node testes/verificar.js`):
+- Fonte única (Barlow Semi Condensed, a do Vida/Mana/Vigor) e menus só com texto clicável; título sem caduceu.
+- Cidade sem criaturas; menos bichos fora dela e IA mais cautelosa (reação, flanco, recuo).
+- Dia mais penumbroso (neblina, luz e pós-processamento).
+- 7 níveis de força (= as 7 auras), mostrados na ficha e no aviso de subida.
+- 15 minas (uma por criatura, `ilha/minas.js`): labirinto próprio, placas de história, chefe e baú com a melhor arma no fim; 8 chefes de região nas arenas do mapa.
+- Cena aérea corrigida (a câmera não era tomada pelo quadro quando o HUD pulava o ciclo) e agora também abre sozinha na 1ª chegada a cada lugar-chave (capela, pouso, ponte, regiões).
+- Bicicleta/objetos não afundam no chão; menos placas na frente da capela; grama só em áreas verdes e bem mais rala.
+
+Não verificado: online/multiplayer (minas, chefes, armários e bilhetes não sincronizam), celular de verdade, desempenho em máquina fraca, missões/conquistas ligadas às minas, marcadores das minas no mapa.
