@@ -79,10 +79,13 @@ function baque(b){const rg=b.rg,k=Math.sin(b.tranco/.32*Math.PI),l=b.combo%2?1:-
 
 // arma: na mão durante o perigo; passado o susto, o braço leva às costas
 // mãos do sobrevivente: soltas ao lado do corpo; só sobem quando há luz, arma ou magia nelas
+// armas de duas mãos: [ombro x, ombro z, cotovelo x] do braço direito (gatilho) e do esquerdo (apoio)
+const POSE_FOGO={rifle:{R:[-1.12,.04,-1.2],L:[-1.4,.42,-.5,0],fp:{R:[-.86,-.95,-.6],L:[-1.3,.34,-.32,.13]}},escopeta:{R:[-1.12,.04,-1.2],L:[-1.4,.42,-.5,0],fp:{R:[-.86,-.95,-.6],L:[-1.3,.34,-.32,.13]}},besta:{R:[-1.12,.04,-1.2],L:[-1.4,.42,-.5,0],fp:{R:[-.86,-.95,-.6],L:[-1.3,.34,-.32,.13]}},bazuca:{R:[-1.12,.04,-1.2],L:[-1.4,.42,-.5,0],fp:{R:[-.86,-.95,-.6],L:[-1.3,.34,-.32,.13]}},revolver:{R:[-1.5,.05,-.3],L:[-1.38,.4,-.75,0],fp:{R:[-1.25,-.55,-.35],L:[-1.3,.3,-.3,.1]}},serra:{R:[-1.12,.04,-1.2],L:[-1.4,.42,-.5,0],fp:{R:[-.86,-.95,-.6],L:[-1.3,.34,-.32,.13]}}};
 function maosDoHeroi(b,dt,op){const rg=b.rg,vai=(k,q,v)=>b[k]=(b[k]||0)+((q?1:0)-(b[k]||0))*(1-Math.exp(-dt*v)),mix=(o,e,v,k)=>o.rotation[e]+=(v-o.rotation[e])*k;
  const l=vai('mLuz',op.luzNaMao,3.4),a=vai('mArma',op.armado,9),m=vai('mMagia',op.magiaNaMao,7),L=rg.armL,D=rg.armR;
  if(l>.01){mix(L.sh,'x',op.olhos?-1.05:-.55,l);mix(L.sh,'z',op.olhos?-.2:-.06,l);mix(L.el,'x',op.olhos?-.6:-1.05,l)}
  if(a>.01){if(op.olhos){mix(D.sh,'x',-1.08,a);mix(D.sh,'z',.2,a);mix(D.el,'x',-.72,a)}else{D.sh.rotation.x+=.14*a;D.el.rotation.x-=.3*a;D.sh.rotation.z-=.14*a}}
+ {const F0=POSE_FOGO[op.arma],F=F0&&(op.olhos?F0.fp:F0);if(F&&a>.01&&!(m>.01)){mix(D.sh,'x',F.R[0],a);mix(D.sh,'z',F.R[1],a);mix(D.el,'x',F.R[2],a);mix(D.hn,'x',0,a);mix(L.sh,'x',F.L[0],a);mix(L.sh,'z',F.L[1],a);mix(L.sh,'y',F.L[3],a);mix(L.el,'x',F.L[2],a)}}
  if(m>.01){mix(D.sh,'x',op.olhos?-1.38:-.5,m);mix(D.sh,'z',op.olhos?.24:.5,m);mix(D.el,'x',op.olhos?-.34:-.95,m);mix(D.hn,'x',-.25,m)}}
 function coldre(b,dt,op){const rg=b.rg,quer=!!op.guardada;
  if(b.gAlvo===undefined){b.gAlvo=b.gAtual=quer}

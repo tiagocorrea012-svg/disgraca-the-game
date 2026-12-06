@@ -157,7 +157,7 @@ function sobrevivente(op={}){
  {const g=armas.serra,F={metalness:.4,roughness:.45},V=0xc8501a,E=0x26262c;add(g,Box(.13,.24,.15),V,0,.12,.01,F);add(g,Box(.14,.1,.11),E,0,.04,.01,F);add(g,Box(.11,.09,.04),0xe07a2a,0,.17,.1,F);add(g,prism(.03,.03,.03,8),E,.075,.17,.02,F).rotation.z=1.5708;
   seg(g,[0,.02,.09],[0,.02,.2],.014,.014,E);seg(g,[0,.02,.2],[0,.22,.2],.014,.014,E);seg(g,[0,.22,.2],[0,.23,.08],.014,.014,E);seg(g,[0,0,-.06],[0,-.12,-.06],.016,.016,E);seg(g,[0,-.12,-.06],[0,-.1,.05],.016,.016,E);add(g,prism(.018,.022,.1,6),0x6a6a72,-.07,.06,.09,F);
   perfil(g,[[.24,-.045],[.76,-.04],[.8,-.02],[.81,.01],[.8,.04],[.76,.058],[.24,.063]],.016,0xaeb4bc,F);perfil(g,[[.28,-.005],[.72,0],[.72,.018],[.28,.023]],.02,0x6a6e76,F);
-  for(let i=0;i<12;i++){const y=.27+i*.043;add(g,Box(.024,.022,.022),0x3a3c42,0,y,.07,F).rotation.x=.6;add(g,Box(.024,.022,.022),0x3a3c42,0,y,-.052,F).rotation.x=-.6}blood(g,.014,.55,.02,.07,.2,Math.PI/2)}
+  g.userData.dentes=[];for(let i=0;i<12;i++){const y=.27+i*.043;g.userData.dentes.push([add(g,Box(.024,.022,.022),0x3a3c42,0,y,.07,F),1],[add(g,Box(.024,.022,.022),0x3a3c42,0,y,-.052,F),-1]);g.userData.dentes[i*2][0].rotation.x=.6;g.userData.dentes[i*2+1][0].rotation.x=-.6}blood(g,.014,.55,.02,.07,.2,Math.PI/2)}
  // bazuca: tubo com bocas alargadas, ombreira, mira, empunhaduras e foguete com aletas
  {const g=armas.bazuca,F={metalness:.3,roughness:.5},V=0x55683a,E=0x33402a;add(g,prism(.072,.072,.9,12),V,0,.22,.05,F);add(g,prism(.072,.105,.12,12),E,0,-.28,.05,F);add(g,prism(.09,.076,.07,12),E,0,.69,.05,F);
   for(const y of[-.2,.1,.5])add(g,prism(.082,.082,.035,12),E,0,y,.05,F);add(g,prism(.074,.074,.06,12),0xd8b030,0,.58,.05);add(g,prism(.04,.04,.1,10),0x6a7050,0,.76,.05,F);add(g,Cone(.062,.13,10),0xb83420,0,.87,.05);

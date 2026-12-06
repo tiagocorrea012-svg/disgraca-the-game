@@ -19,7 +19,7 @@
 .toque #convocados{top:52px;right:max(10px,env(safe-area-inset-right));width:120px;font-size:10px}
 .toque #adm{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:100%}
 #atalhos button,#botoes button{all:unset;box-sizing:border-box;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font-family:var(--titulo);letter-spacing:.05em;color:var(--osso);text-align:center}
-#atalhos button{height:36px;padding:0 12px;font-size:17px;background:rgba(48,32,84,.86);clip-path:var(--lasca)}
+#atalhos button{height:36px;padding:0 12px;font-size:17px;background:rgba(43,42,41,.86);clip-path:var(--lasca)}
 #atalhos button:active{background:var(--brasa);color:#1c0c04}
 #atalhos button.aberto{background:#3f9c58}
 .toque #voz{top:50px;bottom:auto}
@@ -36,11 +36,11 @@
 /* botões de ação, ao alcance do polegar direito */
 #botoes{position:absolute;right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:236px;height:212px}
 #botoes button{position:absolute;width:58px;height:58px;font-size:15px;background:var(--roxo);clip-path:var(--runa);isolation:isolate;opacity:.9;transition:transform .08s}
-#botoes button::before{content:"";position:absolute;z-index:-1;inset:3px;clip-path:var(--runa);background:linear-gradient(158deg,rgba(66,44,112,.94) 0 38%,rgba(38,24,70,.94) 39%)}
+#botoes button::before{content:"";position:absolute;z-index:-1;inset:3px;clip-path:var(--runa);background:linear-gradient(158deg,rgba(59,58,56,.94) 0 38%,rgba(34,33,32,.94) 39%)}
 #botoes button.on{transform:scale(.9);background:var(--brasa)}
 #botoes [data-t="atacar"]{right:6px;bottom:20px;width:94px;height:94px;font-size:23px;background:var(--lilas)}
 #botoes [data-t="rolar"]{right:112px;bottom:2px}
-#botoes [data-t="pular"]{right:176px;bottom:52px;background:#7a68d8}
+#botoes [data-t="pular"]{right:176px;bottom:52px;background:#7d7976}
 #botoes [data-t="magia"]{right:106px;bottom:72px;width:66px;height:66px;background:var(--brasa)}
 #botoes [data-t="prender"]{right:44px;bottom:126px;background:#4fb8c8}
 #botoes [data-t="usar"]{right:140px;bottom:142px;width:70px;height:70px;background:#78c850;display:none}
@@ -52,7 +52,7 @@
 /* analógico: fantasma no canto, nasce onde o dedo tocar */
 #pad{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 74px);top:calc(100% - 88px);width:124px;height:124px;margin:-62px 0 0 -62px;opacity:.35;clip-path:polygon(30% 2%,72% 0,98% 28%,100% 70%,70% 99%,28% 100%,1% 71%,0 29%);background:var(--roxo);pointer-events:none}
 #pad::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:rgba(14,9,28,.82)}
-#pad i{position:absolute;left:38px;top:38px;width:48px;height:48px;clip-path:var(--runa);background:linear-gradient(158deg,var(--lilas) 0 40%,#9a7cd8 41%)}
+#pad i{position:absolute;left:38px;top:38px;width:48px;height:48px;clip-path:var(--runa);background:linear-gradient(158deg,var(--lilas) 0 40%,#938f8a 41%)}
 #pad.on{opacity:.85}#pad.corre{background:var(--brasa)}
 
 /* menus em telas baixas */

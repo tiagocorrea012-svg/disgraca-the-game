@@ -44,7 +44,7 @@ function criarAmeacas(ctx){
  function depois(dt){const hp=heroi.position;
   for(const e of selvagens){if(e.surge>0)continue;if(e.conduta===undefined){if(!ctx.convidado())dar(e);continue}if(!e.conduta)continue;
    const p=e.h.position,d=Math.hypot(p.x-hp.x,p.z-hp.z),brava=e.furia>0||e.estado==='ataca',some=()=>ctx.andar(e,p.x*2-hp.x,p.z*2-hp.z,4.6,dt);
-   if(e.conduta==='emboscador'){if(!brava&&d>4.5){e.h.visible=false;e.oculto=true}else if(e.oculto){e.oculto=false;e.h.visible=true;materializar(scene,e.b.raiz,'surge',.5);ctx.enfurecer(e);som.tocar('risada',.7)}}
+   if(e.conduta==='emboscador'){if(!brava&&d>4.5&&!e.revelado){e.h.visible=false;e.oculto=true}else if(e.oculto){e.oculto=false;e.revelado=true;e.h.visible=true;materializar(scene,e.b.raiz,'surge',.5);ctx.enfurecer(e);som.tocar('risada',.7)}}
    else if(e.conduta==='observador'){if(!brava&&d<9)some()}
    else if(e.conduta==='ladrao'&&e.fuga>0){e.fuga-=dt;some()}
    else if(e.conduta==='anulador'&&d<9&&!J.adm)for(const m of MAGIAS)J.recargas[m.id]=Math.max(J.recargas[m.id]||0,.5)}}

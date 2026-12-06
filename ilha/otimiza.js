@@ -1,9 +1,9 @@
 'use strict';
 // Desempenho: níveis de qualidade e junção das peças dos personagens.
 const QUALIDADES={
- baixa:{nome:'Baixa',escala:.65,dpr:1,brilho:false,borrao:false,sombra:false,foco:false,nuvens:55,grama:.35,vista:23,chunk:30,fisica:9,luzes:1},
- media:{nome:'Média',escala:1,dpr:1,brilho:true,borrao:false,sombra:true,foco:false,nuvens:100,grama:.6,vista:27,chunk:35,fisica:13,luzes:2},
- alta:{nome:'Alta',escala:1,dpr:1.5,dmin:1.25,brilho:true,borrao:true,sombra:true,foco:true,nuvens:170,grama:1,vista:32,chunk:42,fisica:20,luzes:3}};
+ baixa:{nome:'Baixa',escala:.65,dpr:1,brilho:false,borrao:false,sombra:false,foco:false,nuvens:55,grama:.35,vista:30,chunk:46,fisica:9,luzes:1},
+ media:{nome:'Média',escala:1,dpr:1,brilho:true,borrao:false,sombra:true,foco:false,nuvens:100,grama:.6,vista:36,chunk:58,fisica:13,luzes:2},
+ alta:{nome:'Alta',escala:1,dpr:1.5,dmin:1.25,brilho:true,borrao:true,sombra:true,foco:true,nuvens:170,grama:1,vista:44,chunk:74,fisica:20,luzes:3}};
 
 // peças que a animação mexe sozinha não podem ser juntadas
 function pecasVivas(raiz){const m=[];raiz.traverse(o=>{if(o.isMesh)m.push(o)});const tick=raiz.userData.tick;if(!tick)return new Set();

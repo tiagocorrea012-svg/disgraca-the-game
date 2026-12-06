@@ -58,7 +58,7 @@ const ADERECOS=[
   peca(g,cil(.055,.05,.12,8),MT('louca',0x8a3030),-.55,.86,.12);const c=G(g,.15,0,.95);c.rotation.y=2.5;peca(c,new THREE.BoxGeometry(.5,.07,.48),T,0,.46,0);peca(c,new THREE.BoxGeometry(.5,.65,.07),T,0,.8,-.22);for(const x of[-.2,.2])for(const z of[-.19,.19])peca(c,new THREE.BoxGeometry(.06,.45,.06),T,x,.23,z);return[[0,0,.8],[.15,.95,.3]]},
  // cabana desabada
  g=>{const T=tabua(0x6a4c30);for(const x of[-1.5,1.5])for(const z of[-1.1,1.1])peca(g,new THREE.BoxGeometry(.18,R(1.4,2.5),.18),T,x,1,z);for(let i=0;i<11;i++)peca(g,new THREE.BoxGeometry(.25,R(1.2,2.3),.07),T,-1.4+i*.28,R(.6,1),-1.15).rotation.z=R(-.06,.06);for(let i=0;i<5;i++)peca(g,new THREE.BoxGeometry(3.4,.07,.32),tabua(0x4e3822),R(-.2,.2),2.25-i*.1,-1+i*.34).rotation.set(.3,R(-.1,.1),R(-.14,.14));return[[-1.1,-1.15],[0,-1.15],[1.1,-1.15],[-1.5,1.1],[1.5,1.1]]}];
-function recheio(prop,sitio,obstaculos,scene){for(let i=0;i<76;i++){const[x,z]=sitio(SEGURO+6,NUCLEO-12,3.4),g=prop(x,z,0),ry=R(0,6.283),r=ADERECOS[i%ADERECOS.length](g);g.rotation.y=ry;
+function recheio(prop,sitio,obstaculos,scene){for(let i=0;i<38;i++){const[x,z]=sitio(SEGURO+6,NUCLEO-12,3.4),g=prop(x,z,0),ry=R(0,6.283),r=ADERECOS[i%ADERECOS.length](g);g.rotation.y=ry;
  const col=typeof r==='number'?[[0,0,r]]:r.map(([a,b,rr])=>[a,b,rr||.55]);for(const[a,b,raio]of col)obstaculos.push({x:x+Math.cos(ry)*a+Math.sin(ry)*b,z:z-Math.sin(ry)*a+Math.cos(ry)*b,r:raio});
  if(i%ADERECOS.length===5)aura(scene,x,altura(x,z)+2.6,z,2.4,0xffb040,.35)}}
 
@@ -77,7 +77,7 @@ function bauModelo(g,maldito){const mad=tabua(maldito?0x2e1834:0x6a4426),mad2=ta
  const tampa=G(g,0,.54,-.31);cx(tampa,.96,.045,.63,mad,0,.012,.31);cx(tampa,.86,.012,.52,mad2,0,-.016,.31);for(const x of[-.27,.27])cx(tampa,.075,.014,.6,fer,x,-.022,.31);arco(tampa,.31,.95,mad2,0);for(const x of[-.27,.27])arco(tampa,.322,.08,fer,x);for(const x of[-.465,.465])arco(tampa,.325,.05,fer,x);
  for(const[y,z]of[[.075,.585],[.19,.46],[.222,.31],[.19,.16],[.075,.035]])cx(tampa,.93,.012,.014,fer,0,y,z);cx(tampa,.11,.1,.05,ouro,0,.025,.625);
  if(maldito){for(const s of[-1,1])for(let i=0;i<9;i++){const e=peca(g,new THREE.TorusGeometry(.045,.012,4,8),fer,-.4+i*.1,.31+s*(i-4)*.045,.335);e.rotation.y=i%2?1.2:0}
-  const c=G(tampa,0,.27,.31);add(c,Ico(.11),0xd8d0c0,0,0,0);add(c,Box(.1,.06,.08),0xbdb4a4,0,-.08,.04);for(const s of[-1,1])add(c,Ico(.024),0xe060ff,s*.04,.005,.095,glow(0xc020ff,3));for(const s of[-1,1]){const h=add(tampa,Cone(.045,.2,5),0x2a1c30,s*.4,.25,.31);h.rotation.z=-s*.7}}
+  const c=G(tampa,0,.27,.31);add(c,Ico(.11),0xd8d0c0,0,0,0);add(c,Box(.1,.06,.08),0xbdb4a4,0,-.08,.04);for(const s of[-1,1])add(c,Ico(.024),0xe060ff,s*.04,.005,.095,glow(0xffb060,3));for(const s of[-1,1]){const h=add(tampa,Cone(.045,.2,5),0x2a1c30,s*.4,.25,.31);h.rotation.z=-s*.7}}
  return tampa}
 
 // ---------- o que dá para usar: paletes, barris de pólvora e baús ----------
@@ -87,7 +87,7 @@ function criarObjetos(ctx){const{scene,mundo,obstaculos}=ctx,lista=[];
   else if(tipo==='polvora'){o.corpo=G(g);barril(o.corpo,0,0,0xa82818);add(o.corpo,Ico(.09),0xffc040,0,.6,.36,glow(0xff7010,2));o.marca=aura(g,0,.65,0,1,0xff5010,.28);o.col={x,z,r:.45}}
   else{o.tampa=bauModelo(g);o.marca=aura(g,0,.65,.1,1.5,0xffd070,.35);o.col={x,z,r:.55}}
   obstaculos.push(o.col);lista.push(o)};
- for(let i=0;i<32;i++)por('palete',i);for(let i=0;i<26;i++)por('polvora',i);mundo.baus.forEach((em,i)=>por('bau',i,em));
+ for(let i=0;i<14;i++)por("palete",i);for(let i=0;i<10;i++)por("polvora",i);mundo.baus.forEach((em,i)=>por('bau',i,em));
  for(const q of REGIOES){por('bau',0,[q.x+3.2,q.z+1.4]);por('bau',1,[q.x-2.6,q.z-3])}
  const d=(o,p)=>Math.hypot(o.x-p.x,o.z-p.z);
  const perto=p=>lista.find(o=>o.estado===0&&o.tipo!=='polvora'&&d(o,p)<1.8);

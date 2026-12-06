@@ -13,7 +13,13 @@ function alcancar(a,b,c,alvo,polo){const pai=a.parent;pai.updateWorldMatrix(true
  a.quaternion.setFromUnitVectors(_kd.copy(b.position).normalize(),_ka.copy(meio).normalize());
  const resto=_kb.copy(u).multiplyScalar(d).sub(meio).applyQuaternion(_kp.copy(a.quaternion).invert()).normalize();b.quaternion.setFromUnitVectors(_kd.copy(c.position).normalize(),resto);a.updateWorldMatrix(false,true)}
 
-function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,particula,volDe,panDe}){
+// um ponto plano e livre, longe da cidade, das regiões e de outros veículos (mesma semente = mesmo lugar para todos)
+const VEICULOS_PONTOS=[];
+function pontoLivre(rmin,rmax,obst){for(let k=0;k<400;k++){const a=Math.random()*6.2832,r=rmin+Math.random()*(rmax-rmin),x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const y=altura(x,z);if(y<.9||Math.abs(altura(x+1.6,z)-y)>.35||Math.abs(altura(x-1.6,z)-y)>.35||Math.abs(altura(x,z+1.6)-y)>.35||Math.abs(altura(x,z-1.6)-y)>.35)continue;
+  if(Math.hypot(x,z+55)<70||REGIOES.some(q=>Math.hypot(q.x-x,q.z-z)<q.r+16)||VEICULOS_PONTOS.some(q=>Math.hypot(q[0]-x,q[1]-z)<75)||(obst||[]).some(o=>!o.off&&Math.hypot(o.x-x,o.z-z)<(o.r||0)+3.2))continue;
+  VEICULOS_PONTOS.push([x,z]);return[x,z,Math.random()*6.2832]}return null}
+function criarBicicletas(ctx_){const{scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,particula,volDe,panDe}=ctx_;
  const lista=[],hp=heroi.position;let montada=null,levantando=null,ultima=null,seq=0,cansaco=0,cansado=0,ofego=0,buzinaT=0;
  function roda(pai,z){const r=G(pai,0,BIKE.roda,z),gira=G(r);
   peca(gira,new THREE.TorusGeometry(BIKE.roda-.035,.038,6,18),F(0x16121c)).rotation.y=Math.PI/2;peca(gira,new THREE.TorusGeometry(BIKE.roda-.08,.012,4,18),F(0xb8bccc)).rotation.y=Math.PI/2;
@@ -43,9 +49,7 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
  // ---------- onde há bicicletas ----------
  // (as motos entram depois, no fim da lista: o número de cada uma precisa ser o mesmo nos dois computadores)
  const CORES=[0xc03a30,0x2a8a8a,0x8a48b0,0xc89028,0x4a8a3a,0x3a5ab8];
- nova(7.3,5.4,.12,CORES[0]);// encostada na capela
- for(const[x,z,r]of[[-15.2,-57.3,1.45],[-23.4,-50.6,2.9],[12.4,-52.4,-1.3]])nova(cidX(x),cidZ(z),r,CORES[lista.length%6]);
- casas.lista.filter(c=>c.nome==='Cabana').forEach((c,i)=>{if(i%2)return;const q=c.mundo(c.w/2+.75,.2);nova(q.x,q.z,c.ry+R(-.2,.2),CORES[lista.length%6])});
+ for(const[rmin,rmax]of[[85,150],[150,230]]){const q=pontoLivre(rmin,rmax,ctx_.obstaculos);if(q)nova(q[0],q[1],q[2],CORES[lista.length%6])}
  // ---------- a moto: mesma física de queda e rede da bicicleta ----------
  const farol=new THREE.SpotLight(0xffe6b8,0,26,.52,.55,1.2);scene.add(farol,farol.target);
  function novaMoto(x,z,ry,cor){const g=G(scene,x,0,z),tip=G(g);g.rotation.y=ry;const CR=0xc4c8d6,PR=0x17141c,CO=0x4a2c1e,cil_=(p,r1,r2,h,s,c,x,y,z)=>tubo(p,r1,r2,h,s,c,x,y,z),v=(p,a,b,r,c)=>vara(p,a,b,r,r,c,7);
@@ -76,7 +80,7 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
   for(const b of lista)if(b.moto)b.brilho.material.opacity=b.estado==='montada'||b.estado==='remota'?.55:0;
   farol.intensity=m?2.4:0;if(!m)return;const sx=Math.sin(m.ry),sz=Math.cos(m.ry);farol.position.set(m.x+sx*.9,m.y+.95,m.z+sz*.9);farol.target.position.set(m.x+sx*9,m.y+.2,m.z+sz*9)}
  // ---------- ações ----------
- novaMoto(-7.6,5.6,-.3,0x8a1822);novaMoto(cidX(14.6),cidZ(-52),-1.5,0x232029);
+ for(const[rmin,rmax,cor]of[[90,160,0x8a1822],[160,235,0x232029]]){const q=pontoLivre(rmin,rmax,ctx_.obstaculos);if(q)novaMoto(q[0],q[1],q[2],cor)}
  const perto=p=>{let m=null,md=1.7;for(const b of lista){if(b.estado==='montada'||b.estado==='remota'||b.estado==='levantando')continue;const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<md&&Math.abs(b.y-p.y)<1.6){md=d;m=b}}return m};
  function montar(b){montada=ultima=b;J.bike=b;seq++;b.estado='montada';b.vel=0;b.virar=0;b.inclina=0;hp.x=b.x;hp.z=b.z;heroi.rotation.y=b.ry;J.vel.set(0,0);J.rolar=J.alt=J.vy=J.conj=J.ler=0;J.bater=J.fila=false;J.apagadaK=Math.min(J.apagadaK,1);som.tocar(b.moto?'motorliga':'montar',.8)}
  // larga a bicicleta: ela tomba, quica e fica no chão; o herói sai pelo outro lado

@@ -10,7 +10,7 @@ let usarDesfoque=true;function usarUI(u){aplicarUI(u);usarDesfoque=Object.assign
 const pos_=criarPos(renderer);
 let filme=true;
 function usarFilme(v){filme=v;guardar.gravar('disgraca.filme',v);document.body.classList.toggle('filme',v);const b=document.querySelector('#filtro');if(b)b.textContent='Filtro de câmera: '+(v?'ligado':'desligado')}
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1,.1,240);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,1,.1,460);
 const palco=new THREE.Scene(),camP=new THREE.PerspectiveCamera(36,1,.1,60);
 function resize(){renderer.setSize(innerWidth,innerHeight);for(const c of[camera,camP]){c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix()}}addEventListener('resize',resize);resize();
 const mundo=comSemente(1,()=>construirMundo(scene)),{obstaculos,casas}=mundo;
@@ -280,7 +280,7 @@ let visaoCasa=guardar.ler('disgraca.visao','olhos');
 let primeira=guardar.ler('disgraca.primeira',false)===true;
 // a segunda arma vai na mão esquerda enquanto a luz está guardada
 let esqVista=null,esqMalha=null;
-function maoEsquerda(){const a=J.apagada&&!J.bike&&!bikes.levantando?magia.esquerda():null,chave=a?a+eu.raiz.uuid:null;
+function maoEsquerda(){const a=J.apagada&&!J.bike&&!bikes.levantando&&!POSE_FOGO[J.arma]&&!(J.fpK>.5)?magia.esquerda():null,chave=a?a+eu.raiz.uuid:null;
  if(chave!==esqVista){if(esqMalha&&esqMalha.parent)esqMalha.parent.remove(esqMalha);esqMalha=null;esqVista=chave;const o=a&&eu.raiz.userData.armas[a];if(o){esqMalha=o.clone();esqMalha.visible=true;eu.rg.armL.hn.add(esqMalha)}}}
 function inventario(aba){const linha=(t,d,b)=>`<li><div class="info">${t}<div class="rotulo">${d}</div></div>${b}</li>`,bt=(m,v,n,off)=>`<button class="botao" data-mao="${m}" data-v="${v}" ${off?'disabled':''}>${n}</button>`;
  const ico=x=>'<span class="ico">'+svg(x)+'</span>';
@@ -318,7 +318,7 @@ const pisavel=(x,z)=>(minas&&minas.zona(x,z))?minas.pisavel(x,z):(altura(x,z)>-1
 const chaoDe=(x,z,y)=>{if(minas&&minas.zona(x,z))return 0;const h=casas.piso(x,z,y);return h!==null?h:naPonte(x,z)&&z>PONTE.z0?.93:Math.max(altura(x,z),-.72)};
 const volDe=p=>clamp(1-dist(p,heroi.position)/26,0,1),panDe=p=>{const dx=p.x-heroi.position.x,dz=p.z-heroi.position.z;return(-Math.cos(yaw)*dx+Math.sin(yaw)*dz)/(Math.hypot(dx,dz)||1)};
 const naCapela=p=>Math.abs(p.x)<6&&Math.abs(p.z)<8;
-function atacar(){if((cinema&&cinema.ativo)||J.rolar>0||J.chegada>0||J.bike||bikes.levantando)return;if(J.modo==='magia'&&MAGIAS[J.magia].id!=='passo')return magia.lancar();J.calmo=0;if(J.atq>0){J.fila=true;return}const A=ARMAS[J.arma];if(J.comboT<=0)J.combo=0;const[tp,dura]=GOLPES[J.combo];golpear(eu,tp,dura/A.ritmo);if(J.arma==='serra')som.tocar('serra',.8);J.golpeN=J.combo;J.combo=(J.combo+1)%3;J.atq=eu.dura*.86;J.comboT=J.atq+.85;J.bater=true;J.fila=false;heroi.rotation.y=yaw;J.mirando=eu.dura;som.tocar('balanco',J.golpeN===2?1:.75)}
+function atacar(){if((cinema&&cinema.ativo)||J.rolar>0||J.chegada>0||J.bike||bikes.levantando)return;if(J.modo==='magia'&&MAGIAS[J.magia].id!=='passo')return magia.lancar();J.calmo=0;if(J.atq>0){J.fila=true;return}const A=ARMAS[J.arma];if(J.comboT<=0)J.combo=0;const[tp,dura]=A.municao?['tiro',.42]:GOLPES[J.combo];golpear(eu,tp,dura/A.ritmo);if(J.arma==='serra')som.tocar('serra',.8);J.golpeN=J.combo;J.combo=(J.combo+1)%3;J.atq=eu.dura*.86;J.comboT=J.atq+.85;J.bater=true;J.fila=false;heroi.rotation.y=yaw;J.mirando=eu.dura;som.tocar('balanco',J.golpeN===2?1:.75)}
 function sobraMunicao(){const k=J.armas.map(a=>ARMAS[a].municao).filter(Boolean);if(!k.length||Math.random()>.3)return;const b=k[Math.random()*k.length|0],q=b==='foguete'?1:2+(Math.random()*3|0);rpg.estado.mat[b]=(rpg.estado.mat[b]||0)+(b==='foguete'&&Math.random()<.7?0:q)}
 function recarregar(A){const m=rpg.estado.mat,T=J.tambores||(J.tambores={}),q=Math.min(A.tambor-(T[J.arma]||0),m[A.municao]|0);if(q<=0){aviso('Sem '+MATERIAIS[A.municao][0].toLowerCase()+'s · fabrique na mochila (O)',2);return false}m[A.municao]-=q;T[J.arma]=(T[J.arma]||0)+q;J.recarga=performance.now()+1500;som.tocar('pegar',.8);aviso('Recarregando · '+T[J.arma]+' prontos',1.5);return true}
 function acertar(){const A=ARMAS[J.arma],i=J.golpeN,hp=heroi.position;if(A.municao){const m=rpg.estado.mat;if(!J.adm){const T=J.tambores||(J.tambores={});if(A.tambor){if(performance.now()<(J.recarga||0))return;if(!(T[J.arma]>0)){recarregar(A);return}T[J.arma]--;if(!T[J.arma]&&m[A.municao]>0)recarregar(A)}else{if(!(m[A.municao]>0)){aviso('Sem '+MATERIAIS[A.municao][0].toLowerCase()+'s · fabrique na mochila (O)',2);return}m[A.municao]--}}}if(A.municao&&J.arma!=='besta'&&!(rede&&rede.convidado))for(const e of selvagens){const o=e.h.position;if(!e.estado&&!(e.surge>0)&&!(e.desiste>0)&&Math.hypot(o.x-heroi.position.x,o.z-heroi.position.z)<45){e.visto={x:heroi.position.x+R(-3,3),z:heroi.position.z+R(-3,3)};e.busca=12}}if(A.chumbo){som.tocar('pesado',1);magia.faiscasDe(new THREE.Vector3(heroi.position.x+Math.sin(heroi.rotation.y)*1.2,heroi.position.y+1.1,heroi.position.z+Math.cos(heroi.rotation.y)*1.2),true)}else if(A.tiro){som.tocar(i===2?'fogo':'salto',.6);magia.disparo(A.explode?2:i,A.tiro);return}
@@ -345,7 +345,7 @@ function matar(e){const i=selvagens.indexOf(e);if(i<0)return;rede.morreu(e);selv
  const vale=rpg.premio(e);rpg.morte(e);if(compan)compan.morte(e);if(ameacas)ameacas.morte(e);equip.morte(e);if(!e.alma)sobraMunicao();if(e.tipo==='zumbi'&&!e.alma)ganharOuro(sortearOuro(PREMIO_OURO.zumbi,vale));J.essencia+=Math.round((5+e.nivel*3)*vale);ganharHeroi(Math.round((10+e.nivel*5)*vale));for(const a of almas)if(a.ent)ganharXp(a,18+e.nivel*6);aviso(e.nome+' caiu · essência '+J.essencia,2);pintar()}
 function baixa(e){const g=e.grupo;if(g&&--g.vivos<=0)g.t=75}
 // o facão só enfraquece; quem finaliza são as almas
-function ferir(e,q,autor){if(e.surge>0)return;if(rede.convidado&&selvagens.includes(e)){numero(e,q);marcar();rede.golpe(e,q,!!autor);tranco(e.b);return}if(e.traco==='couraca')q*=.65;if(autor&&!autor.alma)q*=forcaAgora();if(!autor||!autor.alma){numero(e,q);if(autor)marcar()}e.vida=Math.max(autor?0:1,e.vida-q);tranco(e.b);enfurecer(e);if(autor&&autor.alma)ganharXp(autor.alma,q*.35);e.ferida=true;e.desiste=0;if(e.vida<=0)matar(e)}
+function ferir(e,q,autor){if(e.surge>0)return;if(rede.convidado&&selvagens.includes(e)){numero(e,q);marcar();rede.golpe(e,q,!!autor);tranco(e.b);return}if(e.traco==='couraca')q*=.65;if(autor&&!autor.alma)q*=forcaAgora();if(!autor||!autor.alma){numero(e,q);if(autor)marcar()}e.vida=Math.max(0,e.vida-q);tranco(e.b);enfurecer(e);if(autor&&autor.alma)ganharXp(autor.alma,q*.35);e.ferida=true;e.desiste=0;if(e.vida<=0)matar(e)}
 function capturavel(e){if(e.chefe!==undefined||e.chefeRede!==undefined)return false;if(J.adm||e.tipo!=='chorona')return true;return e.estado==='chora'&&dist(e.h.position,heroi.position)>7}
 function capturar(e){if(e.chefe!==undefined||e.chefeRede!==undefined||almas.length>=MAX_ALMAS||!escolas.podeSelar(e))return false;
  if(Math.random()<chance(e)){rede.capturou(e);selvagens.splice(selvagens.indexOf(e),1);baixa(e);e.sumindo=1.5;partindo.push(e);som.tocar('capturado');selar(e.h.position.x,e.h.position.z,TIPOS[e.tipo][7]*1.3,2);materializar(scene,e.b.raiz,'some',1.5);const vale=rpg.premio(e),rar=e.rar||0;rpg.captura(e);J.essencia+=Math.round(8*vale);ganharHeroi(Math.round((20+e.nivel*5)*vale));
@@ -476,6 +476,11 @@ function atualizar(dt){t+=dt;const hp=heroi.position;atualizarMagias(dt);magia.a
  const semArma=J.modo==='magia'||J.arma==='maos',guardada=J.modo==='magia'||J.calmo>4.5,naMagia=J.modo==='magia'&&MAGIAS[J.magia].id!=='passo'&&!J.bike&&J.ler<=0;
  posar(eu,t,dt,{vy:J.vy,guardada,arma:J.arma,luzNaMao:!J.apagada,armado:!guardada&&!semArma,magiaNaMao:naMagia&&J.atq<=0,olhos:J.fpK>.5,olhar:J.olhar,giro:J.girando,re:J.recuo,agachado:J.agachado,vel:J.bike?0:vel,bike:J.bike||bikes.levantando?1:0,corre:correr?1:0,pulo:Math.min(1,J.alt*2.4),conj:J.conj,ler:Math.max(J.ler,diario&&diario.lendo>0?Math.min(1,diario.lendo*3):0),rolar:J.rolar});
  brilhar(naMagia,dt);maoEsquerda();
+ // motosserra: motor ligado (som contínuo), corrente girando e tremor no corpo; mais forte ao cortar
+ {const sr=eu.raiz.userData.armas&&eu.raiz.userData.armas.serra;if(sr&&J.arma==='serra'&&!guardada&&!semArma&&!J.bike&&tela==='jogo'){const forte=J.atq>0?1:0;J.serraK=(J.serraK||0)+(forte-(J.serraK||0))*Math.min(1,dt*8);const v=sr.userData.dentes||[],vel=(.9+J.serraK*3.2)*t;
+   for(let i=0;i<v.length;i+=2){const base=.27+(i/2)*.043;for(let k=0;k<2;k++){const[m,d]=v[i+k],y=.27+(((base-.27)+d*vel)%.516+.516)%.516;m.position.y=y}}
+   const tr=.004+J.serraK*.012;eu.arma.position.x+=Math.sin(t*95)*tr;eu.arma.position.z+=Math.cos(t*83)*tr;eu.arma.rotation.z+=Math.sin(t*71)*tr*2.2;
+   if(!(J.serraSom>0)||J.serraSom<t){J.serraSom=t+.85;som.tocar(J.atq>0?'serraGira':'serraMarcha',J.atq>0?.7:.4)}}}
  if(J.bike)bikes.pose(eu,J.bike,t);else{eu.h.rotation.z=0;if(bikes.levantando)bikes.poseErguer(eu,bikes.levantando,t)}
  // as duas mãos ficam no guidão: a arma volta para a mochila
  {const a=eu.raiz.userData.armas;if(a&&a[J.arma])a[J.arma].visible=!(J.bike||bikes.levantando)}
@@ -637,7 +642,7 @@ const magia=criarMagia({municao:(k,q)=>{const m=rpg.estado.mat;m[k]=(m[k]||0)+q}
 const objetos=comSemente(2,()=>criarObjetos({scene,mundo,obstaculos,selvagens,aviso,provocar:enfurecer,onda:(o,c,r,d)=>magia.onda(o,c,r,d),
  explosao:o=>{const p=new THREE.Vector3(o.x,altura(o.x,o.z)+.7,o.z);som.tocar('explosao',volDe(p));magia.explosaoDe(p,0xff7010,30,6,1);magia.onda(p,0xff9030,3.8,.7);for(const e of[...selvagens])if(dist(p,e.h.position)<3.4){e.queima=3;ferir(e,60,{})}const dh=dist(p,heroi.position);if(dh<2.8)ferirJogador(22)},
  premio:o=>{equip.bau(o.x,o.z);ganharOuro(sortearOuro(PREMIO_OURO.bau));const r=Math.random();if(r<.6){J.pocoes=Math.min(9,J.pocoes+1+(r<.15));aviso('No baú: poção',2.5)}else{const q=15+(Math.random()*20|0);J.essencia+=q;aviso('No baú: '+q+' de essência',2.5)}magia.explosaoDe(new THREE.Vector3(o.x,altura(o.x,o.z)+.8,o.z),0xffd070,16,3,.5);pintar()}}));
-bikes=comSemente(3,()=>criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,volDe,panDe,particula:(...a)=>magia.particula(...a)}));
+bikes=comSemente(3,()=>criarBicicletas({scene,casas,heroi,J,aviso,pisavel,obstaculos,empurrar,chaoDe,volDe,panDe,particula:(...a)=>magia.particula(...a)}));
 {const lancar=magia.lancar;magia.lancar=(...a)=>{if(!J.bike&&!bikes.levantando)return lancar(...a)}}
 rede=criarRede({vestir:(e,r,tr)=>rpg.vestir(e,r,tr),mira:()=>yaw,invocarTomo,relogio:()=>relogioIlha,voz:()=>voz,bikes,casas,scene,heroi,J,selvagens,grupos,almas,visual,eu:()=>eu,tela:()=>tela,aviso,selar,criar,remover,desenhar,fortalecer,arder,ferir,provocar:enfurecer,ferirJogador,
  explosao:(p,cor,r)=>{const q=new THREE.Vector3(p.x+Math.sin(r)*.8,p.y+1.35,p.z+Math.cos(r)*.8);magia.explosaoDe(q,cor,16,4,.7);magia.onda(p,cor,2.4,.6)},

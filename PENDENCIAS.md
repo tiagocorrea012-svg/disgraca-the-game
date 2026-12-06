@@ -189,3 +189,11 @@ Feito e testado no navegador (bateria 89/89 + `node testes/verificar.js`):
 - Bicicleta/objetos não afundam no chão; menos placas na frente da capela; grama só em áreas verdes e bem mais rala.
 
 Não verificado: online/multiplayer (minas, chefes, armários e bilhetes não sincronizam), celular de verdade, desempenho em máquina fraca, missões/conquistas ligadas às minas, marcadores das minas no mapa.
+
+## Parte 5 — armas, veículos, pausa e vidro
+- Feito: armário aberto oco com prateleiras; poses de duas mãos e recuo para todas as armas de fogo (1ª e 3ª pessoa); motosserra com som, dentes girando e vibração; 2 de cada veículo espalhados; menos itens; herói mata inimigos (captura continua); chão suave sem aspecto triangular.
+- Menu de pausa: cartão de vidro central com 3 itens (Voltar ao jogo, Voltar ao menu, Opções); o resto fica em Opções (`ilha/pausa.js`). Paleta roxa trocada por neutra (jogo.css/toque.css, luzes das casas).
+- Janelas: vidro fosco com moldura em barras; a placa "Rua do Alto" saía da parede da lanchonete e foi movida para a rua.
+- Alcance de visão maior (câmera 460, névoa mais rala, chunks e vista maiores).
+- Emboscadores não se escondem de novo depois de revelados (suspeita do "inimigo some ao chegar perto"; não reproduzido em teste).
+- Não verificado: som da motosserra, desempenho com o alcance maior (celular), online, "negócio na frente da casa" (talvez fosse a placa), teste "rifle fere" intermitente.

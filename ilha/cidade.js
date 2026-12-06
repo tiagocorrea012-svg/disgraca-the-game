@@ -6,6 +6,9 @@ const CASAS=[],LUMES=[];
 const ANDAR=2.85,PAREDE=2.7,VAO=1.5;
 
 // ---------- letreiros ----------
+// vidro fosco: azul-acinzentado, translúcido, com manchas borradas e um fiapo de luz quente lá de dentro
+let _vidroJ=null;function vidroJanela(){if(_vidroJ)return _vidroJ;const tx=texturaCanvas(128,(g,n)=>{const f=g.createLinearGradient(0,0,n,n);f.addColorStop(0,'#aab8c4');f.addColorStop(.5,'#6f808e');f.addColorStop(1,'#93a2ae');g.fillStyle=f;g.fillRect(0,0,n,n);g.filter='blur(9px)';for(let i=0;i<9;i++){g.fillStyle=i%2?'rgba(255,255,255,.35)':'rgba(40,50,64,.35)';g.beginPath();g.ellipse(Math.random()*n,Math.random()*n,12+Math.random()*26,8+Math.random()*18,Math.random()*3,0,7);g.fill()}g.filter='none';g.fillStyle='rgba(255,255,255,.18)';g.fillRect(n*.12,0,n*.07,n);});
+ _vidroJ=new THREE.MeshStandardMaterial({map:tx,color:0xffffff,transparent:true,opacity:.62,roughness:.12,metalness:.35,emissive:0x4a3016,emissiveIntensity:.5,depthWrite:false});return _vidroJ}
 function letreiro(texto,larg,cor='#e8c890',fundo='#2a1810'){const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
  g.fillStyle=fundo;g.fillRect(0,0,512,128);for(let i=0;i<60;i++){g.fillStyle='rgba(0,0,0,'+R(.08,.3)+')';g.fillRect(R(0,512),R(0,128),R(4,60),R(1,4))}g.strokeStyle=cor;g.lineWidth=6;g.strokeRect(8,8,496,112);
  let t=84;g.font=t+'px "Jolly Lodger",Georgia,serif';while(g.measureText(texto).width>460&&t>30)g.font=(t-=4)+'px "Jolly Lodger",Georgia,serif';g.fillStyle=cor;g.textAlign='center';g.textBaseline='middle';g.shadowColor=cor;g.shadowBlur=10;g.fillText(texto,256,70);
@@ -77,7 +80,7 @@ function erguer(scene,prop,obstaculos,def){const{x,z,ry,w,d,tipo}=def,andares=ti
  // reserva o terreno para nada nascer dentro
  obstaculos.push({x,z,r:Math.hypot(w2,d2)*E_+.6,off:true});
  caixa(g,w+.2,1.1,d+.2,0x5e4c46,0,-.5,0);caixa(g,w,.1,d,tipo==='lanchonete'?0x3a343c:0x7a5640,0,.01,0);if(tipo!=='lanchonete')for(let i=-w2+.45;i<w2;i+=.45)caixa(g,.02,.01,d-.1,MAD2,i,.065,0).castShadow=false;
- const janela2=(par,u,v,yy,girada)=>{const o=G(par,u,yy,v);if(girada)o.rotation.y=1.5708;caixa(o,.96,.82,.22,trim);peca(o,new THREE.BoxGeometry(.82,.68,.24),E(def.luz||0xf08a24,.75));caixa(o,.05,.7,.27,trim);caixa(o,.84,.05,.27,trim)};
+ const janela2=(par,u,v,yy,girada)=>{const o=G(par,u,yy,v);if(girada)o.rotation.y=1.5708;peca(o,new THREE.BoxGeometry(.84,.7,.25),vidroJanela());caixa(o,.96,.07,.29,trim,0,.375,0);caixa(o,.96,.07,.29,trim,0,-.375,0);caixa(o,.07,.82,.29,trim,.445,0,0);caixa(o,.07,.82,.29,trim,-.445,0,0);caixa(o,.04,.7,.3,trim);caixa(o,.84,.04,.3,trim)};
  const paredes=(par,base,frenteCheia)=>{const m=base+PAREDE/2;caixa(par,w,PAREDE,.2,cor,0,m,-d2);for(const s of[-1,1]){caixa(par,.2,PAREDE,d,cor,s*w2,m,0);janela2(par,s*w2,.2,base+1.45,true);for(const t of[-d2,d2])caixa(par,.26,PAREDE+.06,.26,trim,s*w2,m,t)}
   if(frenteCheia){caixa(par,w,PAREDE,.2,cor,0,m,d2);for(const s of[-1,1])janela2(par,s*(w2*.55),d2,base+1.45)}
   else{const L=w2-VAO/2;for(const s of[-1,1]){caixa(par,L,PAREDE,.2,cor,s*(VAO/2+L/2),m,d2);if(L>1.3)janela2(par,s*(VAO/2+L/2),d2,base+1.45);caixa(par,.14,2.24,.28,trim,s*(VAO/2+.05),base+1.12,d2)}caixa(par,VAO,PAREDE-2.2,.2,cor,0,base+2.2+(PAREDE-2.2)/2,d2);caixa(par,VAO+.3,.14,.28,trim,0,base+2.22,d2)}
@@ -120,9 +123,9 @@ const CIDADE={x:0,z:-56,nome:'Pouso das Almas'};
 function construirCasas(scene,prop,sitio,obstaculos){
  const norte=-62.6,sul=-47.2,casa=(tipo,nome,x,z,ry,w,d,cor,mais)=>erguer(scene,prop,obstaculos,Object.assign({tipo,nome,x:cidX(x),z:cidZ(z),ry,w,d,cor,estilo:'faroeste'},mais));
  casa('saloon','SALOON DO ENFORCADO',-18.5,norte,0,9,6.5,0x7a4636,{luz:0xff5a20,treme:.2});
- casa('lanchonete','LANCHONETE DA VOVÓ',-6.8,norte,0,7.6,6,0x587a74,{luz:0xff4aa8,tinta:'#ff9ad0',treme:.35});
- casa('hotel','HOTEL ÚLTIMA NOITE',6.2,norte-.3,0,8.8,7,0x6a5478,{luz:0xb06aff,tinta:'#d8c0ff'});
- casa('funeraria','FUNERÁRIA PAZ ETERNA',18.4,norte,0,6.6,5.6,0x45424e,{luz:0x5aff80,tinta:'#a8f0b0',porta:0x241c20});
+ casa('lanchonete','LANCHONETE DA VOVÓ',-6.8,norte,0,7.6,6,0x587a74,{luz:0xffb870,tinta:'#ffd8a8',treme:.35});
+ casa('hotel','HOTEL ÚLTIMA NOITE',6.2,norte-.3,0,8.8,7,0x6a6058,{luz:0xffc878,tinta:'#ffe0b0'});
+ casa('funeraria','FUNERÁRIA PAZ ETERNA',18.4,norte,0,6.6,5.6,0x45424e,{luz:0xe8d8a0,tinta:'#f0e4b8',porta:0x241c20});
  casa('posto','POSTO KM 13',-19,sul,Math.PI,6.4,5.2,0x9a8458,{luz:0x58c8ff,tinta:'#a8e0ff',treme:.45});
  casa('xerife','XERIFE',-6.6,sul,Math.PI,6.6,5.4,0x6a5040,{luz:0xffb040});
  casa('armazem','ARMAZÉM GERAL',6.4,sul,Math.PI,7.2,5.4,0x84603c,{luz:0xff9030});
@@ -130,8 +133,8 @@ function construirCasas(scene,prop,sitio,obstaculos){
  // Rua do Alto (duas calçadas) e Beco do Sino
  for(const[tipo,nome,x,z,ry,w,d,cor,luz]of[
   ['oficina','FERRARIA',-26,-85,0,6,5.2,0x5a4a44,0xff6a20],['quarto','CORTIÇO',-13.6,-85.4,0,7,5.4,0x6a6258,0xffb040],['abandonada','ESCOLA VELHA',.2,-85.8,0,8,6,0x7a5a50,0xff2a30],['cozinha','PADARIA',13.8,-85,0,6.4,5.2,0x8a7050,0xffa040],['quarto','BARBEARIA',26,-84.6,0,5.4,4.8,0x586a78,0x7ae8ff],
-  ['abandonada','CASA 21',-21.6,-72.9,Math.PI,5.6,4.6,0x56604a,0x5aff80],['cozinha','CASA 22',-7.4,-72.9,Math.PI,5.4,4.6,0x7a503c,0xf08a24],['quarto','CASA 23',6.2,-72.9,Math.PI,5.4,4.6,0x6c6450,0xb06aff],['oficina','CARPINTARIA',21,-73.1,Math.PI,5.6,4.6,0x84603c,0xff9030],
-  ['quarto','CASA 7',-19,-37.6,Math.PI,5.2,4.4,0x6a5478,0xb06aff],['cozinha','CASA 8',20.4,-37.6,Math.PI,5.2,4.4,0x587a74,0xffb040]])casa(tipo,nome,x,z,ry,w,d,cor,{luz,treme:.2});
+  ['abandonada','CASA 21',-21.6,-72.9,Math.PI,5.6,4.6,0x56604a,0xe8d8a0],['cozinha','CASA 22',-7.4,-72.9,Math.PI,5.4,4.6,0x7a503c,0xf08a24],['quarto','CASA 23',6.2,-72.9,Math.PI,5.4,4.6,0x6c6450,0xffc878],['oficina','CARPINTARIA',21,-73.1,Math.PI,5.6,4.6,0x84603c,0xff9030],
+  ['quarto','CASA 7',-19,-37.6,Math.PI,5.2,4.4,0x6a6058,0xffc878],['cozinha','CASA 8',20.4,-37.6,Math.PI,5.2,4.4,0x587a74,0xffb040]])casa(tipo,nome,x,z,ry,w,d,cor,{luz,treme:.2});
  // cabanas espalhadas pela ilha
  const dentro=['quarto','cozinha','oficina','quarto','abandonada','cozinha'];
  for(let i=0;i<6;i++){const[x,z]=sitio(SEGURO+14,NUCLEO-20,8.5);erguer(scene,prop,obstaculos,{tipo:dentro[i],nome:'Cabana',x,z,ry:Math.atan2(-x,-z)+R(-.7,.7),w:5,d:4.4,cor:um([0x8a7a40,0x7a503c,0x6c6450]),estilo:'cabana',luz:um([0xf08a24,0xffa040,0x7ae860,0xe86a30]),treme:.12})}
@@ -163,17 +166,17 @@ function pracas(scene,prop,obstaculos){
  for(const[i,x]of[-26,-12.6,12.4,24.8].entries())for(const z of[-57.6,-52.2]){if((i%2===0)!==(z<-55))continue;const cor=[0xff3a28,0xffa030,0x8a50ff,0x50ff90][i];em(x,z,.18,g=>{vara(g,[0,0,0],[.04,3.1,0],.09,.06,0x34242a);vara(g,[0,3.05,0],[.6,3.15,0],.045,.035,0x34242a);tubo(g,.008,.008,.24,3,0x30303c,.58,3,0);peca(g,cil(.12,.16,.34,6),E(cor,1.5),.58,2.72,0);peca(g,new THREE.ConeGeometry(.24,.18,6),F(0x30303c),.58,2.98,0)});luz(x+.58,2.7,z,cor,1.55,i===0?.55:.2,3)}
  // Rua do Alto: postes, tralhas e placas das esquinas
  for(const[i,x]of[-20,-6.8,7,19.6].entries()){const cor=[0x8a50ff,0xffa030,0x50ff90,0xff3a28][i];em(x,-77.2,.18,g=>{vara(g,[0,0,0],[.04,3.1,0],.09,.06,0x34242a);vara(g,[0,3.05,0],[.6,3.15,0],.045,.035,0x34242a)});luz(x+.6,2.95,-77.2,cor,1.2,.3,2)}
- for(const[x,z]of[[-27.5,-78],[27.8,-78.2],[-14,-76.8]])em(x,z,.55,g=>{barril(g,0,0);caixote(g,.8,0,.15,.6)});
- for(const[x,z,nome]of[[-3.4,-60.8,'RUA DO ALTO'],[10.4,-77.4,'BECO DO SINO']]){em(x,z,.12,g=>vara(g,[0,0,0],[0,2.2,0],.07,.06,0x4a2e24));placa(letreiro(nome,1.7),x,2.35,z+.08)}
+ for(const[x,z]of[[27.8,-78.2]])em(x,z,.55,g=>{barril(g,0,0);caixote(g,.8,0,.15,.6)});
+ for(const[x,z,nome]of[[-0.6,-60.8,'RUA DO ALTO'],[10.4,-77.4,'BECO DO SINO']]){em(x,z,.12,g=>vara(g,[0,0,0],[0,2.2,0],.07,.06,0x4a2e24));placa(letreiro(nome,1.7),x,2.35,z+.08)}
  // tralhas, amarradouros e velas
- for(const[x,z]of[[-12.4,-59],[12.2,-58.8],[-12.6,-50],[13,-50.4],[24,-59.5],[-27,-49]])em(x,z,.55,g=>{barril(g,0,0);if(Math.random()<.6){caixote(g,.8,0,.15,.6);barra(x+.8,z+.15,.42)}});
+ for(const[x,z]of[[-12.4,-59],[13,-50.4]])em(x,z,.55,g=>{barril(g,0,0);if(Math.random()<.6){caixote(g,.8,0,.15,.6);barra(x+.8,z+.15,.42)}});
  for(const[x,z]of[[-14.5,-57.4],[11.5,-52.4],[-.8,-58.2]])em(x,z,0,g=>{for(const s of[-.9,.9]){tubo(g,.08,.09,1,6,0x4a2e24,s,.5,0);barra(x+s,z,.15,{baixo:true})}vara(g,[-1,.95,0],[1,.95,0],.06,.06,0x6a4434,5)});
  for(const[x,z]of[[1.8,-53],[-2.2,-57.2],[24.5,-53.5],[-12,-54.4],[13.4,-56.8]]){em(x,z,0,g=>{vela(g,0,0,0,.32);vela(g,.2,0,.12,.2);caveira(g,-.22,0,-.08,.8)});aura(scene,cidX(x),1+.45*ESCALA,cidZ(z),1.3*ESCALA,0xffa028,.45)}
  // caminhonetes abandonadas, em tamanho de verdade
- for(const[x,z,ry]of[[25.4,-49.6,.5],[-30,-65.5,2]]){const wx=cidX(x),wz=cidZ(z),g=prop(wx,wz,0);g.rotation.y=ry;for(const[a,b,r]of ADERECOS[3](g))obstaculos.push({x:wx+Math.cos(ry)*a+Math.sin(ry)*b,z:wz-Math.sin(ry)*a+Math.cos(ry)*b,r})}
+ for(const[rmin,rmax]of[[110,170],[170,240]]){const q=pontoLivre(rmin,rmax,obstaculos);if(!q)continue;const wx=q[0],wz=q[1],ry=q[2],g=prop(wx,wz,0);g.rotation.y=ry;for(const[a,b,r]of ADERECOS[3](g))obstaculos.push({x:wx+Math.cos(ry)*a+Math.sin(ry)*b,z:wz-Math.sin(ry)*a+Math.cos(ry)*b,r})}
  // arcos de entrada
  for(const s of[-1,1]){const x=s*31.5;em(x,-55,0,g=>{for(const z of[-4.2,4.2]){caixa(g,.34,4.4,.34,0x4a2e24,0,2.2,z);caveira(g,0,4.35,z,1.1)}caixa(g,.26,.3,8.8,0x4a2e24,0,4,0)});for(const z of[-59.2,-50.8])barra(x,z,.3);
-  const L=placa(letreiro('POUSO DAS ALMAS',4.6),x+s*.18,3.3,-55);L.rotation.y=s*Math.PI/2;const L2=L.clone();L2.position.x=cidX(x-s*.18);L2.rotation.y=-s*Math.PI/2;scene.add(L2);luz(x,3.9,-55,0xb050ff,1,.2,2)}
+  const L=placa(letreiro('POUSO DAS ALMAS',4.6),x+s*.18,3.3,-55);L.rotation.y=s*Math.PI/2;const L2=L.clone();L2.position.x=cidX(x-s*.18);L2.rotation.y=-s*Math.PI/2;scene.add(L2);luz(x,3.9,-55,0xffc070,1,.2,2)}
  barra(0,-55,4,{off:true})}
 // o fundo do poço não existe na malha: para cada ponto da boca, calcula onde o olhar bateria lá dentro
 function buraco(scene,x,y,z,raio){const u={tempo:{value:0},olho:{value:new THREE.Vector3()},centro:{value:new THREE.Vector2(x,z)},raio:{value:raio}};

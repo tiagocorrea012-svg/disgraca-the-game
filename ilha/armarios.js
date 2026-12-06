@@ -8,7 +8,7 @@ function razaoAndavel(c,obstaculos){const obs=obstaculos.filter(b=>b.r<3&&!b.and
  while(fila.length){const[i,k]=fila.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=i+a,y=k+b,u=x*S,v=y*S,q=x+','+y;if(vis.has(q)||v>D+1.2||v<-D+.2||Math.abs(u)>(v<D-.2?W-.2:1)||!livre(u,v))continue;vis.add(q);fila.push([x,y]);if(v<D-.3)d++}}
  for(let i=Math.ceil((-W+.2)/S);i*S<W-.2;i++)for(let k=Math.ceil((-D+.2)/S);k*S<D-.3;k++)if(livre(i*S,k*S))t++;return d/Math.max(1,t)}
 function criarArmarios(ctx){const{scene,heroi,casas,obstaculos,J}=ctx,lista=[];
- const madeira=new THREE.MeshStandardMaterial({color:0x4a3022,flatShading:true,roughness:1}),porta=new THREE.MeshStandardMaterial({color:0x5c3c2a,flatShading:true,roughness:1}),
+ const interior=new THREE.MeshStandardMaterial({color:0x2e1c12,flatShading:true,roughness:1}),madeira=new THREE.MeshStandardMaterial({color:0x4a3022,flatShading:true,roughness:1}),porta=new THREE.MeshStandardMaterial({color:0x5c3c2a,flatShading:true,roughness:1}),
   fundo=new THREE.MeshStandardMaterial({color:0x120c10,flatShading:true,roughness:1,side:THREE.BackSide}),teia=new THREE.MeshBasicMaterial({color:0xe8e8ee,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}),
   caixaM=new THREE.MeshStandardMaterial({color:0x6a5a2a,flatShading:true,roughness:.9}),laco=new THREE.MeshStandardMaterial({color:0xb08a38,flatShading:true,roughness:.6});
  const gCorpo=new THREE.BoxGeometry(.98,1.95,.52),gPorta=new THREE.BoxGeometry(.46,1.8,.05),gCx=new THREE.BoxGeometry(.34,.2,.22),gTeia=(()=>{const g=new THREE.BufferGeometry(),p=[];
@@ -17,9 +17,11 @@ function criarArmarios(ctx){const{scene,heroi,casas,obstaculos,J}=ctx,lista=[];
  const CICLO=['bala','virote','cartucho','bala'];let ciclo=0;
  const livre=(x,z,folga,andar)=>obstaculos.every(o=>o.off||o.parede||(o.andar!==undefined&&andar!==undefined&&o.andar!==andar)||Math.hypot(o.x-x,o.z-z)>(o.r||0)+folga);
  function montar(c,id,conteudo,u,v,giro){const p=c.mundo(u,v),g=new THREE.Group(),y=c.y+.07*c.s;g.position.set(p.x,y,p.z);g.rotation.y=c.ry+giro;g.scale.setScalar(c.s);scene.add(g);
-  const corpo=new THREE.Mesh(gCorpo,madeira);corpo.position.y=.975;corpo.castShadow=true;g.add(corpo);
-  const dentro=new THREE.Mesh(new THREE.BoxGeometry(.86,1.8,.4),fundo);dentro.position.set(0,.98,.06);g.add(dentro);
-  const portas=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.47,0,.27);const m=new THREE.Mesh(gPorta,porta);m.position.set(-s*.235,.98,0);pv.add(m);g.add(pv);return pv});
+  // caixa aberta na frente: fundo, laterais, tampo, base e prateleiras (dá para ver dentro quando as portas abrem)
+  const P=(w,h,d,x,y,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||madeira);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
+  P(.98,1.95,.04,0,.975,-.24,interior);P(.04,1.95,.52,-.47,.975,0);P(.04,1.95,.52,.47,.975,0);P(.98,.05,.52,0,1.925,0);P(.9,.06,.5,0,.03,0,interior);P(.9,.1,.04,0,.08,.25);
+  for(const y of[.55,1.0,1.45])P(.9,.03,.46,0,y,-.01,interior);
+  const portas=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.47,0,.27);const m=new THREE.Mesh(gPorta,porta);m.position.set(-s*.235,.98,0);pv.add(m);const pux=new THREE.Mesh(new THREE.BoxGeometry(.03,.14,.03),laco);pux.position.set(-s*.4,.98,.04);pv.add(pux);g.add(pv);return pv});
   const web=new THREE.Mesh(gTeia,teia);web.position.set(0,0,.1);web.visible=false;g.add(web);
   let cx=null;if(conteudo!=='teia'){cx=new THREE.Mesh(gCx,caixaM);cx.position.set(.1,1.1,.1);cx.visible=false;g.add(cx);const l=new THREE.Mesh(new THREE.BoxGeometry(.36,.04,.06),laco);l.position.set(0,.1,.12);cx.add(l)}
   const ob={x:p.x,z:p.z,r:.62*c.s,baixo:true,movel:true,andar:0};obstaculos.push(ob);

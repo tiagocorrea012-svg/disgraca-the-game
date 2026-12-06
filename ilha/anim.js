@@ -48,7 +48,7 @@ function carregarAjustes(aj){for(const k in ESTILOS){const novo=JSON.parse(JSON.
 carregarAjustes(guardar.ler('disgraca.animacoes',null));
 function assinatura(b,t,forca){if(!b.rg)return;for(const lista of[BASE_SOLO,SOLOS[b.tipo]||[]])for(const[j,eixo,amp,ritmo,def,estalo]of lista){const g=b.e.membros[GRUPO[j]];let q=t*ritmo*g.ritmo+def+b.pe;if(estalo)q=Math.floor(q*estalo/2)/(estalo/2);
  let v=Math.sin(q);if(estalo)v=v*Math.abs(v);JUNTA[j](b.rg).rotation[eixo]+=v*amp*g.forca*forca}}
-const DURA_GOLPE={corte2:.55,finalizar:.85,marreta:.95,machado:1.15,lanca:.62,orbe:.75,esmaga:.95,serra:.8,corte:.62,agarra:.75,garras:.42,bote:.6,investida:.7,feitico:.8,estocada:.6};
+const DURA_GOLPE={corte2:.55,finalizar:.85,marreta:.95,machado:1.15,lanca:.62,orbe:.75,esmaga:.95,serra:.8,tiro:.4,corte:.62,agarra:.75,garras:.42,bote:.6,investida:.7,feitico:.8,estocada:.6};
 // golpes com arma: pose absoluta do braço direito (ombro x/z, cotovelo) e direção da arma no espaço do corpo
 const POSES_GOLPE={
  corte:{prep:{sh:[-2.6,.55],el:-1.0,dir:[.55,.8,-.25]},bate:{sh:[-.85,-.3],el:-.2,dir:[-.5,-.35,1]},giro:.6},
@@ -58,7 +58,8 @@ const POSES_GOLPE={
  lanca:{prep:{sh:[-.85,.5],el:-1.6,dir:[0,.05,1]},bate:{sh:[-1.5,.1],el:-.05,dir:[0,-.12,1]},tronco:[-.1,.25],avanca:.5},
  corte2:{prep:{sh:[-1.45,-.35],el:-1.35,dir:[-1,.25,.25]},bate:{sh:[-1.4,.95],el:-.15,dir:[1,0,.35]},giro:-.75},
  finalizar:{prep:{sh:[-2.95,.35],el:-.9,dir:[0,.7,-.85]},bate:{sh:[-1.05,.12],el:-.08,dir:[0,-.72,1]},tronco:[-.35,.55],avanca:.75,pulo:.42},
- orbe:{prep:{sh:[-1.7,.7],el:-1.6},bate:{sh:[-1.5,.12],el:-.05},tronco:[-.1,.15]}};
+ orbe:{prep:{sh:[-1.7,.7],el:-1.6},bate:{sh:[-1.5,.12],el:-.05},tronco:[-.1,.15]},
+ tiro:{prep:{sh:[-1.15,.04],el:-1.15,dir:[0,-.02,1]},bate:{sh:[-1.3,.04],el:-.85,dir:[0,.2,1]},tronco:[-.01,-.05]}};
 const ang=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
 
 function boneco(raiz,tipo){
@@ -103,7 +104,7 @@ const _q1=new THREE.Quaternion(),_q2=new THREE.Quaternion(),_qh=new THREE.Quater
 const _mi=new THREE.Matrix4();
 function apontarMundo(g,dw){g.parent.updateWorldMatrix(true,false);_d.copy(dw).transformDirection(_mi.copy(g.parent.matrixWorld).invert());_e.copy(_Y).applyQuaternion(g.quaternion);g.quaternion.premultiply(_q2.setFromUnitVectors(_e,_d))}
 function armas(b,dt,t,op){b.h.updateWorldMatrix(true,true);b.h.getWorldQuaternion(_qh);
- if(b.arma){let dir=null;const rep=b.repouso&&b.repouso.dir&&!(op.morte>0)?_pc.fromArray(b.repouso.dir).normalize():null,m=b.mira;
+ if(b.arma){let dir=null;const rep=b.tipo==='heroi'&&op.armado&&POSE_FOGO[op.arma]&&!(op.morte>0)?_pc.set(0,-.03,1).normalize():b.repouso&&b.repouso.dir&&!(op.morte>0)?_pc.fromArray(b.repouso.dir).normalize():null,m=b.mira;
   if(b.golpe>0&&m){const atual=rep?rep.clone():_e.copy(_Y).transformDirection(b.arma.matrixWorld).applyQuaternion(_q2.copy(_qh).invert()).clone();
    const va=m.A?_pa.fromArray(m.A).normalize():atual,vb=m.B?_pb.fromArray(m.B).normalize():atual;if(b.espelho){if(m.A)va.x*=-1;if(m.B)vb.x*=-1}dir=va.clone().lerp(vb,m.q);dir.y+=Math.sin(m.q*Math.PI)*Math.max(0,.3-va.dot(vb))*1.4;dir.normalize()}
   else dir=rep;if(b.golpe<=0)b.mira=null;if(dir)apontarMundo(b.arma,dir.applyQuaternion(_qh))}
@@ -223,7 +224,7 @@ function posar(b,t,dt,op={}){const e=b.e,rg=b.rg,vel=op.vel||0;
   else if(rg){const R_=rg.armR,L_=rg.armL;
    if(POSES_GOLPE[tp]){const P=POSES_GOLPE[tp],a=R_,[A,B,q]=k<.4?[null,P.prep,suave(k/.4)]:k<.56?[P.prep,P.bate,suave((k-.4)/.16)]:[P.bate,null,suave((k-.56)/.44)],mx=(cur,f)=>{const va=A?f(A):cur,vb=B?f(B):cur;return va+(vb-va)*q},env=Math.max(prep,bate);
     a.sh.rotation.x=mx(a.sh.rotation.x,p=>p.sh[0]);a.sh.rotation.z=mx(a.sh.rotation.z,p=>p.sh[1]);a.sh.rotation.y*=1-env;a.el.rotation.x=mx(a.el.rotation.x,p=>p.el);a.el.rotation.y*=1-env;a.el.rotation.z*=1-env;a.hn.rotation.set(a.hn.rotation.x*(1-env),0,0);
-    const tr=P.tronco||[0,0];rg.spine.rotation.x+=tr[0]*prep+tr[1]*bate;rg.chest.rotation.y+=(P.giro||0)*(bate-prep);E.position.z+=(P.avanca||0)*bate;E.position.y+=(P.pulo||0)*prep;if(P.prep.dir)b.mira={A:A&&A.dir,B:B&&B.dir,q};if(b.tipo==='heroi')corpoNoGolpe(b,P,prep,bate)}
+    const tr=P.tronco||[0,0];rg.spine.rotation.x+=tr[0]*prep+tr[1]*bate;rg.chest.rotation.y+=(P.giro||0)*(bate-prep);E.position.z+=(P.avanca||0)*bate;E.position.y+=(P.pulo||0)*prep;if(P.prep.dir)b.mira={A:A&&A.dir,B:B&&B.dir,q};if(b.tipo==='heroi'&&tp!=='tiro')corpoNoGolpe(b,P,prep,bate)}
    
    else if(tp==='agarra'){for(const a of[R_,L_]){a.sh.rotation.x+=-prep*.6-bate*1.25;a.el.rotation.x+=prep*-.8+bate*.3}rg.head.rotation.x+=-prep*.4+bate*.5;rg.spine.rotation.x+=bate*.35}
    else if(tp==='garras'){const a=alt>0?R_:L_;a.sh.rotation.x+=-prep*1.9-bate*1.0;a.sh.rotation.z+=alt*(-prep*.8+bate*.8);rg.chest.rotation.y+=alt*(-prep*.7+bate*.75);rg.spine.rotation.x+=bate*.2}

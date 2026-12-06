@@ -63,7 +63,7 @@ function horizonte(nevoa){const m=new THREE.Mesh(new THREE.SphereGeometry(190,48
 
 function construirMundo(scene){
  const obstaculos=[],parados=[],capelaPartes=[];
- scene.background=new THREE.Color(0x07050f);scene.fog=new THREE.FogExp2(0x121029,.082);scene.userData.relevo=true;
+ scene.background=new THREE.Color(0x07050f);scene.fog=new THREE.FogExp2(0x121029,.058);scene.userData.relevo=true;
  const hemi=new THREE.HemisphereLight(0x8a80d0,0x120a1c,.4);scene.add(hemi);
  // cores da noite e do dia nevoento, misturadas conforme a hora
  const par=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],CORES={nevoa:par(0x121029,0x9fb0bd),fundo:par(0x07050f,0x93a8bb),alto:par(0x8a80d0,0xc8d6e4),baixo:par(0x120a1c,0x667a52),astro:par(0x9c94ff,0xf4e6c4),fumaca:par(0x2e2850,0xdde4ee),cinza:par(0xb090ff,0xfff4dc)};
@@ -72,14 +72,18 @@ function construirMundo(scene){
  Object.assign(lua.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:70});scene.add(lua,lua.target);
  const disco=new THREE.Mesh(new THREE.IcosahedronGeometry(6,1),new THREE.MeshBasicMaterial({color:0xc4b4ff,fog:false}));scene.add(disco);
  // o chão vai em ladrilhos, para só desenhar o que está perto
- const ladrilhos=[],matChao=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1}),treme=(x,z,k)=>(((Math.sin(x*12.9898+z*78.233+k)*43758.5453)%1+1)%1-.5)*.9;
+ const ladrilhos=[],matChao=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:false,roughness:1}),treme=(x,z,k)=>(((Math.sin(x*12.9898+z*78.233+k)*43758.5453)%1+1)%1-.5)*.55;
  for(let lx=-5;lx<5;lx++)for(let lz=-5;lz<5;lz++){const cx=lx*70+35,cz=lz*70+35;if(Math.hypot(Math.max(0,Math.abs(cx)-35),Math.max(0,Math.abs(cz)-35))>RAIO+8)continue;
  const g=new THREE.PlaneGeometry(70,70,33,33);g.rotateX(-Math.PI/2);g.translate(cx,0,cz);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);const jx=treme(x,z,1),jz=treme(x,z,2);x+=jx;z+=jz;p.setXYZ(i,x,altura(x,z),z)}
   const n=g.toNonIndexed(),q=n.attributes.position,cor=[],c=new THREE.Color();
-  for(let i=0;i<q.count;i+=3){const x=q.getX(i),z=q.getZ(i),y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,s=Math.random(),trilha=Math.abs(x+Math.sin(z*.12)*2.5)<1.7&&z>9&&z<100||naTrilha(x,z);
-   c.set(naCidade(x,z,-1+Math.sin(x*.7)*1.5)?(ruaDaCidade(x,z)?[0x6a4e48,0x74564c][s*2|0]:[0x4e3c40,0x584446,0x463840][s*3|0]):y<.45?[0x5e5674,0x524a66][s*2|0]:trilha?[0x55406a,0x5e4872][s*2|0]:[0x2f3a46,0x363c52,0x293240,0x3c3854][s*4|0]);if(y>=.45&&!trilha&&!naCidade(x,z)){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.55)c.set(s<.5?0x4c3a60:0x443456);else if(mancha_<-.6)c.set(s<.5?0x242436:0x2a283a)}for(let k=0;k<3;k++)cor.push(c.r,c.g,c.b)}
-  n.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));{const uv=n.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)*.19,q.getZ(i)*.19)}n.computeVertexNormals();
+  // cor por vértice e vinda de um ruído suave: manchas largas que se misturam, sem cada triângulo de uma cor
+  const pal=(l,s)=>{const t=Math.max(0,Math.min(.9999,s))*(l.length-1),k=Math.floor(t);return c2.set(l[k]).lerp(c3.set(l[k+1]),t-k)},c2=new THREE.Color(),c3=new THREE.Color();
+  for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),y=q.getY(i),s=Math.max(0,Math.min(1,.5+(Math.sin(x*.23+z*.05)+Math.sin(z*.19-x*.07)+Math.sin((x+z)*.11))/5.2)),trilha=Math.abs(x+Math.sin(z*.12)*2.5)<1.7&&z>9&&z<100||naTrilha(x,z);
+   c.copy(naCidade(x,z,-1+Math.sin(x*.7)*1.5)?(ruaDaCidade(x,z)?pal([0x6a4e48,0x74564c],s):pal([0x4e3c40,0x584446,0x463840],s)):y<.45?pal([0x5e5674,0x524a66],s):trilha?pal([0x55406a,0x5e4872],s):pal([0x2f3a46,0x363c52,0x293240,0x3c3854],s));
+   if(y>=.45&&!trilha&&!naCidade(x,z)){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.45)c.lerp(c2.set(0x4c3a60),Math.min(1,(mancha_-.45)*4));else if(mancha_<-.5)c.lerp(c2.set(0x242436),Math.min(1,(-.5-mancha_)*4))}
+   cor.push(c.r,c.g,c.b)}
+  n.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));{const uv=n.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)*.19,q.getZ(i)*.19)}{const nr=n.attributes.normal,e=.9;for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),gx=(altura(x-e,z)-altura(x+e,z))/(2*e),gz=(altura(x,z-e)-altura(x,z+e))/(2*e),l=Math.hypot(gx,1,gz);nr.setXYZ(i,gx/l,1/l,gz/l)}}
   const m=new THREE.Mesh(n,matChao);m.receiveShadow=true;m.userData={x:cx,z:cz};scene.add(m);ladrilhos.push(m)}
  const mar=agua();scene.add(mar);const ceu=horizonte(scene.fog.color);scene.add(ceu);
 
@@ -173,7 +177,7 @@ function construirMundo(scene){
 
  function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1},dia=scene.userData.dia||0,abrigo=(Math.abs(p.x)<6&&Math.abs(p.z)<8)||!!(scene.userData.dentro);
   telhadoCap.visible=!(Math.abs(p.x)<6.6&&Math.abs(p.z)<9.5);
-  scene.fog.density+=((abrigo?.056-.034*dia:.098-.036*dia)-scene.fog.density)*Math.min(1,dt*1.5);
+  scene.fog.density+=((abrigo?.05-.03*dia:.064-.026*dia)-scene.fog.density)*Math.min(1,dt*1.5);
   forcaAura.value=.62-.44*dia;
   if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');matChao.color.setRGB(1+.18*dia,1+.36*dia,1+.01*dia);hemi.intensity=.4+.36*dia;lua.intensity=.56+.26*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
   {const mi=scene.userData.mina;if(mi){scene.fog.density=mi.d;scene.fog.color.setHex(mi.cor);scene.background.setHex(mi.cor);hemi.intensity=.62;lua.intensity=0;diaK=-9}}
