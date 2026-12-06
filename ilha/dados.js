@@ -17,6 +17,7 @@ const TRACOS={
  explosivo:['Instável','explode ao morrer'],
  apagador:['Apagador','sopra a sua luz quando chega perto']};
 // armas fora da capela: região, deslocamento do centro, munição que vem junto e quem vigia [tipo, quantos, nível]
+let FACAO_CASA=null;
 const ARMAS_NO_MAPA=[
  {arma:'facao',em:'espantalhos',d:[-12,-10],guardas:[['zumbi',2,5]]},
  {arma:'machado',em:'acampamento',d:[6,-6],guardas:[['zumbi',3,6]]},

@@ -56,7 +56,7 @@ function horizonte(nevoa){const m=new THREE.Mesh(new THREE.SphereGeometry(190,48
   float lua=max(0.,dot(d,normalize(vec3(-60.,46.,-130.))));c+=vec3(.3,.22,.62)*pow(lua,70.)+vec3(.055,.025,.13)*pow(lua,7.);float est=fract(sin(dot(floor(d.xz/max(.2,y)*70.),vec2(12.9898,78.233)))*43758.5453);c+=step(.9965,est)*smoothstep(.12,.4,y)*.55;
   float nuv=sin(a*5.+tempo*.02+y*9.)*sin(a*11.-tempo*.015+y*23.);c+=vec3(.035,.025,.085)*smoothstep(0.,.8,nuv)*smoothstep(.06,.25,y)*(1.-smoothstep(.3,.7,y));
   // de dia: céu fechado, branco sujo, com o sol só adivinhado atrás da névoa
-  vec3 cd=mix(nevoa,nevoa*.8,smoothstep(.03,.6,y))+vec3(.2,.19,.16)*pow(lua,34.)+vec3(.045)*smoothstep(-.2,.9,nuv)*smoothstep(.05,.3,y);c=mix(c,cd,dia);
+  vec3 cd=mix(nevoa,vec3(.4,.55,.72),smoothstep(.03,.55,y))+vec3(.8,.72,.4)*pow(lua,40.)+vec3(.3,.22,.08)*pow(lua,5.)+vec3(.16)*smoothstep(-.2,.9,nuv)*smoothstep(.05,.3,y);c=mix(c,cd,dia);
   // de dia a mata distante quase some na névoa: nunca mais escura que as árvores de verdade à frente
   c=mix(c,nevoa*mix(.74,.955,dia),smoothstep(.004,-.004,y-mata(a,38.,.07,.035)));c=mix(c,nevoa*mix(.52,.9,dia),smoothstep(.004,-.004,y-mata(a+1.7,61.,.025,.028)));
   c=mix(c,nevoa,1.-smoothstep(-.02,.035,y));gl_FragColor=vec4(c,1.);}`}));m.renderOrder=-1;m.frustumCulled=false;return m}
@@ -66,7 +66,7 @@ function construirMundo(scene){
  scene.background=new THREE.Color(0x07050f);scene.fog=new THREE.FogExp2(0x121029,.082);scene.userData.relevo=true;
  const hemi=new THREE.HemisphereLight(0x8a80d0,0x120a1c,.4);scene.add(hemi);
  // cores da noite e do dia nevoento, misturadas conforme a hora
- const par=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],CORES={nevoa:par(0x121029,0x84848c),fundo:par(0x07050f,0x84848c),alto:par(0x8a80d0,0xc4c6cc),baixo:par(0x120a1c,0x4e4648),astro:par(0x9c94ff,0xd6d0c4),fumaca:par(0x2e2850,0xa6a6ae),cinza:par(0xb090ff,0xe4e0da)};
+ const par=(a,b)=>[new THREE.Color(a),new THREE.Color(b)],CORES={nevoa:par(0x121029,0x9fb0bd),fundo:par(0x07050f,0x93a8bb),alto:par(0x8a80d0,0xc8d6e4),baixo:par(0x120a1c,0x667a52),astro:par(0x9c94ff,0xf4e6c4),fumaca:par(0x2e2850,0xdde4ee),cinza:par(0xb090ff,0xfff4dc)};
  let diaK=-1;
  const lua=new THREE.DirectionalLight(0x9c94ff,.56);lua.castShadow=true;lua.shadow.mapSize.set(1024,1024);lua.shadow.bias=-.0008;lua.shadow.normalBias=.035;
  Object.assign(lua.shadow.camera,{left:-20,right:20,top:20,bottom:-20,far:70});scene.add(lua,lua.target);
@@ -173,9 +173,9 @@ function construirMundo(scene){
 
  function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1},dia=scene.userData.dia||0,abrigo=(Math.abs(p.x)<6&&Math.abs(p.z)<8)||!!(scene.userData.dentro);
   telhadoCap.visible=!(Math.abs(p.x)<6.6&&Math.abs(p.z)<9.5);
-  scene.fog.density+=((abrigo?.048-.016*dia:.082-.016*dia)-scene.fog.density)*Math.min(1,dt*1.5);
+  scene.fog.density+=((abrigo?.056-.034*dia:.098-.052*dia)-scene.fog.density)*Math.min(1,dt*1.5);
   forcaAura.value=.62-.44*dia;
-  if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');hemi.intensity=.4+.42*dia;lua.intensity=.56-.08*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
+  if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');matChao.color.setRGB(1+.32*dia,1+.65*dia,1+.02*dia);hemi.intensity=.4+.55*dia;lua.intensity=.56+.4*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
   for(let i=0;i<nuvens.length;i++){const n=nuvens[i];if(i>=Q.nuvens){n.visible=false;continue}n.position.x+=dt*(.35+n.userData.h*.2);if(n.position.x-p.x>42)n.position.x-=84;if(n.position.x-p.x<-42)n.position.x+=84;if(n.position.z-p.z>42)n.position.z-=84;if(n.position.z-p.z<-42)n.position.z+=84;
    const dentro=Math.abs(n.position.x)<8&&Math.abs(n.position.z)<10,perto=Math.hypot(n.position.x-p.x,n.position.z-p.z);
    n.position.y=Math.max(0,altura(n.position.x,n.position.z))+n.userData.h;n.visible=!dentro&&perto<30;n.material.opacity=dentro?0:(1-.28*dia)*(1+(170-Q.nuvens)/260)*n.userData.op*clamp((perto-2)/7,.16,1)*(1+Math.sin(t*.5+n.userData.h*9)*.2);n.material.rotation=Math.sin(t*.08+n.userData.h*5)*.15}

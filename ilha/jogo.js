@@ -52,7 +52,7 @@ function povoar(g,magico){g.vivos=0;for(let i=0;i<g.n;i++){const a=i/g.n*6.283+R
  e.grupo=g;e.guarda=!!g.guarda;e.casa={x:e.h.position.x,z:e.h.position.z};if(g.tipo==='chorona'){e.vida=e.max}selvagens.push(e);g.vivos++}}
 // no começo a ilha está quieta: os grupos dormem e só nascem, longe da vista, conforme o jogador avança
 function semear(g){if(DEMO){povoar(g);return}g.dorme=true;g.vivos=0;g.t=0;if(g.n>1&&Math.random()<.4)g.n=1}
-function podeNascer(g,hp){if(!g.dorme)return true;if(t<(J.graca||0))return false;const d=Math.hypot(g.x-hp.x,g.z-hp.z);if(d<42||d>105)return false;const dias=rpg?rpg.estado.dias:1,teto=2+2*(dias-1)+2*rankAura(J.aura||0);if(g.nivel>teto)return false;let vivos=0;for(const q of grupos)if(q.vivos>0&&!q.temporario)vivos++;if(vivos>=3+2*dias)return false;g.dorme=false;return true}
+function podeNascer(g,hp){if(!g.dorme)return true;if(t<(J.graca||0)||J.etapa<99)return false;const d=Math.hypot(g.x-hp.x,g.z-hp.z);if(d<42||d>105)return false;const dias=rpg?rpg.estado.dias:1,teto=2+2*(dias-1)+2*rankAura(J.aura||0);if(g.nivel>teto)return false;let vivos=0;for(const q of grupos)if(q.vivos>0&&!q.temporario)vivos++;if(vivos>=3+2*dias)return false;g.dorme=false;return true}
 for(const[tipo,n,dmin]of[['zumbi',3,18],['zumbi',2,20],['esqueleto',3,22],['aranha',3,26],['mumia',3,28],['fantasma',2,30],['chorona',1,24],['bruxa',1,32],['palhaco',2,34],['enfermeira',3,36],['lobisomem',2,42],['vampiro',1,44],['chorona',1,46],['lenhador',1,48],['remendado',1,50],['demonio',1,54],['carrasco',1,56],['zumbi',3,62],['esqueleto',3,68],['lobisomem',2,74],['enfermeira',2,70],['aranha',3,78],['palhaco',2,80],['zumbi',3,40],['esqueleto',2,60],['aranha',3,52],['mumia',2,76],['bruxa',1,66],['fantasma',2,58]]){
  let x,z,i=0;do{[x,z]=mundo.sitio(Math.max(SEGURO+6,dmin*1.4-9),NUCLEO-7,2.5)}while(++i<80&&grupos.some(g=>Math.hypot(g.x-x,g.z-z)<17));
  const g={tipo,n,x,z,nivel:1+Math.floor((dmin-18)/9),t:0,vivos:0};grupos.push(g);semear(g)}
@@ -346,7 +346,7 @@ function vizinhos(p){const agora=performance.now();if(obstaculos.length!==gradeN
  return grade.get(Math.floor(p.x/CELULA)*4096+Math.floor(p.z/CELULA))||[]}
 function empurrar(p,r,alto,solto){for(const o of vizinhos(p)){if(o.off||(alto&&o.baixo)||(solto&&o.parede)||(o.andar!==undefined&&o.andar!==(p.y-o.base>1.5?1:0)))continue;const dx=p.x-o.x,dz=p.z-o.z,m=o.r+r;if(Math.abs(dx)<m&&Math.abs(dz)<m){const d=Math.hypot(dx,dz);if(d<m&&d>.001){p.x=o.x+dx/d*m;p.z=o.z+dz/d*m}}}}
 // o pesadelo começa num canto perdido da ilha, nunca na capela
-function despertar(){const[x,z]=DESPERTARES[Math.random()*DESPERTARES.length|0];return[x,z+1.6]}
+function despertar(){const L=[DESPERTARES[0],DESPERTARES[3]],[x,z]=L[Math.random()*L.length|0];return[x,z+1.6]}
 function ferirJogador(q){if((cinema&&cinema.ativo)||J.adm||J.rolar>0||J.salto||tela!=='jogo')return;if(Math.random()<J.esquiva){aviso('Esquivou',.8);return}q*=1-J.defesa;equip.apanhou();if(J.escudo>0){J.escudo-=q;som.tocar('escudo',.5);magia.explosaoDe(heroi.position.clone().setY(heroi.position.y+1.1),0x5ff0d0,10,3,.5);return}if(J.bike)bikes.derrubar(true);J.apanhou=true;som.tocar('dor');J.tranco=.3;J.vida-=q;tranco(eu);J.ler=0;$('#vinheta').classList.add('dor');J.dorT=.28;
  if(J.vida<=0&&!equip.salvarDaMorte()){if(ameacas)ameacas.morreu();J.vida=maxVida();J.lento=J.alt=J.vy=0;J.vel.set(0,0);{const[x,z]=despertar();heroi.position.set(x,chaoDe(x,z),z);J.chao=heroi.position.y;yaw=Math.atan2(-x,-z);heroi.rotation.y=camYaw=yaw;selar(x,z,1.4,SURGIR+.8)}for(const e of selvagens){e.furia=0;e.busca=0;if(e.estado)e.estado='foge'}materializar(scene,eu.raiz,'surge',SURGIR);J.chegada=SURGIR;aviso('Você acorda perdido, longe de tudo',4)}}
 
@@ -640,7 +640,7 @@ ameacas=criarAmeacas({ouro:ganharOuro,negociar:()=>loja.abrir(),scene,heroi,J,av
 obras=criarObras({scene,heroi,J,aviso,casas,obstaculos,selvagens,salvar,yaw:()=>yaw,materiais:()=>rpg.estado.mat,corromper:q=>rpg.corromper(q),ferir:(e,q)=>ferir(e,q,null),explosao:(x,z,c)=>magia.explosaoDe(new THREE.Vector3(x,altura(x,z)+1,z),c,10,3,.6)});obras.carregar(J.obr);
 cao=comSemente(4,()=>criarCao({scene,heroi,J,selvagens,casas,obstaculos,aviso,salvar,empurrar,chao:chaoDe,materiais:()=>rpg.estado.mat,ferir:(e,q)=>ferir(e,q,{}),selar:(x,z)=>selar(x,z,1.1,1.4,0xffd066),adotou:()=>{}}));
 cinema=criarCinema({scene,camera,heroi,J,casas,mundo,salvar,soltar,nos:()=>mapa.nos,baus:()=>objetos.lista});
-jornada=criarJornada({scene,heroi,J,aviso,casas,selvagens,grupos,criar,salvar});
+jornada=criarJornada({scene,camera,obstaculos,heroi,J,aviso,casas,selvagens,grupos,criar,salvar});
 const haloAura=aura(scene,0,0,0,2,0x8aa0ff,0);haloAura.visible=false;
 conquistas=criarConquistas({J,almas,salvar,dias:()=>rpg.estado.dias});
 $('#ritualChefe').onclick=()=>{if(ameacas.invocarChefe())ir('jogo')};

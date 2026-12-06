@@ -131,3 +131,10 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Fontes: a URL do Google Fonts tinha `family=family=` (HTTP 400), então nenhuma fonte carregava e o celular caía no `cursive`. Corrigido em identidade/tema.css.
 - Menus: botões facetados trocados por vidro fosco com fio fino; pausa compacta no celular em paisagem.
 - Falta conferir: online (sala com jornada/cão), sensação real de jogo no celular, ritmo do dia/noite jogando de verdade.
+
+## Rodada de 06/12: abertura revista
+- Personagem novo nasce no sul (26,108) ou oeste (-126,27), longe da cidade.
+- Jornada: Armazém Geral → facão dentro da casa → ao sair, 2 zumbis → só então a ilha "liga" (criaturas, tomos). Objetivo na lateral esquerda com distância e seta; sem luz-guia.
+- Dia colorido, porém encoberto e com névoa leve (suspense); noite mais densa e embaçada.
+- Menus minimalistas (só texto e fio); pausa sem rolagem, dimensionada pela altura.
+- Falta conferir: online com a jornada, leitura do painel lateral no celular real, equilíbrio de cor do dia jogando.

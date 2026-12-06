@@ -41,13 +41,13 @@ function criarPos(renderer){
   if(mov>0.){for(int i=0;i<6;i++){vec2 q=u+v*(float(i)/5.-.5);c+=texture2D(tCor,q).rgb;}c/=6.;c.r=mix(c.r,texture2D(tCor,u+ab).r,.4);c.b=mix(c.b,texture2D(tCor,u-ab).b,.4);}else{c=texture2D(tCor,u).rgb;c.r=texture2D(tCor,u+ab).r;c.b=texture2D(tCor,u-ab).b;}
   if(aoF>0.){float ao=texture2D(tAO,u).r,cl=dot(c,vec3(.299,.587,.114));c*=mix(1.,mix(ao,1.,smoothstep(.5,.92,cl)),aoF);}
   c+=(texture2D(b0,u).rgb*.34+texture2D(b1,u).rgb*.3+texture2D(b2,u).rgb*.26)*(1.-dia*.72);
-  c*=mix(vec3(.95,.94,1.1),vec3(1.,.99,.985),dia);c=mix(c,c*vec3(1.4,.56,.55)+vec3(.032,0.,.004),sangue);c=c/(1.+max(vec3(0.),c-.8)*.6);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.3);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1-tensao*.3-dia*.5);c=(c-.5)*(1.06+tensao*.08)+.5;
-  float vi=smoothstep(.07,.6,r2*(1.+tensao*.75));c*=1.-vi*(.78-dia*.3+tensao*.2);
+  c*=mix(vec3(.95,.94,1.1),vec3(1.05,1.01,.93),dia);c=mix(c,c*vec3(1.4,.56,.55)+vec3(.032,0.,.004),sangue);c=c/(1.+max(vec3(0.),c-.8)*.6);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.3);float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.1-tensao*.3+dia*.08);c=(c-.5)*(1.06+tensao*.08)+.5;
+  float vi=smoothstep(.07,.6,r2*(1.+tensao*.75));c*=1.-vi*(.78-dia*.36+tensao*.2);
   c=mix(c,vec3(.34,.01,.02),clamp(smoothstep(.05,.5,r2)*(dor*.95+tensao*tensao*.2),0.,1.));
   float g=fract(sin(dot(vUv*vec2(1234.5,987.6)+tempo,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*(.025+tensao*.05);
   if(filme>0.){vec2 px=vec2(.0011,.0016);vec3 macio=(texture2D(tCor,u+px).rgb+texture2D(tCor,u-px).rgb+texture2D(tCor,u+vec2(px.x,-px.y)).rgb+texture2D(tCor,u-vec2(px.x,-px.y)).rgb)*.25;c+=(macio-texture2D(tCor,u).rgb)*.35;
-   float y=dot(c,vec3(.299,.587,.114));c=mix(vec3(y),c,.78);c*=mix(vec3(.82,1.06,1.04),vec3(1.1,1.01,.86),smoothstep(.04,.55,y));c=mix(c,c*c*(3.-2.*c),.22);c=c*.965+vec3(.012,.019,.017);
-   float gr=fract(sin(dot(floor(vUv*vec2(640.,360.))+fract(tempo*7.)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.062*(1.-y*.6);
+   float y=dot(c,vec3(.299,.587,.114));c=mix(vec3(y),c,mix(.78,1.12,dia));c*=mix(mix(vec3(.82,1.06,1.04),vec3(1.1,1.01,.86),smoothstep(.04,.55,y)),vec3(1.),dia*.85);c=mix(c,c*c*(3.-2.*c),.22);c=c*.965+vec3(.012,.019,.017);
+   float gr=fract(sin(dot(floor(vUv*vec2(640.,360.))+fract(tempo*7.)*91.,vec2(12.9898,78.233)))*43758.5453);c+=(gr-.5)*.062*(1.-y*.6)*(1.-dia*.5);
    // sem linhas de varredura: em tela com escala elas viravam faixas pretas largas
    c*=.978;c*=1.+sin(tempo*47.)*.008+sin(tempo*13.7)*.007;}
   gl_FragColor=vec4(clamp(c,0.,1.),1.);}`,{tCor:{value:liso.texture},tProf:{value:rt.depthTexture},b0:{value:niveis[0].a.texture},b1:{value:niveis[1].a.texture},b2:{value:niveis[2].a.texture},inv:{value:inv},ant:{value:ant},mov:{value:.55},tensao:{value:0},dor:{value:0},tempo:{value:0},filme:{value:1},dia:{value:0},sangue:{value:0},tAO:{value:aoB.texture},aoF:{value:0}});

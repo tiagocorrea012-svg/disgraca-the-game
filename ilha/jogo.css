@@ -427,11 +427,15 @@ body.cinema #hud,body.cinema #barra,body.cinema #dica,body.cinema #aviso,body.ci
 #feitos li b{display:block;font:600 13px var(--fonte)}
 #feitos li span{font-size:12px;opacity:.8}
 
-/* objetivo da jornada: uma linha discreta */
-#jornada{position:fixed;left:50%;top:5.5vh;z-index:9;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .9s,transform .9s;text-align:center;text-shadow:0 2px 10px #000,0 0 3px #000}
-#jornada.on{opacity:.92;transform:translate(-50%,0)}
-#jornada small{display:block;font:500 10px var(--fonte);letter-spacing:.3em;text-transform:uppercase;color:#9ff4ff;opacity:.8;margin-bottom:3px}
-#jornada b{font:500 clamp(14px,1.9vw,19px) var(--fonte);letter-spacing:.04em;color:#f4efff}
+/* objetivo da jornada: lateral, minimalista */
+#jornada{position:fixed;left:22px;top:26%;z-index:9;max-width:230px;opacity:0;pointer-events:none;transition:opacity .9s;text-shadow:0 1px 8px #000,0 0 2px #000;border-left:2px solid rgba(255,255,255,.5);padding:2px 0 2px 12px}
+#jornada.on{opacity:.95}
+#jornada small{display:block;font:600 9px var(--fonte);letter-spacing:.3em;text-transform:uppercase;color:#d9c8ff;opacity:.75;margin-bottom:4px}
+#jornada b{display:block;font:600 15px/1.3 var(--fonte);letter-spacing:.02em;color:#fff}
+#jornada i{display:flex;align-items:center;gap:8px;margin-top:8px;font-style:normal;color:#e8e0ff}
+#jornada i span{display:block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:16px solid #fff;transition:transform .15s}
+#jornada i em{font:600 13px var(--fonte);font-style:normal;letter-spacing:.08em}
+#jornada.sem i{display:none}
 body.cinema #jornada{visibility:hidden}
 
 /* ===== Acabamento premium e limpo (menus e celular) ===== */
@@ -458,7 +462,7 @@ kbd{clip-path:none;border-radius:3px}
 .toque .botao{font-size:12px;padding:12px 16px}
 .toque #pausa:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));padding:22px 14px;max-width:420px;margin-inline:auto}
 .toque #aviso,.toque #dica{font-size:14px;letter-spacing:.02em;text-shadow:0 2px 8px #000}
-.toque #jornada{top:3.5vh}
+.toque #jornada{top:20%;left:12px;max-width:180px}.toque #jornada b{font-size:13px}
 #pausa>h2,.tela h2,.folha h2,.caixa h2{font-family:Cinzel,Georgia,serif;font-weight:600;letter-spacing:.2em;text-transform:uppercase;font-size:clamp(18px,2.2vw,26px)}
 @media(max-height:520px){
  #pausa:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));max-width:640px;padding:14px 12px;gap:7px}
@@ -466,3 +470,28 @@ kbd{clip-path:none;border-radius:3px}
  .tela#pausa>#continuar,.tela#pausa>#sair{width:min(340px,100%);padding:11px}
  #pausa>h2{margin:0 0 2px}
 }
+
+/* minimalismo final: sem caixas, só texto e fio */
+.botao,.botao.fraco{background:transparent!important;border:0!important;border-bottom:1px solid rgba(220,205,255,.22)!important;border-radius:0;box-shadow:none!important;backdrop-filter:none;color:#e4dcf6;font-weight:500;letter-spacing:.24em;padding:13px 10px}
+.botao:hover,.botao:focus-visible,.botao.fraco:hover,.botao.fraco:focus-visible{background:rgba(255,255,255,.05)!important;border-bottom-color:rgba(255,255,255,.75)!important;color:#fff;box-shadow:none!important}
+.botao.fraco{color:#a99fcc}
+.botao.principal,#titulo nav #retomar,.tela#pausa>#continuar{background:rgba(255,255,255,.07)!important;border-bottom:1px solid rgba(255,255,255,.7)!important;color:#fff}
+#quem .botao.on,#qualidade .botao.on{background:rgba(255,255,255,.14)!important;color:#fff;border-bottom-color:#fff!important}
+.tela#pausa>#sair{color:#d9a0a0;border-bottom-color:rgba(230,140,140,.3)!important}
+.folha,.caixa,.lateral aside,.lista{border:0;border-radius:0;background:rgba(10,6,20,.72);box-shadow:none;backdrop-filter:blur(8px)}
+.tela.sobre input,#nomeHeroi{border:0;border-bottom:1px solid rgba(220,205,255,.3);border-radius:0;background:transparent}
+.toque .botao{padding:11px 8px}
+
+body:has(.tela:not([hidden])) #jornada,body:has(#hud[hidden]) #jornada{visibility:hidden}
+/* pausa sem rolagem: tudo cabe na tela, proporcional à altura */
+#pausa:not([hidden]){overflow:hidden!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:min(760px,96vw);margin-inline:auto;gap:clamp(3px,1.1vh,9px) clamp(6px,1.4vw,12px)!important;padding:clamp(6px,2vh,26px) 12px!important;align-content:center!important}
+#pausa>h2{margin:0!important;font-size:clamp(14px,3.2vh,24px)!important}
+.tela#pausa>.botao{padding:clamp(5px,1.5vh,13px) 6px!important;font-size:clamp(9px,1.7vh,11.5px)!important;letter-spacing:.12em!important;line-height:1.2!important}
+.tela#pausa>#continuar{width:min(340px,100%)!important;padding:clamp(7px,2vh,15px)!important;font-size:clamp(11px,2vh,14px)!important;margin:0!important}
+.tela#pausa>#sair{width:min(340px,100%)!important;margin-top:clamp(0px,.6vh,6px)!important;grid-column:1/-1}
+#pausa>.rotulo{margin:clamp(2px,1vh,10px) 0 0!important;font-size:clamp(9px,1.6vh,11px)!important}
+#pausa>#qualidade{margin:0!important}
+.tela #qualidade .botao,.tela#pausa #qualidade .botao{padding:clamp(4px,1.2vh,8px) 12px!important;font-size:clamp(9px,1.6vh,10px)!important}
+#pausa>.controles{display:none!important}
+#pausa.com-controles>.controles{display:grid!important;font-size:clamp(9px,1.6vh,12px)!important}
+@media(max-width:560px){#pausa:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
