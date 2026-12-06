@@ -2,7 +2,7 @@
 // Tudo o que fica pelo caminho, sempre com motivo: estradas com tochas, capelinhas dos tomos,
 // sítios na beira da estrada (cada um é uma cena montada) e a mata de fora do miolo.
 const CANTOS=[];
-function tocha(g){const T=tabua(0x3e2a18);peca(g,cil(.07,.11,2,6),T,0,1,0);peca(g,cil(.17,.09,.28,7),ferro(0x3a3036),0,2.08,0);add(g,Cone(.13,.4,6),0xff9a30,0,2.4,0,glow(0xff6a10,2.6));add(g,Cone(.07,.24,5),0xffe090,0,2.34,0,glow(0xffc040,2.4))}
+function tocha(g){const T=tabua(0x3e2a18),F=ferro(0x3a3036),P=MT('pedra',0x5e5866);for(let i=0;i<4;i++){const a=i*1.57+.4;peca(g,new THREE.DodecahedronGeometry(.13+i%2*.04,0),P,Math.cos(a)*.17,.07,Math.sin(a)*.17)}peca(g,cil(.065,.1,2,6),T,0,1,0);for(const y of[.55,1.72,1.82])peca(g,cil(.09,.09,.05,6),F,0,y,0);peca(g,cil(.15,.08,.1,7),F,0,2.0,0);peca(g,cil(.11,.12,.2,7),tabua(0x2a1c12),0,2.14,0);for(let i=0;i<4;i++){const a=i*1.57;vara(g,[Math.cos(a)*.12,2.02,Math.sin(a)*.12],[Math.cos(a)*.2,2.34,Math.sin(a)*.2],.016,.01,0x2c2428)}add(g,Cone(.12,.42,6),0xff8420,0,2.44,0,glow(0xff6010,2.4));add(g,Cone(.07,.28,5),0xffc040,.05,2.38,.03,glow(0xffa020,2.4)).rotation.z=-.22;add(g,Cone(.045,.2,5),0xfff0b0,-.03,2.33,-.02,glow(0xffe080,2.6))}
 function capelinha(g){const P=MT('pedra',0x6e6688),P2=MT('pedra',0x524c6c),T=tabua(0x4a3226),cx=(w,h,d,m,x,y,z)=>peca(g,new THREE.BoxGeometry(w,h,d),m,x,y,z);
  cx(4.6,.5,4.2,P2,0,-.19,-.3);cx(4.2,2.8,.35,P,0,1.4,-2.05);for(const s of[-1,1]){cx(.35,2.8,.9,P,s*1.95,1.4,-1.45);cx(.35,.9,1.5,P,s*1.95,.45,-.25);cx(.35,.5,1.5,P,s*1.95,2.55,-.25);cx(.45,3,.45,P2,s*1.95,1.5,.75);
   cx(2.75,.16,3.9,tabua(0x3a2434),s*1.15,3.45,-.55).rotation.z=s*-.6;cx(2.6,.14,.2,T,s*1.1,3.4,1.42).rotation.z=s*-.6}

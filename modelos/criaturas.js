@@ -36,6 +36,9 @@ function chanfro(a,b,c){const g=new THREE.CylinderGeometry(1,1,b,8,1);g.rotateY(
  g.computeVertexNormals();return g}
 // sangue: decalque irregular com respingos e escorrido
 function blood(par,x,y,z,w,h,ry=0,rz=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.3,h*1.3),mSangue());m.position.set(x,y,z+.004);m.rotation.set(0,ry,rz);par.add(m);return m}
+// silhueta recortada e chanfrada: pontos [ao longo da arma, para cima], com espessura de lado
+function perfil(par,pts,e,c,o){const f=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),b=Math.min(.006,e*.28),g=new THREE.ExtrudeGeometry(f,{depth:e-b*2,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:1,steps:1});
+  g.translate(0,0,-(e-b*2)/2);g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,1,0),new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0)));return add(par,g,c,0,0,0,o)}
 function limb(par,L,r1,r2,c,s=6){const m=add(par,prism(r1,r2,L,s),c,0,-L/2,0);return m}
 
 // esqueleto humanoide reaproveitável (rig)
@@ -110,17 +113,52 @@ function sobrevivente(op={}){
  add(mac,Box(.015,.48,.07),0x8a8f96,0,.31,.015,{roughness:.35,metalness:.6});blood(mac,.012,.4,.02,.07,.16,Math.PI/2);
  // as outras armas vivem na mesma mão e aparecem quando equipadas
  const armas={facao:G(mac),faca:G(mac),pau:G(mac),taco:G(mac),machado:G(mac),cajado:G(mac),grimorio:G(mac),besta:G(mac),revolver:G(mac),escopeta:G(mac),rifle:G(mac),bazuca:G(mac)};for(const m of mac.children.filter(o=>o.isMesh))armas.facao.add(m);
- {const g=armas.faca,F={metalness:.65,roughness:.35};add(g,Box(.03,.1,.028),0x3a2416,0,0,0);add(g,Box(.05,.012,.036),0x555,0,.055,0);add(g,Box(.01,.19,.042),0x9aa0a6,0,.155,.008,F);add(g,Cone(.022,.07,4),0x9aa0a6,0,.285,.008,F)}
+ // facão: lâmina com barriga e ponta cortada, fio claro, cabo de madeira rebitado
+ {const g=armas.facao,F={metalness:.3,roughness:.38},sujo=g.children.slice();for(const m of sujo)g.remove(m);
+  perfil(g,[[.075,-.014],[.3,-.022],[.47,-.03],[.56,-.012],[.585,.02],[.53,.062],[.4,.07],[.22,.055],[.075,.036]],.011,0x767c84,F);
+  perfil(g,[[.09,.034],[.22,.05],[.4,.065],[.53,.057],[.578,.022],[.545,.07],[.4,.082],[.22,.067],[.09,.045]],.006,0xc8ced4,F);
+  add(g,Box(.016,.36,.012),0x4c5056,0,.28,-.004,F);blood(g,.012,.44,.03,.06,.15,Math.PI/2);
+  perfil(g,[[-.095,-.035],[-.07,-.018],[.055,-.02],[.06,.026],[-.06,.028],[-.1,.012]],.028,0x5a361e);
+  for(const y of[-.045,.015])add(g,prism(.007,.007,.04,6),0xc9a24a,0,y,.004,F).rotation.z=Math.PI/2;
+  perfil(g,[[.056,-.032],[.076,-.034],[.08,.05],[.058,.048]],.036,0x34343a,F)}
+ // faca de caça: dois gumes com nervura, guarda e pomo
+ {const g=armas.faca,F={metalness:.3,roughness:.35};perfil(g,[[.06,-.016],[.2,-.026],[.325,.006],[.22,.036],[.06,.028]],.008,0xaab0b6,F);
+  add(g,Box(.013,.2,.007),0x6a7076,0,.17,.006,F);perfil(g,[[.042,-.045],[.062,-.04],[.062,.052],[.042,.058]],.026,0x8a6a30,F);
+  add(g,prism(.017,.02,.11,6),0x3a2416,0,-.013,.006);for(let i=0;i<4;i++)add(g,prism(.022,.022,.008,6),0x1c120c,0,-.05+i*.025,.006);add(g,Ico(.025),0x8a6a30,0,-.08,.006,F)}
  {const g=armas.pau;seg(g,[0,-.09,0],[.012,.3,0],.022,.03,0x5a3e26);seg(g,[.012,.3,0],[-.008,.62,.01],.03,.036,0x6a4a2e);seg(g,[.008,.33,0],[.09,.42,.02],.014,.006,0x4a3220);add(g,Box(.07,.05,.07),0x3a2a1a,-.008,.62,.01)}
  {const g=armas.taco;add(g,prism(.032,.026,.03,8),0x3c2818,0,-.1,0);add(g,prism(.02,.022,.2,8),0x2a2a30,0,.01,0);add(g,prism(.048,.022,.34,8),0xc89458,0,.28,0);add(g,prism(.05,.048,.22,8),0xd2a064,0,.56,0);add(g,prism(.03,.05,.03,8),0xb88450,0,.685,0)}
- {const g=armas.machado,F={metalness:.65,roughness:.4};add(g,prism(.022,.028,.85,6),0x4a3020,0,.24,0);for(let i=0;i<4;i++)add(g,prism(.033,.033,.025,6),0x1c120c,0,-.1+i*.05,0);add(g,Box(.07,.15,.08),0x34343a,0,.6,0,F);
-  for(const s of[1])for(const x of[.012,-.012]){const l=membrana(g,[[0,-.06],[.14,-.15],[.27,-.12],[.31,.06],[.24,.17],[.12,.09],[0,.06]],0x8a9098,F);l.rotation.y=-Math.PI/2;l.position.set(x,.6,.02)}add(g,Cone(.03,.14,4),0x8a9098,0,.6,-.1,F).rotation.x=-Math.PI/2;blood(g,.02,.6,.2,.16,.2,Math.PI/2)}
- {const g=armas.besta,F={metalness:.6,roughness:.4};add(g,Box(.055,.6,.07),0x4a3020,0,.18,0);add(g,Box(.07,.16,.09),0x36241a,0,-.08,0);add(g,Box(.03,.09,.05),0x2a2a30,0,.05,-.06,F);for(const s of[-1,1]){seg(g,[0,.42,.02],[s*.17,.39,.02],.022,.016,0x5c5c66);seg(g,[s*.17,.39,.02],[s*.28,.31,.02],.016,.01,0x5c5c66);seg(g,[s*.28,.31,.02],[0,.14,.04],.004,.004,0xd8d0b8)}
+ {const g=armas.machado,F={metalness:.3,roughness:.4};add(g,prism(.021,.027,.86,6),0x5a3a24,0,.24,0);for(let i=0;i<5;i++)add(g,prism(.031,.031,.022,6),0x24170e,0,-.13+i*.036,0);add(g,prism(.032,.026,.03,6),0x34343a,0,-.19,0,F);
+  perfil(g,[[.52,.02],[.5,.1],[.4,.19],[.47,.235],[.58,.25],[.69,.21],[.74,.15],[.66,.1],[.68,.02]],.026,0x5c626a,F);
+  perfil(g,[[.4,.19],[.47,.255],[.58,.275],[.7,.228],[.755,.16],[.74,.15],[.69,.21],[.58,.25],[.47,.235]],.01,0xc4cad0,F);
+  perfil(g,[[.55,-.02],[.585,-.17],[.62,-.02]],.022,0x5c626a,F);perfil(g,[[.5,-.034],[.69,-.034],[.69,.034],[.5,.034]],.052,0x34343a,F);add(g,Cone(.018,.08,4),0x8a9098,0,.73,0,F);blood(g,.022,.58,.19,.1,.14,Math.PI/2)}
+ {const g=armas.besta,F={metalness:.3,roughness:.4};add(g,Box(.055,.6,.07),0x4a3020,0,.18,0);add(g,Box(.07,.16,.09),0x36241a,0,-.08,0);add(g,Box(.03,.09,.05),0x2a2a30,0,.05,-.06,F);for(const s of[-1,1]){seg(g,[0,.42,.02],[s*.17,.39,.02],.022,.016,0x5c5c66);seg(g,[s*.17,.39,.02],[s*.28,.31,.02],.016,.01,0x5c5c66);seg(g,[s*.28,.31,.02],[0,.14,.04],.004,.004,0xd8d0b8)}
   add(g,Box(.014,.42,.014),0x9a7a4a,0,.34,.045);add(g,Cone(.022,.07,4),0xb8bec4,0,.58,.045,F)}
- {const g=armas.revolver,F={metalness:.75,roughness:.32};add(g,Box(.036,.12,.055),0x4a2c1a,0,-.03,-.01).rotation.x=.25;add(g,Box(.036,.11,.05),0x4a4c54,0,.07,.015,F);add(g,prism(.042,.042,.085,8),0x5c5e66,0,.11,.02,F);add(g,prism(.017,.017,.24,8),0x3a3c42,0,.27,.032,F);add(g,Box(.012,.2,.014),0x2a2c30,0,.25,.008,F);add(g,Box(.008,.016,.022),0x2a2c30,0,.38,.054,F);add(g,Box(.014,.03,.03),0x2a2c30,0,.015,-.028,F)}
- {const g=armas.escopeta,F={metalness:.7,roughness:.35};add(g,Box(.05,.24,.08),0x5a3820,0,-.1,-.02).rotation.x=.12;add(g,Box(.055,.14,.07),0x3a3c42,0,.08,0,F);for(const x of[-.017,.017])add(g,prism(.018,.018,.46,8),0x2c2e34,x,.38,.018,F);add(g,Box(.062,.16,.04),0x6a4428,0,.28,-.016)}
- {const g=armas.rifle,F={metalness:.7,roughness:.35};add(g,Box(.045,.3,.08),0x4a3020,0,-.12,-.025).rotation.x=.12;add(g,Box(.045,.26,.055),0x5a3a22,0,.14,0);add(g,prism(.013,.015,.6,8),0x2a2c32,0,.55,.02,F);add(g,prism(.024,.024,.22,8),0x141418,0,.16,.075,F);for(const y of[.09,.23])add(g,Box(.014,.02,.05),0x2a2c32,0,y,.045,F);add(g,Box(.03,.1,.045),0x2a2c32,0,.08,-.055,F)}
- {const g=armas.bazuca,F={metalness:.55,roughness:.5};add(g,prism(.075,.075,.95,10),0x4a5a34,0,.22,.05,F);for(const y of[-.22,.1,.66])add(g,prism(.087,.087,.05,10),0x33402a,0,y,.05,F);add(g,Cone(.07,.16,8),0xa83020,0,.78,.05);add(g,Box(.035,.07,.11),0x2a2a26,0,0,-.05);add(g,Box(.03,.06,.07),0x2a2a26,0,.28,.15)}
+ // revólver: cabo curvado, armação, tambor com seis câmaras, cão e guarda do gatilho
+ {const g=armas.revolver,F={metalness:.3,roughness:.34};perfil(g,[[-.02,-.002],[.035,-.012],[-.015,-.085],[-.06,-.115],[-.095,-.095],[-.07,-.055],[-.045,.012]],.032,0x6a3c20);
+  perfil(g,[[-.045,.005],[.03,-.015],[.2,-.012],[.2,.012],[.17,.016],[.17,.058],[.02,.06],[-.025,.04]],.026,0x565a64,F);
+  add(g,prism(.04,.04,.092,12),0x767a84,0,.095,.024,F);for(let i=0;i<6;i++){const q=i*1.047;add(g,Box(.012,.064,.012),0x2a2c32,Math.cos(q)*.037,.09,.024+Math.sin(q)*.037,F)}
+  add(g,prism(.016,.017,.22,8),0x3c3f47,0,.28,.042,F);add(g,Box(.014,.19,.014),0x2c2e34,0,.265,.017,F);add(g,prism(.021,.021,.016,8),0x24262a,0,.39,.042,F);
+  perfil(g,[[.36,.054],[.385,.054],[.378,.078]],.006,0x1c1c20,F);perfil(g,[[-.03,.05],[0,.058],[-.025,.092],[-.048,.084]],.01,0x2a2c30,F);
+  const t=add(g,new THREE.TorusGeometry(.027,.005,4,10,Math.PI),0x2a2c30,0,.04,-.015,F);t.rotation.set(0,Math.PI/2,0);t.rotateZ(Math.PI);add(g,Box(.008,.01,.028),0x1c1c20,0,.035,-.025,F)}
+ // escopeta 12: coronha de madeira, culatra, dois canos, telha e guarda do gatilho
+ {const g=armas.escopeta,F={metalness:.3,roughness:.36};perfil(g,[[.005,.03],[-.1,.012],[-.3,.006],[-.315,-.115],[-.25,-.12],[-.13,-.062],[-.05,-.066],[.01,-.03]],.044,0x6e4222);
+  perfil(g,[[-.318,.008],[-.298,.008],[-.313,-.117],[-.333,-.113]],.05,0x1c1410);perfil(g,[[0,-.035],[.16,-.032],[.18,.03],[.11,.046],[0,.038]],.058,0x4c5058,F);
+  for(const x of[-.019,.019]){add(g,prism(.019,.019,.46,10),0x33363e,x,.4,.02,F);add(g,prism(.022,.022,.018,10),0x1c1e22,x,.63,.02,F);add(g,prism(.012,.012,.004,8),0x050506,x,.641,.02)}
+  add(g,Box(.01,.44,.012),0x24262c,0,.4,.042,F);add(g,Ico(.008),0xd8b050,0,.615,.054,F);perfil(g,[[.2,.004],[.42,.004],[.4,-.042],[.22,-.046]],.062,0x7a4c28);for(let i=0;i<5;i++)add(g,Box(.066,.008,.034),0x3c2414,0,.25+i*.032,-.024);
+  const t=add(g,new THREE.TorusGeometry(.036,.006,4,10,Math.PI),0x2a2c30,0,.055,-.034,F);t.rotation.set(0,Math.PI/2,0);t.rotateZ(Math.PI);add(g,Box(.008,.012,.03),0xc9a24a,0,.05,-.048,F);add(g,Box(.014,.035,.016),0x24262c,0,.015,.052,F)}
+ // rifle de caça: coronha inteiriça, ferrolho, luneta com lente e bandoleira
+ {const g=armas.rifle,F={metalness:.3,roughness:.36};perfil(g,[[.43,.002],[.2,.008],[0,.012],[-.08,-.008],[-.33,-.018],[-.345,-.135],[-.29,-.138],[-.11,-.07],[-.04,-.088],[.02,-.046],[.2,-.032],[.43,-.018]],.038,0x5c3a1e);
+  perfil(g,[[-.348,-.016],[-.328,-.016],[-.343,-.137],[-.363,-.133]],.044,0x1c1410);add(g,prism(.021,.021,.22,8),0x4c5058,0,.1,.026,F);add(g,prism(.012,.016,.52,8),0x2c2f36,0,.465,.026,F);add(g,prism(.017,.017,.03,8),0x16171a,0,.73,.026,F);
+  seg(g,[.015,.07,.028],[.07,.06,.004],.006,.006,0x9aa0a8);add(g,Ico(.016),0x9aa0a8,.076,.058,0,F);
+  add(g,prism(.021,.021,.2,10),0x18191d,0,.12,.085,F);for(const[y,r]of[[.235,.031],[.01,.027]])add(g,prism(r,r,.045,10),0x18191d,0,y,.085,F);add(g,prism(.024,.024,.004,10),0x3a8aa8,0,.26,.085,glow(0x2a7a98,.8));for(const y of[.065,.175])add(g,Box(.016,.022,.04),0x4c5058,0,y,.055,F);
+  perfil(g,[[.05,-.03],[.12,-.03],[.115,-.085],[.065,-.09]],.026,0x2a2c32,F);const t=add(g,new THREE.TorusGeometry(.028,.005,4,10,Math.PI),0x2a2c30,0,.01,-.05,F);t.rotation.set(0,Math.PI/2,0);t.rotateZ(Math.PI);
+  for(const y of[.43,.3])add(g,prism(.026,.026,.018,8),0x2a2c32,0,y,.008,F);seg(g,[0,.4,-.025],[0,.12,-.082],.006,.006,0x3a2616);seg(g,[0,.12,-.082],[0,-.26,-.125],.006,.006,0x3a2616)}
+ // bazuca: tubo com bocas alargadas, ombreira, mira, empunhaduras e foguete com aletas
+ {const g=armas.bazuca,F={metalness:.3,roughness:.5},V=0x55683a,E=0x33402a;add(g,prism(.072,.072,.9,12),V,0,.22,.05,F);add(g,prism(.072,.105,.12,12),E,0,-.28,.05,F);add(g,prism(.09,.076,.07,12),E,0,.69,.05,F);
+  for(const y of[-.2,.1,.5])add(g,prism(.082,.082,.035,12),E,0,y,.05,F);add(g,prism(.074,.074,.06,12),0xd8b030,0,.58,.05);add(g,prism(.04,.04,.1,10),0x6a7050,0,.76,.05,F);add(g,Cone(.062,.13,10),0xb83420,0,.87,.05);
+  for(let i=0;i<4;i++){const q=i*Math.PI/2+.785;const al=add(g,Box(.006,.07,.045),0x2a2c26,Math.cos(q)*.055,.75,.05+Math.sin(q)*.055,F);al.rotation.y=Math.PI/2-q}
+  perfil(g,[[-.03,-.015],[.035,-.015],[-.005,-.11],[-.065,-.1]],.034,0x2c2620);perfil(g,[[.26,-.015],[.31,-.015],[.29,-.095],[.245,-.09]],.032,0x2c2620);perfil(g,[[-.2,-.012],[-.06,-.012],[-.075,-.05],[-.19,-.05]],.09,0x5a3a22);
+  perfil(g,[[.2,.115],[.3,.115],[.29,.165],[.21,.165]],.016,0x22241e,F);add(g,Box(.012,.012,.05),0x22241e,0,.45,.145,F);add(g,Ico(.008),0xff6040,0,.45,.175,glow(0xff4020,1.5))}
  {const g=armas.cajado;seg(g,[0,-.55,0],[.015,.2,0],.02,.026,0x3a281a);seg(g,[.015,.2,0],[-.012,.72,0],.026,.03,0x4a3422);for(let i=0;i<3;i++){const a=i*2.09;seg(g,[-.012,.72,0],[Math.cos(a)*.09,.86,Math.sin(a)*.09],.018,.012,0x4a3422);seg(g,[Math.cos(a)*.09,.86,Math.sin(a)*.09],[Math.cos(a)*.02,.98,Math.sin(a)*.02],.012,.003,0x4a3422)}
   add(g,Ico(.065),0x7ff4ff,0,.87,0,glow(0x4ae8ff,2.6));for(const y of[0,.55])add(g,prism(.034,.034,.03,6),0xc9a24a,0,y,0,{metalness:.8,roughness:.3})}
  {const g=armas.grimorio,l=G(g,0,.12,0);add(l,Box(.24,.3,.025),0x3a1450,0,0,-.035);add(l,Box(.22,.28,.045),0xd9d2bc,0,0,0);add(l,Box(.24,.3,.02),0x3a1450,0,0,.035);add(l,Ico(.035),0xd070ff,0,0,.055,glow(0xb040ff,2.4));for(const x of[-.1,.1])for(const y of[-.13,.13])add(l,Box(.035,.035,.1),0xc9a24a,x,y,0,{metalness:.8,roughness:.3})}

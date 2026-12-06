@@ -105,7 +105,7 @@ const ACO=0x8c9cac,CABO=0x8a5a40,OURO=0xd8a030;
 function chave(g,x,y,z){const o=G(g,x,y,z);peca(o,new THREE.TorusGeometry(.085,.028,4,8),F(OURO),0,.34,0);caixa(o,.045,.28,.04,OURO,0,.13,0);for(const k of[0,.07])caixa(o,.08,.035,.04,OURO,.05,k,0);return o}
 function algemas(g,x,y,z){const o=G(g,x,y,z);for(const s of[-1,1])peca(o,new THREE.TorusGeometry(.09,.022,4,8),F(ACO),s*.2,.1,0);vara(o,[-.2,.19,0],[0,.3,0],.012,.012,ACO,3);vara(o,[0,.3,0],[.2,.19,0],.012,.012,ACO,3);return o}
 function martelo(g,x,y,z){const o=G(g,x,y,z);tubo(o,.035,.045,.62,5,0xb88468,0,.31,0);caixa(o,.34,.19,.19,0xb88468,0,.66,0);return o}
-function cruz(g,x,y,z){const o=G(g,x,y,z),c=0xd8aa60;caixa(o,.075,.56,.045,c,0,.28,0);caixa(o,.32,.075,.045,c,0,.4,0);return o}
+function cruz(g,x,y,z){const o=G(g,x,y,z),c=0x9a7448,e=0x6a4c2e;caixa(o,.08,.58,.055,c,0,.29,0);girar(caixa(o,.34,.075,.045,c,0,.4,.012),0,0,.05);girar(caixa(o,.1,.025,.062,e,0,.585,0),0,0,.12);for(const s of[-1,1])caixa(o,.022,.085,.056,e,s*.172,.4+s*.009,.012);for(const a of[.785,-.785])girar(caixa(o,.15,.022,.022,0xcdb88a,0,.4,.045),0,0,a);bola(o,.014,0x3a3a40,0,.4,.062);return o}
 function facaoVelho(g,x,y,z){const o=G(g,x,y,z);tubo(o,.04,.045,.25,6,CABO,0,.12,0);caixa(o,.17,.045,.07,CABO,0,.26,0);plano(o,[[-.05,.28],[-.05,.95],[.02,1.08],[.15,1.1],[.07,.9],[.06,.28]],folhas(ACO),0,0,0);return o}
 function foice(g,x,y,z){const o=G(g,x,y,z);tubo(o,.04,.045,.26,6,CABO,0,.13,0);let p=[0,.26,0];for(const[q,r]of[[[.08,.42,0],.035],[[.26,.55,0],.045],[[.3,.76,0],.05],[[.18,.93,0],.04],[[-.07,.99,0],.008]]){const m=vara(o,p,q,.05,r,ACO,4);m.scale.z=.35;p=q}return o}
 function revolver(g,x,y,z){const o=G(g,x,y,z);girar(tubo(o,.028,.028,.46,6,ACO,.27,.27,0),0,0,1.5708);girar(tubo(o,.075,.075,.14,6,0x6c7c8c,0,.245,0),0,0,1.5708);caixa(o,.24,.07,.07,ACO,-.02,.27,0);caixa(o,.085,.23,.065,CABO,-.14,.12,0).rotation.z=-.4;peca(o,new THREE.TorusGeometry(.05,.012,3,7),F(ACO),-.02,.15,0);return o}
@@ -137,7 +137,13 @@ function lenha(g){const r=.2;for(let f=0;f<3;f++)for(let i=0;i<4-f;i++){const x=
  const t=G(g,1.35,0,.25);{const c=G(t,0,.21,0);const o=tora(c,.24,.42,0x8a6450,0,0,0);o.rotation.x=0}
  vara(t,[.02,.5,0],[.46,.92,.04],.032,.028,0x8a5c3c);caixa(t,.2,.13,.05,0x9098a8,0,.47,0).rotation.z=.75;
  for(let i=0;i<9;i++)caixa(t,R(.07,.18),.025,R(.03,.07),0xc89a6a,R(-.5,.55),.015,R(-.55,.55)).rotation.y=R(0,3)}
-function barraca(g){const pano=new THREE.MeshStandardMaterial({color:0x8a9a38,flatShading:true,roughness:1,side:THREE.DoubleSide});const m=peca(g,new THREE.SphereGeometry(1.5,7,3,0,6.283,0,1.15),pano,0,.5,0);m.scale.y=.95;for(let i=0;i<5;i++){const a=i*1.256;vara(g,[Math.cos(a)*1.36,0,Math.sin(a)*1.36],[Math.cos(a)*1.36,1.15,Math.sin(a)*1.36],.06,.05,0x5c3c2a)}caldeirao(g,0,0)}
+// barraca de lona armada em duas águas: abertura com abas, varas, cordas, estacas e saco de dormir
+function barraca(g){const lona=new THREE.MeshStandardMaterial({color:0x6e7448,flatShading:true,roughness:1,side:THREE.DoubleSide}),dentro=new THREE.MeshStandardMaterial({color:0x2a2a1e,flatShading:true,roughness:1,side:THREE.DoubleSide}),W=1.25,H=1.55,D=1.25;
+ for(const s of[-1,1]){const l=Math.hypot(W,H),m=peca(g,new THREE.BoxGeometry(.04,l,D*2),lona,s*W/2,H/2,0);m.rotation.z=s*Math.atan2(W,H);const b=peca(g,new THREE.BoxGeometry(.07,.12,D*2.04),dentro,s*(W-.04),.08,0);b.rotation.z=m.rotation.z}
+ plano(g,[[-W,0],[W,0],[0,H]],dentro,0,0,-D+.04);for(const s of[-1,1]){plano(g,[[s*W,0],[s*.52,0],[0,H]],lona,0,0,D-.03)}
+ for(const z of[-D,D]){vara(g,[0,0,z],[0,H+.16,z],.045,.035,0x5c3c2a);vara(g,[0,H,z],[0,.05,z*1.75],.008,.008,0xcdb88a);vara(g,[0,0,z*1.75],[0,.14,z*1.8],.03,.015,0x5c3c2a)}vara(g,[0,H,-D-.1],[0,H,D+.1],.035,.035,0x5c3c2a);
+ for(const s of[-1,1])for(const z of[-D*.8,D*.8]){vara(g,[s*W*.62,H*.38,z],[s*(W+.5),.04,z],.007,.007,0xcdb88a);vara(g,[s*(W+.5),0,z],[s*(W+.55),.14,z],.028,.014,0x5c3c2a)}
+ caixa(g,.55,.1,1.5,0x7a3c34,-.28,.07,0);girar(tubo(g,.13,.13,.55,8,0x9a5a44,-.28,.14,-.62),0,0,1.5708);caixa(g,.28,.24,.28,0x6a4a2e,.45,.13,-.55)}
 
 // ---------- casas ----------
 function janela(g,x,y,z,w,h){caixa(g,w+.16,h+.16,.08,0x3c2420,x,y,z);peca(g,new THREE.BoxGeometry(w,h,.04),E(0xf08a24,1.35),x,y,z+.04);caixa(g,.05,h,.05,0x3c2420,x,y,z+.06);caixa(g,w,.05,.05,0x3c2420,x,y,z+.06)}

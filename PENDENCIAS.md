@@ -81,3 +81,11 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Cada arma aparece num lugar diferente; as melhores ficam mais longe e vigiadas por inimigos de nível mais alto.
 - Vida e nível escritos sobre a cabeça dos inimigos próximos (guardas em laranja).
 - Falta: testar online em dois aparelhos; munição das três armas novas não é vendida na loja.
+
+## Nome e identidade novos (Horror Story)
+- Nome único em qualquer idioma. Logo e floresta do menu são desenhados em identidade/marca.js.
+- Menu continua horizontal. Endereço do site, repositório e chaves de save mantêm o nome antigo de propósito.
+
+## Revisão de modelos 3D (primeira passada)
+- Refeitos: facão, faca, machado, revólver, escopeta, rifle, bazuca, tocha, cruz, barraca e arco.
+- Falta revisar em imagem: interiores das casas e do hotel, fauna, moto e cenários grandes montados no mapa. Vitrine: testes/vitrine.js.
