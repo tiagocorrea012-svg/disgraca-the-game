@@ -127,6 +127,11 @@ function construirCasas(scene,prop,sitio,obstaculos){
  casa('xerife','XERIFE',-6.6,sul,Math.PI,6.6,5.4,0x6a5040,{luz:0xffb040});
  casa('armazem','ARMAZÉM GERAL',6.4,sul,Math.PI,7.2,5.4,0x84603c,{luz:0xff9030});
  casa('abandonada','CASA 13',18.8,sul,Math.PI,5.8,5,0x56604a,{luz:0xff2a30,tinta:'#ff9088',treme:.5});
+ // Rua do Alto (duas calçadas) e Beco do Sino
+ for(const[tipo,nome,x,z,ry,w,d,cor,luz]of[
+  ['oficina','FERRARIA',-26,-85,0,6,5.2,0x5a4a44,0xff6a20],['quarto','CORTIÇO',-13.6,-85.4,0,7,5.4,0x6a6258,0xffb040],['abandonada','ESCOLA VELHA',.2,-85.8,0,8,6,0x7a5a50,0xff2a30],['cozinha','PADARIA',13.8,-85,0,6.4,5.2,0x8a7050,0xffa040],['quarto','BARBEARIA',26,-84.6,0,5.4,4.8,0x586a78,0x7ae8ff],
+  ['abandonada','CASA 21',-21.6,-72.9,Math.PI,5.6,4.6,0x56604a,0x5aff80],['cozinha','CASA 22',-7.4,-72.9,Math.PI,5.4,4.6,0x7a503c,0xf08a24],['quarto','CASA 23',6.2,-72.9,Math.PI,5.4,4.6,0x6c6450,0xb06aff],['oficina','CARPINTARIA',21,-73.1,Math.PI,5.6,4.6,0x84603c,0xff9030],
+  ['quarto','CASA 7',-19,-37.6,Math.PI,5.2,4.4,0x6a5478,0xb06aff],['cozinha','CASA 8',20.4,-37.6,Math.PI,5.2,4.4,0x587a74,0xffb040]])casa(tipo,nome,x,z,ry,w,d,cor,{luz,treme:.2});
  // cabanas espalhadas pela ilha
  const dentro=['quarto','cozinha','oficina','quarto','abandonada','cozinha'];
  for(let i=0;i<6;i++){const[x,z]=sitio(SEGURO+14,NUCLEO-20,8.5);erguer(scene,prop,obstaculos,{tipo:dentro[i],nome:'Cabana',x,z,ry:Math.atan2(-x,-z)+R(-.7,.7),w:5,d:4.4,cor:um([0x8a7a40,0x7a503c,0x6c6450]),estilo:'cabana',luz:um([0xf08a24,0xffa040,0x7ae860,0xe86a30]),treme:.12})}
@@ -156,6 +161,10 @@ function pracas(scene,prop,obstaculos){
  LUMES.push({x:cidX(0),y:alto_(1.8)-.2,z:cidZ(-55),cor:0x40ff80,forca:1.34,treme:.3,fase:R(0,9)});
  // postes da rua
  for(const[i,x]of[-26,-12.6,12.4,24.8].entries())for(const z of[-57.6,-52.2]){if((i%2===0)!==(z<-55))continue;const cor=[0xff3a28,0xffa030,0x8a50ff,0x50ff90][i];em(x,z,.18,g=>{vara(g,[0,0,0],[.04,3.1,0],.09,.06,0x34242a);vara(g,[0,3.05,0],[.6,3.15,0],.045,.035,0x34242a);tubo(g,.008,.008,.24,3,0x30303c,.58,3,0);peca(g,cil(.12,.16,.34,6),E(cor,1.5),.58,2.72,0);peca(g,new THREE.ConeGeometry(.24,.18,6),F(0x30303c),.58,2.98,0)});luz(x+.58,2.7,z,cor,1.55,i===0?.55:.2,3)}
+ // Rua do Alto: postes, tralhas e placas das esquinas
+ for(const[i,x]of[-20,-6.8,7,19.6].entries()){const cor=[0x8a50ff,0xffa030,0x50ff90,0xff3a28][i];em(x,-77.2,.18,g=>{vara(g,[0,0,0],[.04,3.1,0],.09,.06,0x34242a);vara(g,[0,3.05,0],[.6,3.15,0],.045,.035,0x34242a)});luz(x+.6,2.95,-77.2,cor,1.2,.3,2)}
+ for(const[x,z]of[[-27.5,-78],[27.8,-78.2],[-14,-76.8]])em(x,z,.55,g=>{barril(g,0,0);caixote(g,.8,0,.15,.6)});
+ for(const[x,z,nome]of[[-3.4,-60.8,'RUA DO ALTO'],[10.4,-77.4,'BECO DO SINO']]){em(x,z,.12,g=>vara(g,[0,0,0],[0,2.2,0],.07,.06,0x4a2e24));placa(letreiro(nome,1.7),x,2.35,z+.08)}
  // tralhas, amarradouros e velas
  for(const[x,z]of[[-12.4,-59],[12.2,-58.8],[-12.6,-50],[13,-50.4],[24,-59.5],[-27,-49]])em(x,z,.55,g=>{barril(g,0,0);if(Math.random()<.6){caixote(g,.8,0,.15,.6);barra(x+.8,z+.15,.42)}});
  for(const[x,z]of[[-14.5,-57.4],[11.5,-52.4],[-.8,-58.2]])em(x,z,0,g=>{for(const s of[-.9,.9]){tubo(g,.08,.09,1,6,0x4a2e24,s,.5,0);barra(x+s,z,.15,{baixo:true})}vara(g,[-1,.95,0],[1,.95,0],.06,.06,0x6a4434,5)});

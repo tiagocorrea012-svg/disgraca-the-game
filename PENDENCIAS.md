@@ -110,3 +110,16 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 ## Próxima rodada de modelagem
 - Fauna (revisada só no código), arenas, ponte final e posto do mercador.
 - Dar função de jogo aos marcos (objetivos, risco e recompensa); hoje são cenário com colisão.
+
+## Rodada de 05/12 (publicada)
+- Motosserra (Campo dos Espantalhos, vigiada por lenhadores); repetir a tecla da magia guarda a magia.
+- Cão Sebo: casinha perto da capela; 10 ossos (esqueletos) viram companheiro.
+- Placas: E abre cena aérea com a história do lugar; pontos de interesse na primeira visita.
+- Níveis saíram: aura (cresce ao enfrentar criaturas, a noite desperta). Conquistas, primeira versão, no menu de pausa.
+- Cidade com Rua do Alto, Beco do Sino e duas travessas; cada região ganhou cabana de lenhador, casa extra e casinha de cachorro.
+
+## Falta conferir
+- Teste "rifle fere" falha de forma intermitente dentro da bateria; isolado o rifle causa dano (59). Corrigir o teste.
+- Online (dois jogadores) não retestado; versões antigas e novas não se misturam (mapa mudou).
+- Caminhar pelas ruas novas jogando; trilha do norte encosta nas casas da Rua do Alto.
+- Mais lore e animações de história; conquistas com recompensas; cão no online.

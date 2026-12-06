@@ -6,10 +6,12 @@ const ESCALA=1.42,cidX=x=>x*ESCALA,cidZ=z=>-56+(z+56)*ESCALA;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),suave=k=>k*k*(3-2*k);
 function assento(x,z,r){const q=Math.max(.45,(r||0)+.25);let h=altura(x,z);for(let a=0;a<6.28;a+=.785)h=Math.min(h,altura(x+Math.cos(a)*q,z+Math.sin(a)*q));return h-.12}
 function altura(x,z){const d=Math.hypot(x,z);let h=1.1+Math.sin(x*.09)*Math.cos(z*.07)*1.1+Math.sin(x*.23+z*.17)*.35;
- h=1+(h-1)*clamp((d-SEGURO)/10,0,1);h=1+(h-1)*clamp(Math.max((Math.abs(x)-45.5)/9,(Math.abs(z+56)-25.5)/9),0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
+ h=1+(h-1)*clamp((d-SEGURO)/10,0,1);h=1+(h-1)*clamp(Math.max((Math.abs(x)-45.5)/9,(z<-56?-56-z-51:z+56-25.5)/9),0,1);const borda=clamp((d-(RAIO-14))/16,0,1);return h*(1-borda)-borda*1.6}
 
+// três vias (principal, Rua do Alto e Beco do Sino) ligadas por duas travessas
+const ruaDaCidade=(x,z)=>Math.abs(z+54.6)<5.1||Math.abs(z+88.7)<3.8||(Math.abs(z+36.7)<2.5&&Math.abs(x)<38)||((Math.abs(x+.85)<2.4||Math.abs(x-18.2)<2.4)&&z<-54&&z>-89);
 // o chão da cidade fantasma é plano e só dela
-const naCidade=(x,z,f=0)=>Math.abs(x)<47+f&&z>-81.6-f&&z<-30.4+f;
+const naCidade=(x,z,f=0)=>Math.abs(x)<47+f&&z>-107-f&&z<-30.4+f;
 // o id é permanente: o save guarda o id, então pode mover, reordenar e acrescentar tomos (nunca reaproveitar um id)
 const TOMOS_POS=[[30,-12,'tomo_01'],[-95,40,'tomo_02'],[70,95,'tomo_03'],[-155,55,'tomo_04'],[-110,-95,'tomo_05'],[165,-5,'tomo_06'],[25,175,'tomo_07'],[105,-165,'tomo_08']];
 
@@ -76,7 +78,7 @@ function construirMundo(scene){
   for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);const jx=treme(x,z,1),jz=treme(x,z,2);x+=jx;z+=jz;p.setXYZ(i,x,altura(x,z),z)}
   const n=g.toNonIndexed(),q=n.attributes.position,cor=[],c=new THREE.Color();
   for(let i=0;i<q.count;i+=3){const x=q.getX(i),z=q.getZ(i),y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,s=Math.random(),trilha=Math.abs(x+Math.sin(z*.12)*2.5)<1.7&&z>9&&z<100||naTrilha(x,z);
-   c.set(naCidade(x,z,-1+Math.sin(x*.7)*1.5)?(Math.abs(z+54.6)<5.1?[0x6a4e48,0x74564c][s*2|0]:[0x4e3c40,0x584446,0x463840][s*3|0]):y<.45?[0x5e5674,0x524a66][s*2|0]:trilha?[0x55406a,0x5e4872][s*2|0]:[0x2f3a46,0x363c52,0x293240,0x3c3854][s*4|0]);if(y>=.45&&!trilha&&!naCidade(x,z)){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.55)c.set(s<.5?0x4c3a60:0x443456);else if(mancha_<-.6)c.set(s<.5?0x242436:0x2a283a)}for(let k=0;k<3;k++)cor.push(c.r,c.g,c.b)}
+   c.set(naCidade(x,z,-1+Math.sin(x*.7)*1.5)?(ruaDaCidade(x,z)?[0x6a4e48,0x74564c][s*2|0]:[0x4e3c40,0x584446,0x463840][s*3|0]):y<.45?[0x5e5674,0x524a66][s*2|0]:trilha?[0x55406a,0x5e4872][s*2|0]:[0x2f3a46,0x363c52,0x293240,0x3c3854][s*4|0]);if(y>=.45&&!trilha&&!naCidade(x,z)){const mancha_=Math.sin(x*.17)*Math.sin(z*.13+x*.05);if(mancha_>.55)c.set(s<.5?0x4c3a60:0x443456);else if(mancha_<-.6)c.set(s<.5?0x242436:0x2a283a)}for(let k=0;k<3;k++)cor.push(c.r,c.g,c.b)}
   n.setAttribute('color',new THREE.Float32BufferAttribute(cor,3));{const uv=n.attributes.uv;for(let i=0;i<q.count;i++)uv.setXY(i,q.getX(i)*.19,q.getZ(i)*.19)}n.computeVertexNormals();
   const m=new THREE.Mesh(n,matChao);m.receiveShadow=true;m.userData={x:cx,z:cz};scene.add(m);ladrilhos.push(m)}
  const mar=agua();scene.add(mar);const ceu=horizonte(scene.fog.color);scene.add(ceu);

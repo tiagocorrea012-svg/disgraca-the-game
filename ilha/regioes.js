@@ -45,6 +45,7 @@ function construirRegioes(scene,prop,obstaculos){
  const luz=(p,y,t,cor,op)=>aura(scene,p.x,altura(p.x,p.z)+y,p.z,t,cor,op);
  const [cem,flo,san,esp,oss,rui,aca,fim]=REGIOES,[,muro,feno,,,,acampa,poco,carroca,covas]=ADERECOS;
  MARCOS(scene,prop,obstaculos);
+ construirMoradas(scene,prop,obstaculos);
  // cemitério: covas, lápides, cruzes e velas
  for(const p of varios(14,cem,covas,[],2.6))luz(p,.4,1.8,0xffa030,.28);varios(70,cem,g=>{lapide(g,0,0);return .4},[],.9);varios(18,cem,g=>{cruz(g,0,0,0);g.scale.setScalar(R(1.4,2.2));return .25},[],1);
  for(const p of varios(9,cem,g=>{arvoreSeca(g);return .45},[],2))luz(p,2.4,3.4,0x4a68ff,.2);
