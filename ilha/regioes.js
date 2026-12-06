@@ -39,11 +39,12 @@ function arco(g){const P=MT('pedra',0x726a90),E=MT('pedra',0x585274);for(const s
 function construirRegioes(scene,prop,obstaculos){
  // sorteia um ponto livre dentro da região, ergue o adereço e registra as colisões [x,z,raio] no espaço dele
  function por(q,faz,col=[],folga=2.2,raio=q.r){for(let i=0;i<40;i++){const a=R(0,6.283),d=Math.sqrt(Math.random())*raio,x=q.x+Math.cos(a)*d,z=q.z+Math.sin(a)*d;
-   if(d<6.5||altura(x,z)<.35||naTrilha(x,z,folga*.5)||obstaculos.some(o=>Math.abs(o.x-x)<o.r+folga&&Math.abs(o.z-z)<o.r+folga))continue;
+   if(d<8.5||altura(x,z)<.35||naTrilha(x,z,folga*.5)||obstaculos.some(o=>Math.abs(o.x-x)<o.r+folga&&Math.abs(o.z-z)<o.r+folga))continue;
    const g=prop(x,z,0),ry=R(0,6.283);g.rotation.y=ry;const r=faz(g,x,z),c=Array.isArray(r)?r:typeof r==='number'?[[0,0,r]]:col;for(const[u,v,k]of c)obstaculos.push({x:x+Math.cos(ry)*u+Math.sin(ry)*v,z:z-Math.sin(ry)*u+Math.cos(ry)*v,r:k||.55});return{x,z}}return null}
  const varios=(n,...a)=>{const l=[];for(let i=0;i<n;i++){const p=por(...a);if(p)l.push(p)}return l};
  const luz=(p,y,t,cor,op)=>aura(scene,p.x,altura(p.x,p.z)+y,p.z,t,cor,op);
  const [cem,flo,san,esp,oss,rui,aca,fim]=REGIOES,[,muro,feno,,,,acampa,poco,carroca,covas]=ADERECOS;
+ MARCOS(scene,prop,obstaculos);
  // cemitério: covas, lápides, cruzes e velas
  for(const p of varios(14,cem,covas,[],2.6))luz(p,.4,1.8,0xffa030,.28);varios(70,cem,g=>{lapide(g,0,0);return .4},[],.9);varios(18,cem,g=>{cruz(g,0,0,0);g.scale.setScalar(R(1.4,2.2));return .25},[],1);
  for(const p of varios(9,cem,g=>{arvoreSeca(g);return .45},[],2))luz(p,2.4,3.4,0x4a68ff,.2);

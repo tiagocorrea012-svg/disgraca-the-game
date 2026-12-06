@@ -102,6 +102,11 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Personagem novo e quem morre despertam num de quatro cantos afastados (DESPERTARES em ilha/lugares.js), com maca, cruzes, tocha e um pau.
 - Sustos mais frequentes quando agachado.
 
-## Próxima rodada de modelagem (ainda não revisado em imagem)
-- Interiores das casas e do hotel, fauna, moto, bicicleta, cenários das regiões, arenas, ponte final e posto do mercador.
-- Dar função e mais complexidade aos locais (entradas, objetivos, risco e recompensa).
+## Interiores e marcos das regiões (feito)
+- ilha/interiores.js: lambris, vigas, lampiões, divisórias, lareiras e detalhes próprios por tipo de casa (teste confirma que nenhum cômodo ficou bloqueado).
+- ilha/marcos.js: marco central em cada região: mausoléu cercado, árvore oca com gaiolas, altar de sangue, celeiro queimado com moinho, portal de ossos, templo em ruínas, acampamento fortificado e torre do Fim da Ilha.
+- Moto e bicicleta revisadas em imagem, sem mudanças. testes/foto.js fotografa o mundo montado.
+
+## Próxima rodada de modelagem
+- Fauna (revisada só no código), arenas, ponte final e posto do mercador.
+- Dar função de jogo aos marcos (objetivos, risco e recompensa); hoje são cenário com colisão.

@@ -97,6 +97,7 @@ function erguer(scene,prop,obstaculos,def){const{x,z,ry,w,d,tipo}=def,andares=ti
   const piso=(u0,u1,a,b)=>caixa(alto,u1-u0,.14,b-a,0x6a4a38,(u0+u1)/2,ANDAR-.04,(a+b)/2);piso(-w2,uS,-d2,d2);piso(uS,w2,-d2,v1);piso(uS,w2,v0,d2);
   paredes(alto,ANDAR,true);linha(-VAO/2-.1,d2,VAO/2+.1,d2,.2,1);for(let i=0;i<=5;i++)tubo(alto,.03,.03,.9,5,trim,uS+.1+i*.34,ANDAR+.45,v0+.05);caixa(alto,1.8,.07,.08,0x9a6a44,uS+.95,ANDAR+.9,v0+.05)}
  for(const[u,v,r,a]of MOBILIA[tipo](g,c,alto)||[])bloco(u,v,r,andares>1?(a||0):undefined,{baixo:true,movel:true});
+ refinarCasa({g,teto,alto,c,linha,bloco});
  const topo=andares*ANDAR-(andares>1?.1:0);
  caixa(teto,w+.3,.14,d+.3,0x3a2a26,0,topo+.07,0);
  if(def.estilo==='faroeste'){caixa(teto,w+.24,1.15,.22,cor,0,topo+.62,d2+.02);caixa(teto,w*.62,.5,.22,cor,0,topo+1.42,d2+.02);for(const[a,b,h]of[[w+.4,0,1.22],[w*.66,0,1.7]])caixa(teto,a,.12,.34,trim,b,topo+h,d2+.02);
