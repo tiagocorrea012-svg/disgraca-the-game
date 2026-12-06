@@ -534,3 +534,25 @@ body:has(.tela:not([hidden])) #jornada,body:has(#hud[hidden]) #jornada,body:has(
 kbd{background:transparent!important;border:0!important;padding:0 .3em;color:#cdb8ff;font-weight:700}
 .botao,.botao.principal,#titulo nav #retomar,.tela#pausa>#continuar,.botao:hover,.botao:focus-visible{background:transparent!important;border:0!important;box-shadow:none!important}
 #titulo nav #retomar,.tela#pausa>#continuar{color:#fff;font-weight:700}
+
+/* a fonte do Vida/Mana/Vigor (Jolly Lodger) em todo o jogo; só palavras clicáveis, sem caixas */
+*,*::before,*::after{font-family:"Jolly Lodger","Chiller",Georgia,serif!important}
+.tela h2,.folha h2,.caixa h2,#pausa>h2,#cine h2,#conquista b{text-transform:none!important;letter-spacing:.05em!important;font-weight:400!important;font-size:clamp(34px,4vw,52px)!important}
+.tela button:not(.casa):not(.cor),.folha button,.caixa button,.lista button,#pausa button,#loja button,#livro button,#feitos button,#missoes button,#herois button,a.botao,.tela .oferta,#loja .oferta,#lgrade>*,.tela select,.botao{text-transform:none!important;letter-spacing:.04em!important;font-size:24px!important;font-weight:400!important}
+.rotulo,.tela label,.tela dt,.tela dd,.tela p,.tela li,.folha p,.folha li{text-transform:none!important;letter-spacing:.04em!important;font-size:19px!important}
+.rec small{font-size:17px!important;letter-spacing:.06em}.rec span{font-size:19px!important;font-weight:400!important}
+#dica,#aviso,#objetivo b,#jornada b{font-size:22px!important;letter-spacing:.03em}
+#objetivo small,#jornada small{font-size:15px!important;letter-spacing:.08em}
+kbd{font-weight:400!important}
+#quem .botao.on,#qualidade .botao.on,.tela .botao.on{background:transparent!important;color:#fff!important;text-shadow:0 0 14px rgba(190,160,255,.9);text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;border:0!important}
+#quem .botao,#qualidade .botao{min-width:0;opacity:.8}
+.cores{gap:14px}
+button.cor{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%!important;clip-path:none!important;opacity:.7;transition:.2s;box-sizing:border-box}
+button.cor.on,button.cor:hover{opacity:1;transform:scale(1.25);box-shadow:0 0 0 2px #0d0a1a,0 0 0 3px #fff!important}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent!important;height:18px;border:0!important}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:rgba(220,205,255,.55)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:#fff;margin-top:-5px;border:0}
+input[type=range]::-moz-range-track{height:1px;background:rgba(220,205,255,.55)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:0}
+#diario h3{font-size:26px!important}
+#criar{cursor:grab}#criar.gira{cursor:grabbing}

@@ -136,6 +136,16 @@ const base1=add(palco,prism(.82,.94,.2,24),0x232e32,0,.08,0);const seloP=luzChao
 const fumP=[];for(let i=0;i<70;i++)fumP.push(fumaca(palco,R(-6,6),R(0,2.1),R(-6,.2),R(2,5),R(.12,.28)));
 for(let i=0;i<16;i++)fumP.push(fumaca(palco,R(-4,4),R(.1,.35),R(.5,1.7),R(1.6,2.8),R(.1,.2)));
 for(let i=0;i<22;i++){const x=R(-11,11),z=R(-14,-5),H=R(5,9);add(palco,prism(.06,.2,H,5),0x0e1416,x,H/2,z).rotation.z=R(-.08,.08)}
+// cemitério no meio da floresta morta, atrás de quem vai despertar
+{const chao=add(palco,prism(34,34,.2,28),0x141a16,0,-.12,-6);chao.receiveShadow=true;
+ for(let i=0;i<34;i++){const x=R(-10,10),z=R(-13,-2);if(Math.abs(x)<1.3&&z>-3)continue;const h=R(.6,1.3),g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=R(-.35,.35);g.rotation.z=R(-.08,.08);palco.add(g);
+  if(i%4===0){add(g,prism(.07,.07,h+.5,4),0x3a3a40,0,(h+.5)/2,0);add(g,prism(.06,.06,.7,4),0x3a3a40,0,h+.1,0).rotation.z=Math.PI/2}
+  else{add(g,prism(.34,.38,h,4),0x44464e,0,h/2,0);add(g,prism(.0,.34,.22,4),0x44464e,0,h+.11,0)}
+  add(g,prism(.5,.58,.12,5),0x1e2620,0,.04,.1)}
+ for(let i=0;i<14;i++){const x=(i%2?1:-1)*R(3.5,13),z=R(-17,-6),H=R(5,9),g=new THREE.Group();g.position.set(x,0,z);palco.add(g);add(g,prism(.1,.34,H,6),0x17120f,0,H/2,0);
+  for(let k=0;k<5;k++){const L=R(1.4,2.6),a=k*1.26+R(0,.5),y=H*R(.45,.95),r=add(g,prism(.02,.07,L,4),0x17120f,Math.sin(a)*L*.4,y,Math.cos(a)*L*.4);r.rotation.set(Math.cos(a)*1.05,0,-Math.sin(a)*1.05)}}
+ {const m=new THREE.Group();m.position.set(-6.2,0,-10.5);m.rotation.y=.35;palco.add(m);add(m,prism(2.6,2.8,3.2,4),0x3a3e46,0,1.6,0);add(m,prism(0,3.3,1.6,4),0x2c2f36,0,4,0);add(m,prism(.7,.7,2.1,4),0x07060c,0,1.1,1.85);for(const k of[-1,1])add(m,prism(.16,.2,3.4,6),0x4a4d56,k*1.15,1.7,2.1)}
+ for(const[x,z]of[[2.6,-2.2],[-3.1,-3.4]]){const l=new THREE.PointLight(0xffa860,.9,6);l.position.set(x,.8,z);palco.add(l);add(palco,prism(.05,.07,.8,5),0x2a2018,x,.4,z);const fl=add(palco,prism(0,.09,.22,5),0xffc070,x,.9,z);fl.material.emissive=new THREE.Color(0xffa040)}}
 vestir();encarnar();
 
 const J={vida:100,mana:100,vigor:100,sab:1,lidos:0,ouro:0,essencia:0,conj:0,ler:0,alvo:null,travaConj:false,exausto:false,dorT:0,vel:new THREE.Vector2(),rolar:0,rolDir:[0,1],cura:0,geral:0,atq:0,melhoria:{poder:0},dons:{dano:0,pressa:0,custo:0,mana:0,vida:0},escolhas:0,adm:false,atrVida:0,atrMana:0,fisico:1,arcano:1,passo:1,esquiva:0,critico:.04,defesa:0,captura:0,almaDano:1,regenMana:1,percepcao:1,armaK:1,espinhos:0,nivel:1,xp:0,alt:0,vy:0,almaSel:0,nome:'',id:null,armas:['maos'],arma:'maos',sabidas:[],modo:'arma',apagada:true,magia:0,pocoes:2,recargas:{},escudo:0,escudoT:0,salto:null,combo:0,comboT:0,fila:false,tens:0,passoF:0,agua:false,luz:'lanterna',apagadaK:0};
@@ -209,7 +219,7 @@ function escolherDom(i){const k=ofertas[i];if(!k||tela!=='saber')return;ofertas=
 $('#dons').addEventListener('click',ev=>{const b=ev.target.closest('[data-d]');if(b)escolherDom(+b.dataset.d)});
 
 // criação de personagem
-function pintarCriar(){const cores=(l,k)=>l.map((c,i)=>`<button class="cor ${visual[k]===i?'on':''}" data-k="${k}" data-i="${i}" style="background:#${c.toString(16).padStart(6,'0')}" aria-label="cor ${i+1}"></button>`).join('');
+function pintarCriar(){const cores=(l,k)=>l.map((c,i)=>`<button class="cor ${visual[k]===i?'on':''}" data-k="${k}" data-i="${i}" style="background:#${c.toString(16).padStart(6,'0')}!important" aria-label="cor ${i+1}"></button>`).join('');
  $('#quem').innerHTML=PERSONAGENS.map((p,i)=>`<button class="botao ${visual.quem===i?'on':''}" data-k="quem" data-i="${i}">${p.nome}</button>`).join('');
  $('#blusas').innerHTML=cores(BLUSAS,'blusa');$('#shorts').innerHTML=cores(SHORTS,'short')}
 $('#criar').addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;visual[b.dataset.k]=+b.dataset.i;vestir();pintarCriar();materializar(palco,modeloP.raiz,'surge',.8)});
@@ -607,8 +617,10 @@ function bussola(){const W=bcv.width,C=W/2,Rm=C-34,hp=heroi.position;bx.clearRec
  for(const g of grupos)if(g.vivos>0){const m=selvagens.find(e=>e.grupo===g);if(m&&dist(m.h.position,hp)<24)marca(m.h.position.x,m.h.position.z,2,J.alvo&&J.alvo.grupo===g?'#ff6a80':'#d02848',11,24)}
  bx.fillStyle='#fff';bx.beginPath();bx.moveTo(C,C-11);bx.lineTo(C+7,C+7);bx.lineTo(C,C+3);bx.lineTo(C-7,C+7);bx.fill()}
 
+let giro=.3,giroV=0,arrasta=false,ultX=0;
+addEventListener('pointerdown',e=>{if(tela==='criar'&&!e.target.closest('.folha')){arrasta=true;ultX=e.clientX;giroV=0}});addEventListener('pointermove',e=>{if(arrasta){const d=(e.clientX-ultX)*.012;giro+=d;giroV=d*.6;ultX=e.clientX}});addEventListener('pointerup',()=>{arrasta=false});
 function menu3d(dt){t+=dt;atualizarMagias(dt);const criando=tela==='criar',largo=camP.aspect>1;base1.visible=seloP.visible=criando;
- posar(modeloP,t,dt,{});modeloP.h.rotation.y=Math.sin(t*.35)*(criando?.7:.35);seloP.rotation.y=t*.18;
+ posar(modeloP,t,dt,{});if(!arrasta)giro+=giroV,giroV*=.94;modeloP.h.rotation.y=criando?giro:Math.sin(t*.35)*.35;seloP.rotation.y=t*.18;
  for(const s of fumP){s.position.x+=dt*.2;if(s.position.x>6)s.position.x=-6}
  const x=criando&&largo?.85:0;camP.position.set(x,1.55,criando?(largo?4.4:6):5.6);camP.lookAt(x,criando?1.15:1.35,0);modeloP.h.visible=criando}
 const relogio=new THREE.Clock();
