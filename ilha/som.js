@@ -5,8 +5,8 @@ const som=(()=>{
 let c=null,saida,efx,mus,ruido,reverb,envio,mudo=false,nivel=0,prox=0,batida=0,corda=null,drone=null,vento=null;
 const R_=(a,b)=>a+Math.random()*(b-a),N_=(a,b)=>a+(Math.random()*(b-a+1)|0);
 function iniciar(){if(c){if(c.state==='suspended')c.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;c=new A();
- saida=c.createDynamicsCompressor();const geral=c.createGain();geral.gain.value=mudo?0:.85;saida.connect(geral);geral.connect(c.destination);c.geral=geral;
- efx=c.createGain();efx.connect(saida);mus=c.createGain();mus.gain.value=.8;mus.connect(saida);
+ saida=c.createDynamicsCompressor();const geral=c.createGain();geral.gain.value=mudo?0:MIX.geral;saida.connect(geral);geral.connect(c.destination);c.geral=geral;
+ efx=c.createGain();efx.gain.value=MIX.efeitos;efx.connect(saida);mus=c.createGain();mus.gain.value=MIX.musica;mus.connect(saida);
  ruido=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=ruido.getChannelData(0);let u=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;u=u*.6+w*.4;d[i]=u*1.5}
  const L=c.sampleRate*5.6,ir=c.createBuffer(2,L,c.sampleRate);for(let k=0;k<2;k++){const q=ir.getChannelData(k);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
  reverb=c.createConvolver();reverb.buffer=ir;envio=c.createGain();envio.gain.value=.72;envio.connect(reverb);reverb.connect(saida);
@@ -237,8 +237,9 @@ function atualizar(dt,perigo){if(!c)return;calarPrantos();nivel+=(perigo-nivel)*
  prox-=dt;if(prox<=0){prox=R_(3.5,8)-n*2.5;const d=rota(.5,R_(-.8,.8),1),k=Math.random();if(n>.4){if(k<.5)tom({dest:d,tipo:'sawtooth',f:R_(600,900),ate:R_(300,500),d:1.6,v:.07,a:.6,vib:9,corte:2400});else if(k<.75)for(const f of[185,196])tom({dest:d,tipo:'sawtooth',f,d:1.8,v:.07,a:1.2,corte:1500});else{pancada(d,.35);pancada(d,.25,.3)}}
   else if(k<.3){const f=[110,116.5,164.8,155.6][Math.random()*4|0];tom({dest:d,tipo:'triangle',f:f*2,d:3,v:.07,a:.02});tom({dest:d,f:f*4.02,d:2,v:.03})}else if(k<.55){tom({dest:d,f:R_(330,420),ate:R_(250,300),d:.5,v:.06,a:.1,vib:8});tom({dest:d,f:R_(330,400),ate:260,d:.6,v:.05,at:.65,a:.1,vib:8})}
   else if(k<.8){for(let i=0;i<N_(5,11);i++)tom({dest:d,f:R_(4100,4600),d:.03,v:.035,at:i*.075})}else chiado({dest:d,f:R_(250,500),ate:R_(700,1300),q:8,d:2.6,v:.09,a:1.3})}}
-function alternar(){mudo=!mudo;if(c)c.geral.gain.setTargetAtTime(mudo?0:.85,c.currentTime,.1);return mudo}
-return{carregarSustos,get gravados(){return GRAVADOS.length},iniciar,tocar,voz,atualizar,alternar,assombro,susto,pranto,SUSTOS:SUSTOS.length,get lista(){return{efeitos:Object.keys(EFEITOS),vozes:Object.keys(VOZES),noite:NOITE.length}},
+function alternar(){mudo=!mudo;if(c)c.geral.gain.setTargetAtTime(mudo?0:MIX.geral,c.currentTime,.1);return mudo}
+function mix(k,v){MIX[k]=v;try{localStorage.setItem('disgraca.mix',JSON.stringify(MIX))}catch(e){}if(!c)return;if(k==='geral'&&!mudo)c.geral.gain.value=v;if(k==='musica'&&mus)mus.gain.value=v;if(k==='efeitos'&&efx)efx.gain.value=v}
+return{mix,carregarSustos,get gravados(){return GRAVADOS.length},iniciar,tocar,voz,atualizar,alternar,assombro,susto,pranto,SUSTOS:SUSTOS.length,get lista(){return{efeitos:Object.keys(EFEITOS),vozes:Object.keys(VOZES),noite:NOITE.length}},
  // usado nos testes: toca cada versão de cada som uma vez
  ensaio(){if(!c)iniciar();let n=0;const d=()=>rota(.01,0,0);for(const k in EFEITOS)for(const f of[].concat(EFEITOS[k])){f(d());n++}for(const k in VOZES)for(const f of VOZES[k]){f(d());n++}for(const[f]of NOITE){f(d());n++}for(const f of SUSTOS){f(d(),1.2);n++}for(const f of CHOROS){f(d(),1);n++}return n},
  get tensao(){return nivel},get ligado(){return!!c}}})();

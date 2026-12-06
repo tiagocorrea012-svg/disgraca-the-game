@@ -49,6 +49,6 @@ function criarLoja(ctx){const{scene,heroi,J,casas,obstaculos,aviso}=ctx,tela=doc
  tela.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.sair!==undefined){ctx.ir('jogo');return}if(d.aba){aba=d.aba;sel=0;qtd=1;confirma=false;recado=''}else if(d.i!==undefined){sel=+d.i;qtd=1;confirma=false;recado=''}else if(d.q){qtd+=+d.q;confirma=false}
   else if(d.fecharNegocio!==undefined){if(!confirma)confirma=true;else negocio()}pintar()});
- function abrir(){aba='armas';sel=0;qtd=1;confirma=false;recado='';ctx.ir('loja');pintar()}
+ function abrir(){aba='armas';sel=0;qtd=1;confirma=false;recado=FALAS_MERCADOR[Math.random()*FALAS_MERCADOR.length|0];ctx.ir('loja');pintar()}
  return{abrir,negocio,ofertas,posicao:p,usar:()=>{if(dist()>2.4)return false;abrir();return true},dica:()=>dist()<2.4?'<kbd>E</kbd> Negociar com o mercador':'',
   escolher(a,i=0,n=1){aba=a;sel=i;qtd=n;pintar()},atualizar(){if(dist()<14)g.rotation.y=Math.atan2(heroi.position.x-p.x,heroi.position.z-p.z)}}}

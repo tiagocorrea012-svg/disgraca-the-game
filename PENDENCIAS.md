@@ -138,3 +138,23 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Dia colorido, porém encoberto e com névoa leve (suspense); noite mais densa e embaçada.
 - Menus minimalistas (só texto e fio); pausa sem rolagem, dimensionada pela altura.
 - Falta conferir: online com a jornada, leitura do painel lateral no celular real, equilíbrio de cor do dia jogando.
+
+## Cobertura do Prompt Master (estimativa em 06/12; % = quanto da fase está jogável)
+| Fase | % | Estado |
+|---|---|---|
+| 01 Auditoria e correções | 80 | troca de cenário, tetos e fundações já tratados antes; mão em 1ª pessoa e objetos flutuantes não reconferidos agora |
+| 02 Missões | 90 | 8 capítulos, 24 missões (19 principais+5 secundárias) em `ilha/dados_campanha.js`; lógica `ilha/campanha.js`; objetivo lateral com seta; diário "Missões" na pausa; `dados/campanha.json` exportável. Falta: sincronizar no online |
+| 03 Interface/inventário | 85 | HUD, inventário em grade, conquistas, mixer; falta bússola e polir mobile real |
+| 04 Ouro/comércio | 95 | ouro, baús, loja visual, falas do mercador do master |
+| 05 Expansão da ilha | 85 | raio 320, 8 regiões, marcos, ruas novas, ponte final que abre na última oração; falta carregar por pedaços |
+| 06 Armas/veículos | 95 | besta, revólver, escopeta, rifle, bazuca, motosserra, bicicleta e moto |
+| 07 Criaturas/IA | 70 | comportamentos e condutas existem; falta revisar cada criatura famosa do master |
+| 08 Magias/VFX | 65 | nove magias com efeitos; falta polir 1ª pessoa |
+| 09 Cinematografia | 70 | 10 cenas CIN_001..010 em tempo real (câmera aérea + texto, durações do master, pular com E/toque, tocam uma vez por personagem); falta atuação de personagens e keyframes por cena |
+| 10 Abertura/tutorial | 65 | jornada despertar→armazém→facão→2 zumbis; CIN_001 está pronta nos dados mas NÃO toca sozinha (para não atrasar o começo); falta o quarto 3D |
+| 11 Campanha/narrativa | 70 | missões e cenas de memória; faltam fotografias/objetos pessoais no mapa e diálogos longos |
+| 12 Chefes | 70 | invocação, falas, cena de entrada, 2 fases com aliados; falta arena dedicada e ataques únicos |
+| 13 Terror/áudio | 60 | sustos e sons existentes + mixer (geral/música/efeitos); falta sons direcionais e intensidade ajustável |
+| 14 Final | 75 | última oração abre a ponte, travessia caminhável, CIN_010 e textos finais; falta a cena 3D do quarto e créditos completos |
+| 15 Otimização/testes | 60 | bateria de 66 testes no navegador; falta teste de progressão longa e com jogadores reais |
+Média aproximada: ~77%. Não testado: online (campanha não sincroniza), celular real, ritmo de jogo longo.

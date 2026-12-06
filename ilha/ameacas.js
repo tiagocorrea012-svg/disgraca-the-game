@@ -34,7 +34,7 @@ function criarAmeacas(ctx){
  const textoChefe=()=>{const C=proximoChefe(),m=ctx.materiais();return C.nome+' · '+C.essencia+' essência, '+Object.entries(C.custo).map(([k,q])=>(m[k]||0)+'/'+q+' '+MATERIAIS[k][0]).join(', ')};
  function invocarChefe(){if(!podeInvocar())return false;const i=Math.min(chefes,CHEFES.length-1),C=CHEFES[i],e=ctx.surgir('chefe',3,21,28,C.tipo);if(!e){aviso('O ritual não encontrou espaço · tente de novo',3);return false}
   if(!J.adm){J.essencia-=C.essencia;const m=ctx.materiais();for(const[k,q]of Object.entries(C.custo))m[k]-=q}
-  e.chefe=i;e.conduta=null;e.h.scale.setScalar(1.9+i*.25);e.vezes=C.vida;e.max=e.vida=Math.round(e.max*C.vida);e.nome=C.nome;e.estado='';e.furia=30;som.tocar('coro');J.tranco=.6;aviso(C.nome+' despertou fora da capela',5);ctx.registrar('Invocou '+C.nome);ctx.salvar();return true}
+  e.chefe=i;e.conduta=null;e.h.scale.setScalar(1.9+i*.25);e.vezes=C.vida;e.max=e.vida=Math.round(e.max*C.vida);e.nome=C.nome;e.estado='';e.furia=30;som.tocar('coro');J.tranco=.6;aviso(C.nome+' despertou fora da capela',5);if(typeof FALAS_CHEFE!=='undefined'&&FALAS_CHEFE[i]&&ctx.cena)ctx.cena(FALAS_CHEFE[i].cena);ctx.registrar('Invocou '+C.nome);ctx.salvar();return true}
 
  // ---------- comportamentos ----------
  function dar(e){e.conduta=null;if(e.alma||e.chefe!==undefined||ctx.dia()<AMEACA.aPartirDoDia||Math.random()>AMEACA.condutaChance)return;
@@ -59,6 +59,7 @@ function criarAmeacas(ctx){
 
  function usar(p){const k=baus.findIndex(b=>perto(b));if(k>=0){abrirBau(k);return true}if(perto(mercador,2.4)){ctx.negociar();return true}return false}
  function atualizar(dt,t){const hp=heroi.position;
+  if(!ctx.convidado())for(const e of selvagens){if(e.chefe===undefined||e.alma)continue;const q=e.vida/e.max,f=q<.34?2:q<.67?1:0;if((e.fase|0)<f){e.fase=f;const F=typeof FALAS_CHEFE!=='undefined'&&FALAS_CHEFE[e.chefe];if(F){aviso(F.fases[f-1],4.5);if(ctx.reforco)ctx.reforco(e,F.aliados[0],F.aliados[1])}som.tocar('coro',.7);e.furia=30;J.tranco=.4}}
   if(diaBaus!==ctx.dia()){diaBaus=ctx.dia();while(baus.length<AMEACA.baus)novoBau()}
   for(const b of baus){b.g.visible=Math.hypot(b.x-hp.x,b.z-hp.z)<70}
   if(perto(restos,1.5))recolher();

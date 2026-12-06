@@ -75,5 +75,10 @@
   // save ilegível vai para uma cópia
   const guardado=localStorage['disgraca.teste'];localStorage['disgraca.teste']='{quebrado';diz(guardar.ler('disgraca.teste',7)===7&&localStorage['disgraca.teste.corrompido']==='{quebrado','save ilegível é preservado');localStorage.removeItem('disgraca.teste');localStorage.removeItem('disgraca.teste.corrompido');
  }catch(e){diz(false,'exceção',e.stack.slice(0,400))}
+ {const C=j.campanha,etapa0=J.etapa;J.etapa=99;J.missoes=[];J.cenas=[];j.heroi.position.set(0,0,3);for(let i=0;i<20;i++)j.atualizar(.05);diz(C.feitas.includes('m00_arma'),'campanha conclui a missão do facão','');diz(!!C.atual()&&C.atual().cap===0,'objetivo atual mostrado','');
+  diz(MISSOES.every(m=>CAPITULOS[m.cap])&&new Set(MISSOES.map(m=>m.id)).size===MISSOES.length,'missões com IDs únicos e capítulo válido',MISSOES.length+' missões');
+  diz(Object.keys(CENAS_CIN).length===10,'10 cenas do master em dados','');j.cinema.evento('memoria1');diz(j.cinema.ativo&&J.cenas.includes('memoria1'),'cena CIN_006 toca uma vez','');j.cinema.terminar();diz(j.cinema.evento('memoria1')===false,'cena não repete','');
+  j.ameacas.carregar({chefes:0});j.administrar();j.ameacas.invocarChefe();const bo=j.selvagens.find(e=>e.chefe!==undefined);if(bo){const n=j.selvagens.length;bo.vida=bo.max*.5;for(let i=0;i<5;i++)j.atualizar(.05);diz(bo.fase===1&&j.selvagens.length>n,'chefe muda de fase e chama aliados',bo.fase+' / +'+(j.selvagens.length-n))}J.adm=false;
+  diz(typeof som.mix==='function'&&document.querySelectorAll('#mixer input').length===3,'mixer de áudio na pausa','');J.etapa=etapa0}
  removeEventListener('error',ouvir);diz(!erros.length,'sem erros na página',erros.slice(0,5).join(' | ')||undefined);
  const t=r.join('\n');console.log(t);return t})()

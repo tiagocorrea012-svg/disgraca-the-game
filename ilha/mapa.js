@@ -45,12 +45,13 @@ function criarMapa(ctx){const{scene,heroi,J,casas,obstaculos,aviso}=ctx,placas=[
  // pontos de coleta: três por região, voltam depois de um tempo
  for(const q of REGIOES){const mat=COLETA[q.id],cor=RARIDADES[MATERIAIS[mat][1]].cor;for(let i=0;i<3;i++){const a=i*2.094+1.1,[x,z]=perto(q.x+Math.cos(a)*q.r*.42,q.z+Math.sin(a)*q.r*.42,.6),g=base(x,z);
    peca(g,new THREE.DodecahedronGeometry(.36,0),MT('pedra',0x54506e),0,.14,0).scale.y=.55;const brotos=G(g,0,.2,0);for(let k=0;k<6;k++){const b=k*1.047,m=add(brotos,new THREE.OctahedronGeometry(.1,0),cor,Math.cos(b)*.2,.12+(k%3)*.07,Math.sin(b)*.2,glow(cor,1.5));m.scale.y=2;m.rotation.set(Math.sin(b)*.4,0,-Math.cos(b)*.4)}const halo=aura(g,0,.5,0,1.4,cor,.4);nos.push({id:q.id,mat,x,z,g,brotos,halo,volta:0})}}
- // a ponte final: tabuleiro sobre o mar, fechada por enquanto
+ // a ponte final: tabuleiro sobre o mar, fechada até a última oração
+ const portao=[],barras=[];
  {const g=new THREE.Group();scene.add(g);const y=.75,P=MT('pedra',0x6a6490),T=tabua(0x5a4028),comp=PONTE.z1-PONTE.z0;
   for(let z=PONTE.z0;z<PONTE.z1;z+=1.2)peca(g,new THREE.BoxGeometry(4.6,.18,1.12),T,PONTE.x,y,z+.6).rotation.y=R(-.015,.015);
   for(const s of[-1,1]){peca(g,new THREE.BoxGeometry(.18,.16,comp),T,PONTE.x+s*2.35,y+1,PONTE.z0+comp/2);for(let z=PONTE.z0;z<=PONTE.z1;z+=6){peca(g,new THREE.BoxGeometry(.5,4.4,.5),P,PONTE.x+s*2.45,y-.7,z);add(g,Ico(.14),0xb090ff,PONTE.x+s*2.45,y+1.7,z,glow(0x8060ff,2.2))}}
-  for(const x of[-2,-1,0,1,2]){peca(g,cil(.07,.08,1.9,6),ferro(0x4a4450),x*.95,y+.9,PONTE.z0+1);obstaculos.push({x:x*.95,z:PONTE.z0+1,r:.55})}
-  for(const h of[.6,1.4])peca(g,new THREE.BoxGeometry(4.4,.1,.1),ferro(0x4a4450),0,y+h,PONTE.z0+1)}
+  for(const x of[-2,-1,0,1,2]){barras.push(peca(g,cil(.07,.08,1.9,6),ferro(0x4a4450),x*.95,y+.9,PONTE.z0+1));const o={x:x*.95,z:PONTE.z0+1,r:.55};obstaculos.push(o);portao.push(o)}
+  for(const h of[.6,1.4])barras.push(peca(g,new THREE.BoxGeometry(4.4,.1,.1),ferro(0x4a4450),0,y+h,PONTE.z0+1))}
  placa('ponte',3.8,PONTE.z0-5,Math.PI,['PONTE FINAL','fechada']);
 
  const achar=()=>nos.find(n=>!n.volta&&Math.hypot(n.x-heroi.position.x,n.z-heroi.position.z)<1.9);
@@ -129,7 +130,7 @@ function criarMapa(ctx){const{scene,heroi,J,casas,obstaculos,aviso}=ctx,placas=[
  function fechar(){piscar(()=>ctx.ir('jogo'))}
  tela.querySelector('[data-sair]').onclick=fechar;
  const botao=document.createElement('button');botao.type='button';botao.className='botao fraco';botao.textContent='Mapa';botao.onclick=abrir;const antes=document.querySelector('#continuar');antes.parentNode.insertBefore(botao,antes.nextSibling);
- return{abrir,fechar,mao,pintar,usar,dica,atualizar,placas,nos}}
+ return{abrirPonte(){for(const o of portao){o.off=true;o.r=0}for(const b of barras)b.visible=false},abrir,fechar,mao,pintar,usar,dica,atualizar,placas,nos}}
 
 // o mapa de papel nas mãos: cena própria por cima do jogo, com zoom (roda do mouse) e arraste
 function criarMaos(tela,folha){const cv=document.querySelector('#pmao');let r=null,cena,cam,tudo,tx,zoom=1,alvo=1,fx=0,fy=0,voce=[0,0],pega=null,t0=0,rodando=false;const L=2.3;
