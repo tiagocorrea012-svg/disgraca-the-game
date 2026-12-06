@@ -112,7 +112,7 @@ function sobrevivente(op={}){
  add(mac,Box(.035,.13,.03),0x3a2416,0,0,0);add(mac,Box(.06,.015,.04),0x555,0,.07,0);
  add(mac,Box(.015,.48,.07),0x8a8f96,0,.31,.015,{roughness:.35,metalness:.6});blood(mac,.012,.4,.02,.07,.16,Math.PI/2);
  // as outras armas vivem na mesma mão e aparecem quando equipadas
- const armas={facao:G(mac),faca:G(mac),pau:G(mac),taco:G(mac),machado:G(mac),cajado:G(mac),grimorio:G(mac),besta:G(mac),revolver:G(mac),escopeta:G(mac),rifle:G(mac),bazuca:G(mac)};for(const m of mac.children.filter(o=>o.isMesh))armas.facao.add(m);
+ const armas={facao:G(mac),faca:G(mac),pau:G(mac),taco:G(mac),machado:G(mac),cajado:G(mac),grimorio:G(mac),besta:G(mac),revolver:G(mac),escopeta:G(mac),rifle:G(mac),bazuca:G(mac),serra:G(mac)};for(const m of mac.children.filter(o=>o.isMesh))armas.facao.add(m);
  // facão: lâmina com barriga e ponta cortada, fio claro, cabo de madeira rebitado
  {const g=armas.facao,F={metalness:.3,roughness:.38},sujo=g.children.slice();for(const m of sujo)g.remove(m);
   perfil(g,[[.075,-.014],[.3,-.022],[.47,-.03],[.56,-.012],[.585,.02],[.53,.062],[.4,.07],[.22,.055],[.075,.036]],.011,0x767c84,F);
@@ -153,6 +153,11 @@ function sobrevivente(op={}){
   add(g,prism(.021,.021,.2,10),0x18191d,0,.12,.085,F);for(const[y,r]of[[.235,.031],[.01,.027]])add(g,prism(r,r,.045,10),0x18191d,0,y,.085,F);add(g,prism(.024,.024,.004,10),0x3a8aa8,0,.26,.085,glow(0x2a7a98,.8));for(const y of[.065,.175])add(g,Box(.016,.022,.04),0x4c5058,0,y,.055,F);
   perfil(g,[[.05,-.03],[.12,-.03],[.115,-.085],[.065,-.09]],.026,0x2a2c32,F);const t=add(g,new THREE.TorusGeometry(.028,.005,4,10,Math.PI),0x2a2c30,0,.01,-.05,F);t.rotation.set(0,Math.PI/2,0);t.rotateZ(Math.PI);
   for(const y of[.43,.3])add(g,prism(.026,.026,.018,8),0x2a2c32,0,y,.008,F);seg(g,[0,.4,-.025],[0,.12,-.082],.006,.006,0x3a2616);seg(g,[0,.12,-.082],[0,-.26,-.125],.006,.006,0x3a2616)}
+ // motosserra: motor com tampa, escapamento, alças e sabre com corrente dentada
+ {const g=armas.serra,F={metalness:.4,roughness:.45},V=0xc8501a,E=0x26262c;add(g,Box(.13,.24,.15),V,0,.12,.01,F);add(g,Box(.14,.1,.11),E,0,.04,.01,F);add(g,Box(.11,.09,.04),0xe07a2a,0,.17,.1,F);add(g,prism(.03,.03,.03,8),E,.075,.17,.02,F).rotation.z=1.5708;
+  seg(g,[0,.02,.09],[0,.02,.2],.014,.014,E);seg(g,[0,.02,.2],[0,.22,.2],.014,.014,E);seg(g,[0,.22,.2],[0,.23,.08],.014,.014,E);seg(g,[0,0,-.06],[0,-.12,-.06],.016,.016,E);seg(g,[0,-.12,-.06],[0,-.1,.05],.016,.016,E);add(g,prism(.018,.022,.1,6),0x6a6a72,-.07,.06,.09,F);
+  perfil(g,[[.24,-.045],[.76,-.04],[.8,-.02],[.81,.01],[.8,.04],[.76,.058],[.24,.063]],.016,0xaeb4bc,F);perfil(g,[[.28,-.005],[.72,0],[.72,.018],[.28,.023]],.02,0x6a6e76,F);
+  for(let i=0;i<12;i++){const y=.27+i*.043;add(g,Box(.024,.022,.022),0x3a3c42,0,y,.07,F).rotation.x=.6;add(g,Box(.024,.022,.022),0x3a3c42,0,y,-.052,F).rotation.x=-.6}blood(g,.014,.55,.02,.07,.2,Math.PI/2)}
  // bazuca: tubo com bocas alargadas, ombreira, mira, empunhaduras e foguete com aletas
  {const g=armas.bazuca,F={metalness:.3,roughness:.5},V=0x55683a,E=0x33402a;add(g,prism(.072,.072,.9,12),V,0,.22,.05,F);add(g,prism(.072,.105,.12,12),E,0,-.28,.05,F);add(g,prism(.09,.076,.07,12),E,0,.69,.05,F);
   for(const y of[-.2,.1,.5])add(g,prism(.082,.082,.035,12),E,0,y,.05,F);add(g,prism(.074,.074,.06,12),0xd8b030,0,.58,.05);add(g,prism(.04,.04,.1,10),0x6a7050,0,.76,.05,F);add(g,Cone(.062,.13,10),0xb83420,0,.87,.05);

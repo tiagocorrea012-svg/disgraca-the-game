@@ -26,6 +26,7 @@ const ARMAS_NO_MAPA=[
  {arma:'grimorio',em:'ruinas',d:[7,7],guardas:[['mumia',3,11],['vampiro',2,12]]},
  {arma:'escopeta',em:'ruinas',d:[-11,-8],municao:12,guardas:[['lobisomem',3,13],['lenhador',1,13]]},
  {arma:'rifle',em:'mirante',d:[-6,-6],municao:15,guardas:[['enfermeira',3,15],['remendado',2,15],['vampiro',1,16]]},
+ {arma:'serra',em:'espantalhos',d:[11,9],guardas:[['lenhador',2,12],['zumbi',2,9]]},
  {arma:'bazuca',em:'ossario',d:[0,-9],municao:4,guardas:[['carrasco',2,18],['demonio',2,19],['lobisomem',2,17]]}];
 const MATERIAIS={
  cartucho:['Cartucho',1],foguete:['Foguete',3],
@@ -79,7 +80,7 @@ const LOJA={armas:[['pau',15],['faca',30],['taco',45],['facao',75],['machado',14
 // ---------- equipamentos ----------
 // base: [nome, lugar, atributo principal, valor comum, conjunto]
 const PECAS={
- faca:['Faquinha','arma','dano',0],pau:['Pedaço de pau','arma','dano',0],taco:['Bastão de beisebol','arma','dano',0],facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],besta:['Besta','arma','dano',0],revolver:['Revólver','arma','dano',0],escopeta:['Escopeta 12','arma','dano',0],rifle:['Rifle de caça','arma','dano',0],bazuca:['Bazuca','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
+ faca:['Faquinha','arma','dano',0],pau:['Pedaço de pau','arma','dano',0],taco:['Bastão de beisebol','arma','dano',0],facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],besta:['Besta','arma','dano',0],revolver:['Revólver','arma','dano',0],escopeta:['Escopeta 12','arma','dano',0],rifle:['Rifle de caça','arma','dano',0],bazuca:['Bazuca','arma','dano',0],serra:['Motosserra','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
  capuz_cacador:['Capuz de Caçador','cabeca','crit',.02,'cacador'],couro_cacador:['Gibão de Caçador','peito','defesa',.05,'cacador'],botas_cacador:['Botas de Caçador','botas','vel',.025,'cacador'],
  mascara_coveiro:['Máscara de Coveiro','cabeca','vida',12,'coveiro'],casaco_coveiro:['Casaco de Coveiro','peito','vida',22,'coveiro'],botas_coveiro:['Coturnos de Coveiro','botas','defesa',.03,'coveiro'],
  veu_vigilia:['Véu da Vigília','cabeca','mana',14,'vigilia'],manto_vigilia:['Manto da Vigília','peito','espirito',.1,'vigilia'],sandalias_vigilia:['Sandálias da Vigília','botas','mana',10,'vigilia'],
