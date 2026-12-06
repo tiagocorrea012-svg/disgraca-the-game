@@ -40,6 +40,10 @@
  </div>
 </div>
 
+<section id="papel" class="tela escura" hidden><canvas id="pmao"></canvas><canvas id="pcv" hidden></canvas><div class="rodape-mapa"><span>Roda do mouse: zoom · arraste para mover</span><button class="botao" data-sair>Guardar o mapa · M</button></div></section>
+
+<section id="loja" class="tela escura" hidden><div class="painel caixa"><header><div><div class="rotulo" id="lsaldo"></div><h2>O Mercador</h2></div><button class="botao" data-sair>Fechar</button></header><nav></nav><div id="lcorpo"><div id="lgrade"></div><aside id="ldetalhe"></aside></div></div></section>
+
 <section id="titulo" class="tela">
  <img class="circulo" src="../identidade/simbolo.svg" alt="">
  <img class="logo" src="../identidade/logo.svg" alt="Disgraça The Game">
@@ -70,11 +74,12 @@
  <h2>Pausa</h2>
  <dl class="controles">
   <dt>WASD</dt><dd>Andar</dd><dt>Shift</dt><dd>Correr</dd><dt>Espaço</dt><dd>Pular</dd><dt>Ctrl</dt><dd>Rolar e esquivar</dd><dt>C</dt><dd>Agachar · furtividade</dd><dt>Clique</dt><dd>Atacar · combo de 3</dd><dt>Botão direito / G</dt><dd>Lançar magia</dd><dt>1 a 9 / roda</dt><dd>Escolher magia</dd>
-  <dt>R</dt><dd>Conjurar captura</dd><dt>T / Y</dt><dd>Convocar · trocar de alma</dd><dt>0</dt><dd>Ordem às almas</dd><dt>J / Enter</dt><dd>Escolher obra · construir</dd><dt>E</dt><dd>Pegar, portas, bike e ler</dd><dt>B</dt><dd>Buzina da bicicleta</dd><dt>N</dt><dd>Microfone (sala online)</dd><dt>I</dt><dd>Aceitar chamado de amigo</dd><dt>Q / P</dt><dd>Trocar de mão · guardar arma</dd><dt>1 a 9</dt><dd>Magia na mão (clique lança)</dd><dt>H</dt><dd>Beber poção</dd><dt>F / L</dt><dd>Pegar a luz · trocar a luz</dd><dt>V</dt><dd>Ombros · primeira pessoa</dd><dt>M</dt><dd>Som</dd><dt>X</dt><dd>Filtro de câmera</dd><dt>Tab</dt><dd>Inventário · armas, magias, almas</dd><dt>O</dt><dd>Atributos e mochila</dd><dt>U</dt><dd>Modo administrador</dd>
+  <dt>R</dt><dd>Conjurar captura</dd><dt>T / Y</dt><dd>Convocar · trocar de alma</dd><dt>0</dt><dd>Ordem às almas</dd><dt>J / Enter</dt><dd>Escolher obra · construir</dd><dt>E</dt><dd>Pegar, portas, bike e ler</dd><dt>B</dt><dd>Buzina da bicicleta</dd><dt>N</dt><dd>Microfone (sala online)</dd><dt>I</dt><dd>Aceitar chamado de amigo</dd><dt>Q / P</dt><dd>Trocar de mão · guardar arma</dd><dt>1 a 9</dt><dd>Magia na mão (clique lança)</dd><dt>H</dt><dd>Beber poção</dd><dt>F / L</dt><dd>Pegar a luz · trocar a luz</dd><dt>V</dt><dd>Ombros · primeira pessoa</dd><dt>M</dt><dd>Mapa</dd><dt>F9</dt><dd>Som</dd><dt>X</dt><dd>Filtro de câmera</dd><dt>Tab</dt><dd>Inventário · armas, magias, almas</dd><dt>O</dt><dd>Atributos e mochila</dd><dt>U</dt><dd>Modo administrador</dd>
  </dl>
  <div class="rotulo">Qualidade gráfica · <span id="fps"></span></div>
  <div id="qualidade"></div>
  <button class="botao fraco" id="filtro">Filtro de câmera</button>
+ <button class="botao fraco" id="verControles" onclick="this.parentNode.classList.toggle('com-controles')">Controles</button>
  <button class="botao" id="continuar">Continuar</button>
  <button class="botao fraco" id="sair">Menu inicial</button>
 </section>
@@ -104,17 +109,18 @@
  </div>
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>
 <script src="../modelos/criaturas.js"></script>
 <script src="config.js"></script>
 <script src="dados.js"></script>
 <script src="otimiza.js"></script>
 <script src="semente.js"></script>
-<script src="mundo.js"></script>
+<script src="regioes.js"></script><script src="mundo.js"></script>
 <script src="objetos.js"></script>
 <script src="cenario.js"></script>
 <script src="halloween.js"></script>
 <script src="cidade.js"></script>
+<script src="lugares.js"></script>
 <script src="fauna.js"></script>
 <script src="anim.js"></script>
 <script src="anim2.js"></script>
@@ -124,13 +130,13 @@
 <script src="tempo.js"></script>
 <script src="efeitos.js"></script>
 <script src="magia.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" integrity="sha512-iFU+yF1keEaLDC9HEwPfLMSRaS0unBHE14GEgx6pQKJXjp5v0tvX8xpfp2lgJ62XEjbYp/M5C3CAmej/PWXMyA==" crossorigin="anonymous"></script>
 <script src="sala.js"></script>
 <script src="voz.js"></script>
 <script src="online.js"></script>
 <script src="susto.js"></script>
 <script src="ataques.js"></script>
-<script src="embaralha.js"></script><script src="diario.js"></script><script src="escolas.js"></script><script src="companheiros.js"></script><script src="ameacas.js"></script><script src="obras.js"></script><script src="icones.js"></script><script src="equip.js"></script>
+<script src="diario.js"></script><script src="escolas.js"></script><script src="companheiros.js"></script><script src="ameacas.js"></script><script src="obras.js"></script><script src="icones.js"></script><script src="equip.js"></script><script src="loja.js"></script><script src="mapa.js"></script><script src="inventario.js"></script><script src="vidas.js"></script>
 <script src="rpg.js"></script>
 <script src="jogo.js"></script>
 <script src="toque.js"></script>

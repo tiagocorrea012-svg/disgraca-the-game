@@ -1,6 +1,6 @@
 'use strict';
 // Dados compartilhados entre o jogo e o Estúdio: criaturas, interface, ajustes e retratos.
-// nome, modelo, vida, dano, velocidade, resistência, sigla, tamanho do pentagrama
+// nome, modelo, vida, dano, velocidade, resistência, sigla, tamanho do círculo de luz
 const TIPOS={zumbi:['Zumbi',zumbi,60,8,1.7,0,'ZU',1.1],esqueleto:['Esqueleto',esqueleto,50,9,2.3,0,'ES',1.1],aranha:['Aranha gigante',aranha,55,9,3.2,.03,'AR',1.5],
  mumia:['Múmia',mumia,80,9,1.4,.04,'MU',1.1],fantasma:['Fantasma',fantasma,45,11,2.6,.06,'FA',1.2],bruxa:['Bruxa',bruxa,65,13,1.9,.09,'BR',1.2],
  palhaco:['Palhaço assustador',palhaco,75,12,2.8,.09,'PA',1.1],chorona:['Chorona',chorona,90,15,7.4,.14,'CH',1.2],enfermeira:['Enfermeira Sem Rosto',enfermeira,70,12,2.2,.1,'EN',1.1],
@@ -11,7 +11,9 @@ const TIPOS={zumbi:['Zumbi',zumbi,60,8,1.7,0,'ZU',1.1],esqueleto:['Esqueleto',es
 const BLUSAS=[0x4b5236,0x7a2428,0x1f3f52,0x3b2c4e,0x8a6a2c,0x22262a,0xb9bcb4],SHORTS=[0x26324a,0x1c1e20,0x4a3a28,0x2f4638,0x55181c,0x6d727a];
 const PERSONAGENS=[{nome:'O Sobrevivente',fem:false},{nome:'A Sobrevivente',fem:true}];
 
-const guardar={ler(k,padrao){try{const v=localStorage.getItem(k);return v?JSON.parse(v):padrao}catch(e){return padrao}},
+const guardar={ler(k,padrao){let v=null;try{v=localStorage.getItem(k);return v?JSON.parse(v):padrao}catch(e){
+  // texto ilegível não se perde: vai para uma cópia antes que o jogo grave por cima
+  if(v)try{localStorage.setItem(k+'.corrompido',v)}catch(x){}return padrao}},
  gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},apagar(k){try{localStorage.removeItem(k)}catch(e){}}};
 const UI_PADRAO={escala:1,topo:18,bussola:460,barras:220,casa:46,base:16,cor:'#b48cff',mira:true,objetivo:true,convocados:true,dica:true,desfoque:true};
 function aplicarUI(ui){const u=Object.assign({},UI_PADRAO,ui),s=document.documentElement.style;

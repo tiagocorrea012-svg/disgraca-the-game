@@ -3,12 +3,14 @@
 const http=require('http'),fs=require('fs'),path=require('path'),os=require('os'),zlib=require('zlib'),crypto=require('crypto'),{exec}=require('child_process');
 const PORTA=+process.env.PORTA||8080,ENDERECO=process.env.ENDERECO||'0.0.0.0',MAX=4;
 const CODIGO=crypto.randomBytes(3).toString('hex').toUpperCase(),SEMENTE=crypto.randomInt(1,2**31);
-const PASTAS=['ilha','identidade','modelos'],TIPOS={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg'},cache=new Map();
+const PASTAS=['ilha','identidade','modelos'],TIPOS={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg'},cache=new Map();
 const local=s=>['127.0.0.1','::1','::ffff:127.0.0.1'].includes(s.remoteAddress);
-const srv=http.createServer((req,res)=>{const u=new URL(req.url,'http://x');
+const endereco=req=>{try{return new URL(req.url,'http://x')}catch(e){return null}};
+const srv=http.createServer((req,res)=>{const u=endereco(req);if(!u){res.writeHead(400);return res.end()}
  if(u.pathname==='/'){res.writeHead(302,{Location:'/ilha/index.html'+u.search});return res.end()}
  if(u.pathname==='/ilha/semente.js'){res.writeHead(200,{'Content-Type':TIPOS['.js'],'Cache-Control':'no-store'});return res.end('window.SEMENTE='+SEMENTE+';')}
  let p;try{p=decodeURIComponent(u.pathname)}catch(e){p=''}
+ if(p.includes('\0')){res.writeHead(400);return res.end()}
  const arq=path.join(__dirname,path.normalize(p)),rel=path.relative(__dirname,arq).split(path.sep),tipo=TIPOS[path.extname(arq)];
  if(!PASTAS.includes(rel[0])||!tipo){res.writeHead(404);return res.end()}
  fs.stat(arq,(e,st)=>{if(e||!st.isFile()){res.writeHead(404);return res.end()}
@@ -23,7 +25,7 @@ function tratar(j,texto){let m;try{m=JSON.parse(texto)}catch(e){return}if(!m||ty
  if(j.id===anfitriao){if(m.para)enviar(jogadores.get(m.para),m);else for(const o of jogadores.values())if(o!==j)enviar(o,m)}
  else if(['eu','golpe','estado','captura'].includes(m.t)){if(m.t==='eu'){for(const o of jogadores.values())if(o!==j)enviar(o,m)}else enviar(jogadores.get(anfitriao),m)}}
 function sair(j){if(!jogadores.delete(j.id))return;j.s.destroy();const era=j.id===anfitriao;if(era)anfitriao=null;for(const o of jogadores.values())enviar(o,{t:era?'caiu':'saiu',id:j.id});console.log((era?'Anfitrião':'Jogador '+j.id)+' saiu')}
-srv.on('upgrade',(req,s)=>{const u=new URL(req.url,'http://x'),origem=req.headers.origin,chave=req.headers['sec-websocket-key'];
+srv.on('upgrade',(req,s)=>{const u=endereco(req);if(!u){s.destroy();return}const origem=req.headers.origin,chave=req.headers['sec-websocket-key'];
  let mesma=false;try{mesma=new URL(origem).host===req.headers.host}catch(e){}
  const dono=local(s)&&anfitriao===null;
  if(u.pathname!=='/jogo'||!chave||!mesma||jogadores.size>=MAX||(!local(s)&&(u.searchParams.get('codigo')||'').toUpperCase()!==CODIGO)){s.end('HTTP/1.1 403 Forbidden\r\n\r\n');return}

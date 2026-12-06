@@ -6,28 +6,26 @@ const CHEFES=[
  {nome:'Coveiro Colossal',tipo:'carrasco',vida:7,custo:{osso:5},essencia:100,premio:3},
  {nome:'Mãe das Lamúrias',tipo:'bruxa',vida:11,custo:{alma:3,nucleo:1},essencia:200,premio:4},
  {nome:'Titã Desperto',tipo:'demonio',vida:18,custo:{cristal:3,sangue:2,nucleo:2},essencia:400,premio:5}];
-const AMEACA={condutaChance:.18,aPartirDoDia:2,eventoCada:[150,260],baus:3,morte:{materiais:.35,essencia:.3},
- mercado:[['selo',60],['alma',90],['cristal',120],['selo_maior',220]]};
+const AMEACA={condutaChance:.18,aPartirDoDia:2,eventoCada:[150,260],baus:3,morte:{materiais:.35,essencia:.3}};
 function criarAmeacas(ctx){
  const{scene,heroi,J,aviso,selvagens}=ctx;
- let chefes=0,restos=null,evento=null,espera=90,baus=[],diaBaus=0,mercador=null,frags=[],brumas=[],meteoroT=0,vitrine=0;
+ let chefes=0,restos=null,evento=null,espera=90,baus=[],diaBaus=0,mercador=null,frags=[],brumas=[],meteoroT=0;
  const entre=(a,b)=>a+Math.random()*(b-a),um_=l=>l[Math.random()*l.length|0];
  const longe=(min,max)=>{for(let i=0;i<150;i++){const a=Math.random()*6.283,d=entre(min,max),x=Math.cos(a)*d,z=Math.sin(a)*d;if(altura(x,z)>.5&&!ctx.casas.dentro({x,z})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-x,o.z-z)>o.r+1))return{x,z}}return{x:min,z:8}};
  const marco=(x,z,cor,monta)=>{const g=new THREE.Group();g.position.set(x,Math.max(0,altura(x,z)),z);monta(g);aura(g,0,.8,0,1.6,cor,.45);scene.add(g);return{g,x,z}};
  const perto=(o,r=2)=>o&&Math.hypot(o.x-heroi.position.x,o.z-heroi.position.z)<r;
 
  // ---------- baús amaldiçoados ----------
- function novoBau(){const{x,z}=longe(30,75);baus.push(marco(x,z,0xa020c0,g=>{add(g,Box(.85,.45,.55),0x2a1430,0,.24,0);add(g,Box(.9,.2,.6),0x3c1c46,0,.56,0);for(const s of[-.3,.3])add(g,Box(.08,.7,.62),0x8a7030,s,.36,0);add(g,Ico(.09),0xe040ff,0,.45,.31,glow(0xc020ff,2.4))}))}
- function abrirBau(k){const b=baus.splice(k,1)[0];scene.remove(b.g);ctx.corromper(18);const m=ctx.materiais();for(const id of['po','alma',um_(['cristal','essencia','sangue'])]){m[id]=(m[id]||0)+1}J.essencia+=70;ctx.largar(b.x+.8,b.z+.5,ctx.sortear(2));
+ function novoBau(){const{x,z}=longe(30,75);baus.push(marco(x,z,0xa020c0,g=>{bauModelo(g,true)}))}
+ function abrirBau(k){const b=baus.splice(k,1)[0];scene.remove(b.g);ctx.corromper(18);const m=ctx.materiais();for(const id of['po','alma',um_(['cristal','essencia','sangue'])]){m[id]=(m[id]||0)+1}J.essencia+=70;ctx.ouro(sortearOuro(PREMIO_OURO.bauMaldito));ctx.largar(b.x+.8,b.z+.5,ctx.sortear(2));
   ctx.surgir('bau',2,6,11);ctx.surgir('bau',1,6,11);som.tocar('risada',.9);aviso('O baú estava amaldiçoado · riqueza e companhia',4);ctx.registrar('Abriu um baú amaldiçoado');ctx.salvar()}
 
  // ---------- eventos ----------
  function comecar(id){terminar();const E=EVENTOS[id];if(!E)return;evento={id,t:E[2]};aviso(E[0]+' · '+E[1],5);som.tocar(id==='mercador'?'sussurro':'coro',.9);ctx.registrar('Evento: '+E[0]);
   if(id==='nevoa')for(let i=0;i<22;i++){const s=fumaca(scene,0,0,0,entre(4,8),.55,0x08060c);brumas.push({s,a:Math.random()*6.283,d:entre(3.5,13),y:entre(.4,2.6)})}
   if(id==='eclipse'){ctx.surgir('eclipse',1);ctx.surgir('eclipse',1);ctx.surgir('eclipse',2)}
-  if(id==='mercador'){mercador=marco(6.5,10,0xffb040,g=>{add(g,Cone(.55,1.5,7),0x2a1c3a,0,.75,0);add(g,Ico(.24),0x1a1224,0,1.62,0);add(g,Cone(.46,.5,7),0x4a2a5a,0,1.95,0);for(const s of[-.08,.08])add(g,Ico(.03),0xffd060,s,1.64,.2,glow(0xffb020,3));add(g,Box(.5,.55,.35),0x5a3c20,.65,.3,0)})}}
+  if(id==='mercador'){mercador=marco(6.5,10,0xffb040,modeloMercador)}}
  function terminar(){for(const b of brumas){scene.remove(b.s);b.s.material.dispose()}brumas=[];if(mercador){scene.remove(mercador.g);mercador=null}evento=null}
- function negociar(){const[id,preco]=AMEACA.mercado[vitrine];vitrine=(vitrine+1)%AMEACA.mercado.length;if(!J.adm&&J.essencia<preco){aviso('"'+MATERIAIS[id][0]+' custa '+preco+' de essência" · E vê a próxima oferta',3);return}if(!J.adm)J.essencia-=preco;const m=ctx.materiais();m[id]=(m[id]||0)+1;som.tocar('pegar');aviso('Comprou '+MATERIAIS[id][0]+' por '+preco+' · E compra a próxima oferta',3);ctx.salvar()}
 
  // ---------- chefes ----------
  const chefeVivo=()=>selvagens.some(e=>e.chefe!==undefined);
@@ -36,7 +34,7 @@ function criarAmeacas(ctx){
  const textoChefe=()=>{const C=proximoChefe(),m=ctx.materiais();return C.nome+' · '+C.essencia+' essência, '+Object.entries(C.custo).map(([k,q])=>(m[k]||0)+'/'+q+' '+MATERIAIS[k][0]).join(', ')};
  function invocarChefe(){if(!podeInvocar())return false;const i=Math.min(chefes,CHEFES.length-1),C=CHEFES[i],e=ctx.surgir('chefe',3,21,28,C.tipo);if(!e){aviso('O ritual não encontrou espaço · tente de novo',3);return false}
   if(!J.adm){J.essencia-=C.essencia;const m=ctx.materiais();for(const[k,q]of Object.entries(C.custo))m[k]-=q}
-  e.chefe=i;e.conduta=null;e.h.scale.setScalar(1.9+i*.25);e.max=e.vida=Math.round(e.max*C.vida);e.nome=C.nome;e.estado='';e.furia=30;som.tocar('coro');J.tranco=.6;aviso(C.nome+' despertou fora da capela',5);ctx.registrar('Invocou '+C.nome);ctx.salvar();return true}
+  e.chefe=i;e.conduta=null;e.h.scale.setScalar(1.9+i*.25);e.vezes=C.vida;e.max=e.vida=Math.round(e.max*C.vida);e.nome=C.nome;e.estado='';e.furia=30;som.tocar('coro');J.tranco=.6;aviso(C.nome+' despertou fora da capela',5);ctx.registrar('Invocou '+C.nome);ctx.salvar();return true}
 
  // ---------- comportamentos ----------
  function dar(e){e.conduta=null;if(e.alma||e.chefe!==undefined||ctx.dia()<AMEACA.aPartirDoDia||Math.random()>AMEACA.condutaChance)return;
@@ -59,7 +57,7 @@ function criarAmeacas(ctx){
   const ess=J.adm?0:Math.floor(J.essencia*AMEACA.morte.essencia);J.essencia-=ess;if(!algo&&!ess)return;guardarRestos({x:heroi.position.x,z:heroi.position.z,itens,ess});ctx.registrar('Caiu e deixou pertences para trás');setTimeout(()=>aviso('Parte dos seus pertences ficou onde você caiu · volte para buscar',5),4200)}
  function recolher(){const m=ctx.materiais();for(const k in restos.itens)m[k]=(m[k]||0)+restos.itens[k];J.essencia+=restos.ess;guardarRestos(null);som.tocar('pegar');aviso('Pertences recuperados',3);ctx.salvar()}
 
- function usar(p){const k=baus.findIndex(b=>perto(b));if(k>=0){abrirBau(k);return true}if(perto(mercador,2.4)){negociar();return true}return false}
+ function usar(p){const k=baus.findIndex(b=>perto(b));if(k>=0){abrirBau(k);return true}if(perto(mercador,2.4)){ctx.negociar();return true}return false}
  function atualizar(dt,t){const hp=heroi.position;
   if(diaBaus!==ctx.dia()){diaBaus=ctx.dia();while(baus.length<AMEACA.baus)novoBau()}
   for(const b of baus){b.g.visible=Math.hypot(b.x-hp.x,b.z-hp.z)<70}

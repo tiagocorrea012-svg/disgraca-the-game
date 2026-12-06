@@ -19,6 +19,11 @@ const ARMAS={
  taco:{nome:'Bastão de beisebol',desc:'Pesado na ponta, derruba',dano:[11,13,27],alcance:2.9,ritmo:.9,poder:1,css:'#e0b878',ic:'<path fill="#c89458" d="M5 25 20 6c3-4 10 1 7 5L10 30z"/><path fill="#3c2818" d="m3 25 6 6-4 0-3-3z"/>'},
  facao:{nome:'Facão',desc:'Rápido e leve',dano:[12,15,28],alcance:2.7,ritmo:1,poder:1,css:'#dfe2df',ic:'<path fill="#c4c8c8" d="M11 18 24 3l6-1-1 7-14 13z"/><path fill="#b08c38" d="m7 15 11 11-3 2-10-10z"/><path fill="#5a3820" d="m8 20 4 4-6 6-4-4z"/>'},
  machado:{nome:'Machado',desc:'Lento, golpes brutais',dano:[22,26,50],alcance:3.1,ritmo:.76,poder:1,css:'#e8b070',ic:'<path fill="#6a4424" d="m4 27 17-19 3 3L7 30z"/><path fill="#a8acac" d="M15 5c5-5 13-3 16 3 0 6-3 10-7 11 0-5-4-9-9-14z"/><path fill="#787c7e" d="M18 14c-3 3-7 3-10 0 3-1 5-3 6-6z"/>'},
+ besta:{nome:'Besta',desc:'Virote certeiro e longo alcance · gasta virotes',dano:[17,19,36],alcance:24,ritmo:.7,poder:1,tiro:0xe8d8a8,municao:'virote',css:'#d8b878',ic:'<path fill="#5a3820" d="M5 25 21 9l3 3L8 28z"/><path fill="none" stroke="#a8aab4" stroke-width="3" d="M11 6c9 0 15 6 15 15"/><path fill="#e8e0c8" d="m22 10 7-7-2 9z"/>'},
+ revolver:{nome:'Revólver',desc:'Seis tiros fortes e depois recarrega · gasta balas',dano:[26,28,40],alcance:20,ritmo:1.15,poder:1,tiro:0xffd060,municao:'bala',tambor:6,css:'#c8ccd6',ic:'<path fill="#9a9ea8" d="M3 9h22v6H16l-2 4H9z"/><path fill="#5a3820" d="M14 15h7l5 12-6 2z"/><circle fill="#5c606a" cx="15" cy="13" r="4"/>'},
+ escopeta:{nome:'Escopeta 12',desc:'Espalha chumbo e arrasa de perto · gasta cartuchos',dano:[34,36,52],alcance:9,ritmo:.8,poder:1,tiro:0xffb040,chumbo:true,municao:'cartucho',tambor:2,css:'#e0a060',ic:'<path fill="#9a9ea8" d="M2 11h22v3H2zM2 15h22v3H2z"/><path fill="#6a4020" d="M20 10h8l3 14-6 1-5-9z"/>'},
+ rifle:{nome:'Rifle de caça',desc:'Tiro longo e muito forte · gasta balas',dano:[55,58,80],alcance:48,ritmo:.6,poder:1,tiro:0xfff0b0,municao:'bala',tambor:5,css:'#a8d8a0',ic:'<path fill="#8a8e98" d="M1 13h18v3H1z"/><path fill="#5a3820" d="M13 15h12l6 10-6 2-6-7h-6z"/><path fill="#2a2c34" d="M9 8h11v4H9z"/>'},
+ bazuca:{nome:'Bazuca',desc:'Foguete que explode em área · gasta foguetes',dano:[110,115,140],alcance:36,ritmo:.4,poder:1,tiro:0xff5a20,explode:6,municao:'foguete',tambor:1,css:'#ff7a50',ic:'<path fill="#5a6e3c" d="M2 11h22v9H2z"/><path fill="#b83828" d="m24 10 7 5.5-7 5.5z"/><path fill="#2a2a26" d="M9 20h4v7H9z"/>'},
  cajado:{nome:'Cajado',desc:'Dispara à distância e fortalece magias',dano:[10,12,26],alcance:15,ritmo:.95,poder:1.35,tiro:0x6ff0ff,css:'#7ff4ff',ic:'<path fill="#6a4424" d="M3 28 19 12l3 3L6 31z"/><circle fill="#3c8c8c" cx="23" cy="9" r="6"/><path fill="#b08c38" d="M15 9c0 6 4 10 9 9l-1 3c-7 1-12-5-11-12zM17 2l5-1-1 3z"/><circle fill="#d8f0e8" stroke="none" cx="21" cy="7" r="1.8"/>'},
  grimorio:{nome:'Grimório',desc:'Magias custam 40% menos',dano:[8,10,20],alcance:13,ritmo:1.05,poder:1.1,tiro:0xc060ff,desconto:.6,css:'#d890ff',ic:'<path fill="#5a1c2c" d="M6 3h20v26H6z"/><path fill="#d8cca8" d="M9 25h17v4H9z"/><path fill="#b08c38" d="M6 3h5v5H6zM21 3h5v5h-5zM6 20h5v5H6zM21 20h5v5h-5zM16 8l5 6-5 6-5-6z"/><circle fill="#7a1810" cx="16" cy="14" r="2"/>'}};
 const GOLPES=[['corte',.52],['corte2',.52],['finalizar',.86]];
@@ -106,7 +111,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   const carga=aura(scene,p.x+Math.sin(y)*.65,p.y+1.35,p.z+Math.cos(y)*.65,.2,m.cor,0);clarao(carga.position,m.cor,2.4,.6);let t=0;
   efeito(dt=>{t+=dt;const q=t/.45;carga.position.set(p.x+Math.sin(heroi.rotation.y)*.65,p.y+1.35,p.z+Math.cos(heroi.rotation.y)*.65);carga.scale.setScalar(.2+Math.sin(Math.min(1,q)*Math.PI)*.7);carga.material.opacity=.7*Math.sin(Math.min(1,q)*Math.PI);if(q>=1){solta(carga);return false}return true});
   pendente={t:.26,f:FEITIOS[m.id]}}
- const disparo=(i,cor)=>projetil(cor,i===2?.3:.17,22,ARMAS[J.arma].alcance,(p,e)=>{ctx.atingir(p,1);explosaoDe(p,cor,i===2?20:9,i===2?5:3,i===2?1:.6);clarao(p,cor,2,.35);if(i===2){onda(p,cor,2.4,.55);for(const o of vivos())if(Math.hypot(o.h.position.x-p.x,o.h.position.z-p.z)<2.2){const q=ARMAS[J.arma].dano[2]*poder()*(J.armaK||1);ctx.golpeArma(o,q);machucar(o,q)}}else if(e){const q=ARMAS[J.arma].dano[i]*poder()*(J.armaK||1);ctx.golpeArma(e,q);machucar(e,q)}});
+ const disparo=(i,cor)=>projetil(cor,i===2?.3:.17,22,ARMAS[J.arma].alcance,(p,e)=>{ctx.atingir(p,1);explosaoDe(p,cor,i===2?20:9,i===2?5:3,i===2?1:.6);clarao(p,cor,2,.35);const raio=ARMAS[J.arma].explode||2.2;if(i===2){onda(p,cor,raio+.2,.55);for(const o of vivos())if(Math.hypot(o.h.position.x-p.x,o.h.position.z-p.z)<raio){const q=ARMAS[J.arma].dano[2]*poder()*(J.armaK||1);ctx.golpeArma(o,q);machucar(o,q)}}else if(e){const q=ARMAS[J.arma].dano[i]*poder()*(J.armaK||1);ctx.golpeArma(e,q);machucar(e,q)}});
  function faiscasDe(p,forte){explosaoDe(p,forte?0xffb050:0xdff6ff,forte?18:8,forte?5:3,forte?.8:.45);clarao(p,forte?0xffa040:0xbfefff,forte?2.6:1.2,.3)}
  // ---------- itens no chão ----------
  const molde=sobrevivente({blusa:BLUSAS[0],short:SHORTS[0]}).userData.armas;
@@ -117,10 +122,13 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   else if(L){add(corpo,Box(.34,.07,.44),0x3a2030,0,-.06,0);add(corpo,Box(.3,.07,.4),0xe8dcc0,0,0,0);add(corpo,Box(.34,.05,.44),0x4a2840,0,.06,0);add(corpo,Ico(.075),L.cor,0,.11,0,glow(L.cor,2.4));corpo.rotation.z=.2}
   else{const m=molde[tipo].clone();m.visible=true;m.position.set(0,-.15,0);m.rotation.set(0,0,.35);m.scale.setScalar(1.15);corpo.add(m)}
   const auras=[aura(g,0,.1,0,tipo==='pocao'?1.1:1.9,cor,.55),aura(g,0,.1,0,tipo==='pocao'?.45:.8,0xffffff,.3)];
-  const selo=pentagrama(tipo==='pocao'?.45:.95,cor);selo.position.set(x,Math.max(0,altura(x,z))+.14,z);if(y===undefined)scene.add(selo);
+  const selo=luzChao(tipo==='pocao'?.45:.95,cor);selo.position.set(x,Math.max(0,altura(x,z))+.14,z);if(y===undefined)scene.add(selo);
   const it={tipo,g,corpo,auras,selo,x,z,t:R(0,9),k:solto?0:1,saindo:0};itens.push(it);return it}
- item('faca',-4.6,6.8);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));item('facao',24,-9);item('machado',17,15);item('cajado',3.4,-3.5);item('grimorio',-22,-9);// um livro por magia, espalhados pela ilha
+ item('faca',-4.6,6.8);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));
+ for(const a of ARMAS_NO_MAPA){const q=REGIOES.find(r=>r.id===a.em),[x,z]=pousoArma(q.x+a.d[0],q.z+a.d[1]),it=item(a.arma,x,z);it.municao=a.municao||0}
+// um livro por magia, espalhados pela ilha
  function pouso(x,z){for(let r=0;r<10;r+=.8)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&!ctx.casas.dentro({x:px,z:pz})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.6))return[px,pz]}return[x,z]}
+ function pousoArma(x,z){for(let r=0;r<14;r+=.8)for(let a=0;a<6.28;a+=.6){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.8))return[px,pz]}return[x,z]}
  for(const[id,x,z]of[['fogo',-3.4,-3.4],['gelo',-18,12],['anel',20,17],['escudo',-30,-24],['raio',32,-14],['passo',5,-28],['seiva',-8,32],['meteoro',40,30],['nova',-42,10]])item('livro:'+id,...(id==='fogo'?[x,z]:pouso(x,z)));
  item('pocao',-3,6.5);item('pocao',9,24);item('pocao',-27,20);
  const perto=()=>itens.find(i=>i.tipo!=='pocao'&&!i.saindo&&Math.hypot(i.x-heroi.position.x,i.z-heroi.position.z)<1.9);
@@ -129,10 +137,12 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
  function brilhoMao(){const h=new THREE.Vector3();ctx.eu().rg.armR.hn.getWorldPosition(h);explosaoDe(h,parseInt(ARMAS[J.arma].css.slice(1),16),14,2,.5)}
  function pegar(){const i=perto();if(!i)return false;const L=livroDe(i.tipo);
   if(L){const n=MAGIAS.indexOf(L);if(!J.sabidas.includes(L.id))J.sabidas.push(L.id);i.saindo=.001;J.magia=n;if(L.id!=='passo'&&!selada())J.modo='magia';som.tocar('nivel',.8);onda(i.g.position,L.cor,2.4,.9);materializar(scene,i.corpo,'some',.9,L.cor);ctx.aviso('Você aprendeu '+L.nome+' · tecla '+(n+1)+(selada()?' · selada até ler 2 tomos hoje':''),4);ctx.pintar();ctx.salvar();return true}// uma arma por mão: com as duas ocupadas, a da direita fica no chão
+  if(i.municao&&ctx.municao){ctx.municao(ARMAS[i.tipo].municao,i.municao);i.municao=0}
   const m=naMaos(),cheias=m.length>=2&&!m.includes(i.tipo);if(cheias)soltar_(J.arma==='maos'?m[0]:J.arma);if(!J.armas.includes(i.tipo))J.armas.push(i.tipo);i.saindo=.001;const esquerda=!cheias&&J.arma!=='maos'&&J.arma!==i.tipo;if(!esquerda)empunhar(i.tipo);som.tocar('pegar');onda(i.g.position,parseInt(ARMAS[i.tipo].css.slice(1),16),2.2,.8);materializar(scene,i.corpo,'some',.9,parseInt(ARMAS[i.tipo].css.slice(1),16));ctx.aviso(ARMAS[i.tipo].nome+(esquerda?' na mão esquerda · Q troca de mão':' · '+ARMAS[i.tipo].desc),3);ctx.pintar();ctx.salvar();return true}
  const naMaos=()=>J.armas.filter(a=>a!=='maos');
  const esquerda=()=>naMaos().find(a=>a!==J.arma)||null;
  function soltar_(a){const k=J.armas.indexOf(a);if(a==='maos'||k<0)return;J.armas.splice(k,1);const y=heroi.rotation.y,x=heroi.position.x+Math.sin(y)*1.1,z=heroi.position.z+Math.cos(y)*1.1,c=ctx.casas.dentro(heroi.position);item(a,x,z,true,c?heroi.position.y+.75:undefined);if(J.arma===a)empunhar(naMaos()[0]||'maos')}
+ function largarPocao(){if(J.pocoes<=0)return;const y=heroi.rotation.y,x=heroi.position.x+Math.sin(y)*1.2,z=heroi.position.z+Math.cos(y)*1.2,c=ctx.casas.dentro(heroi.position);J.pocoes--;item('pocao',x,z,true,c?heroi.position.y+.75:undefined).preso=true;som.tocar('pegar',.6);ctx.aviso('Poção largada no chão',1.6);ctx.pintar();ctx.salvar()}
  function largarArma(a){soltar_(a);som.tocar('pegar',.7);ctx.aviso(ARMAS[a].nome+' largada no chão',2);ctx.pintar();ctx.salvar()}
  function beber(){if(J.pocoes<=0)return ctx.aviso('Sem poções',1.2);if(J.vida>=ctx.maxVida()&&J.mana>=ctx.maxMana()&&!ctx.corrompido())return ctx.aviso('Você já está inteiro',1.2);if(!J.adm)J.pocoes--;ctx.bebeu();J.vida=Math.min(ctx.maxVida(),J.vida+55);J.mana=Math.min(ctx.maxMana(),J.mana+45);som.tocar('beber');onda(heroi.position,0xff5070,1.8,.8);for(let i=0;i<22;i++){const a=R(0,6.3);particula(new THREE.Vector3(heroi.position.x+Math.cos(a)*.5,heroi.position.y+R(0,.6),heroi.position.z+Math.sin(a)*.5),i%2?0xff5070:0x70f0d0,R(.12,.28),R(.7,1.3),new THREE.Vector3(0,R(.8,1.8),0))}ctx.pintar()}
  const largar=e=>{if(Math.random()<.4)item('pocao',e.h.position.x,e.h.position.z,true)};
@@ -149,10 +159,11 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
    if(e.queima>0)e.vida=Math.max(1,e.vida-4*dt*poder())}
   const hp=heroi.position;
   for(let i=itens.length-1;i>=0;i--){const it=itens[i];it.t+=dt;it.k=Math.min(1,it.k+dt*1.5);const d=Math.hypot(it.x-hp.x,it.z-hp.z);it.g.visible=it.selo.visible=d<40;
-   if(it.tipo==='pocao'&&!it.saindo&&d<1.5&&J.pocoes<9&&(!it.casa||(ctx.casas.dentro(hp)===it.casa&&Math.abs(hp.y+.85-it.g.position.y)<1.6))){it.saindo=.001;J.pocoes++;som.tocar('pegar');ctx.aviso(window.TOQUE?'Poção recolhida · toque no frasco':'Poção recolhida · H para beber',2);materializar(scene,it.corpo,'some',.7,0xff5070);ctx.pintar()}
+   if(it.tipo==='pocao'&&!it.saindo&&d<1.5&&J.pocoes<9&&!it.preso&&(!it.casa||(ctx.casas.dentro(hp)===it.casa&&Math.abs(hp.y+.85-it.g.position.y)<1.6))){it.saindo=.001;J.pocoes++;som.tocar('pegar');ctx.aviso(window.TOQUE?'Poção recolhida · toque no frasco':'Poção recolhida · H para beber',2);materializar(scene,it.corpo,'some',.7,0xff5070);ctx.pintar()}
    if(it.saindo){it.saindo+=dt;if(it.tipo==='pocao')it.g.position.lerp(_v.set(hp.x,hp.y+1.1,hp.z),Math.min(1,dt*6))}
+   if(it.preso&&Math.hypot(it.x-heroi.position.x,it.z-heroi.position.z)>2.2)it.preso=false;
    const vis=it.k*Math.max(0,1-it.saindo/.9);it.corpo.rotation.y=it.t*1.2;it.corpo.position.y=Math.sin(it.t*2.2)*.09;it.auras[0].material.opacity=.55*vis*(1+Math.sin(it.t*3)*.18);it.auras[1].material.opacity=.3*vis;it.selo.material.opacity=.75*vis;it.selo.rotation.y=it.t*.5;
    if(d<14&&!it.saindo&&Math.random()<dt*5)particula(new THREE.Vector3(it.x+R(-.5,.5),it.g.position.y-R(.4,.8),it.z+R(-.5,.5)),it.auras[0].material.color.getHex(),R(.06,.14),R(.9,1.6),new THREE.Vector3(0,R(.4,.9),0));
    if(it.saindo>=.95){scene.remove(it.g,it.selo);it.selo.material.dispose();itens.splice(i,1)}}}
  const poucasLuzes=n=>{nLuz=n;luzes.forEach((q,i)=>q.l.visible=i<n)};
- return{esquerda,largarArma,sabe,selada,nomeDe,naMira,poucasLuzes,atualizar,lancar,escolher,girar,trocar,pegar,perto,beber,largar,sincronizar,empunhar,disparo,faiscasDe,onda,explosaoDe,particula,liberadas,custoDe,itens,item}}
+ return{esquerda,largarArma,largarPocao,sabe,selada,nomeDe,naMira,poucasLuzes,atualizar,lancar,escolher,girar,trocar,pegar,perto,beber,largar,sincronizar,empunhar,disparo,faiscasDe,onda,explosaoDe,particula,liberadas,custoDe,itens,item}}

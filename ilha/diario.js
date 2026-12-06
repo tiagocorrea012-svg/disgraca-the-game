@@ -17,8 +17,7 @@ function criarDiario(ctx){
    if(altura(x,z)>.5&&!ctx.casas.dentro({x,z})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-x,o.z-z)>o.r+1.2))return{x,z}}return{x:6,z:20}}
  function novo(noite){const{x,z}=sitio(),cor=noite?0xa060ff:0xffc040,g=new THREE.Group();g.position.set(x,altura(x,z),z);
   const l=G(g,0,.95,0);add(l,Box(.42,.07,.52),noite?0x2a1050:0x6a3418,0,-.06,0);add(l,Box(.38,.08,.48),0xe8dcc0,0,0,0);add(l,Box(.42,.05,.52),noite?0x3a1870:0x8a4a20,0,.07,0);add(l,Ico(.06),cor,0,.12,0,glow(cor,2.4));
-  const raio=new THREE.Mesh(new THREE.CylinderGeometry(.05,.16,5,8,1,true),new THREE.MeshBasicMaterial({color:cor,transparent:true,opacity:.26,depthWrite:false,blending:THREE.AdditiveBlending}));raio.position.y=2.9;g.add(raio);
-  aura(g,0,1,0,1.8,cor,.55);const selo=pentagrama(.9,cor);selo.position.y=.14;g.add(selo);scene.add(g);livros.push({g,l,selo,x,z,noite})}
+  aura(g,0,1,0,1.8,cor,.55);const selo=luzChao(.9,cor);selo.position.y=.14;g.add(selo);scene.add(g);livros.push({g,l,selo,x,z,noite})}
  function tirar(i){const k=livros.splice(i,1)[0];scene.remove(k.g)}
  function repor(){while(livros.length)tirar(0);if(eDia()){for(let i=lidos;i<RITO.manha;i++)novo(false)}else if(!noiteLida)novo(true)}
 

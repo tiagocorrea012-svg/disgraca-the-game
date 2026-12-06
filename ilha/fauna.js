@@ -26,7 +26,7 @@ function criarFauna(scene){
  const corvoAsa=asa(0x1c151c,[[0,.1],[.2,.12],[.5,.03],[.38,0],[.43,-.07],[.28,-.05],[.28,-.13],[.15,-.08],[0,-.11]]);
 
  // ---------- bandos ----------
- const N={rato:10,barata:20,aranha:12,morcego:18,corvo:9};
+ const N={rato:18,barata:30,aranha:20,morcego:30,corvo:18};
  const I={rato:lote(ratoCorpo,N.rato,true),rabo:lote(ratoRabo,N.rato),patas:lote(ratoPatas,N.rato*2),barata:lote(barataGeo,N.barata),aranha:lote(aranhaGeo,N.aranha,true),
   morcego:lote(morcegoCorpo,N.morcego),asaM:lote(morcegoAsa,N.morcego*2),corvo:lote(corvoCorpo,N.corvo,true),asaC:lote(corvoAsa,N.corvo*2)};
  // poças: uma por bicho que pode morrer

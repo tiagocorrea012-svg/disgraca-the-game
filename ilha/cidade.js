@@ -124,7 +124,7 @@ function construirCasas(scene,prop,sitio,obstaculos){
  casa('abandonada','CASA 13',18.8,sul,Math.PI,5.8,5,0x56604a,{luz:0xff2a30,tinta:'#ff9088',treme:.5});
  // cabanas espalhadas pela ilha
  const dentro=['quarto','cozinha','oficina','quarto','abandonada','cozinha'];
- for(let i=0;i<6;i++){const[x,z]=sitio(SEGURO+14,RAIO-20,8.5);erguer(scene,prop,obstaculos,{tipo:dentro[i],nome:'Cabana',x,z,ry:Math.atan2(-x,-z)+R(-.7,.7),w:5,d:4.4,cor:um([0x8a7a40,0x7a503c,0x6c6450]),estilo:'cabana',luz:um([0xf08a24,0xffa040,0x7ae860,0xe86a30]),treme:.12})}
+ for(let i=0;i<6;i++){const[x,z]=sitio(SEGURO+14,NUCLEO-20,8.5);erguer(scene,prop,obstaculos,{tipo:dentro[i],nome:'Cabana',x,z,ry:Math.atan2(-x,-z)+R(-.7,.7),w:5,d:4.4,cor:um([0x8a7a40,0x7a503c,0x6c6450]),estilo:'cabana',luz:um([0xf08a24,0xffa040,0x7ae860,0xe86a30]),treme:.12})}
  pracas(scene,prop,obstaculos)}
 // rua, bombas do posto, caixa d'água, forca, poço, postes e tralhas
 function pracas(scene,prop,obstaculos){

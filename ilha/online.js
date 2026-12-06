@@ -1,8 +1,11 @@
 'use strict';
 // Modo online (só quando o jogo vem do servidor): o anfitrião simula as criaturas; os convidados as espelham.
-// a mesma semente gera a mesma ilha nos dois computadores
-function comSemente(extra,f){if(!window.SEMENTE)return f();const antes=Math.random;let a=(window.SEMENTE+extra*7919)>>>0;
+// a ilha é sempre a mesma: um só mapa para todos, no solo e no online
+const ILHA=20261205;
+function comSemente(extra,f){const antes=Math.random;let a=(ILHA+extra*7919)>>>0;
  Math.random=()=>{a=a+0x6D2B79F5>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=antes}}
+
+const tem=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 
 function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
  const outros=new Map(),porId=new Map(),sumidos=new Map();let canal=null,meu=0,anfitriao=false,ligado=false,relogio=0,contador=0;
@@ -26,27 +29,28 @@ function criarRede(ctx){const{scene,heroi,J,selvagens,grupos}=ctx;
  function tirar(id){const o=outros.get(id);if(!o)return;outros.delete(id);if(o.alma)ctx.remover(o.alma.e);ctx.remover(o.h?o:o.b);ctx.aviso(o.nome+' deixou a ilha',3)}
  function jogador(id,m){const o=outros.get(id)||avatar(id,m);o.ol=Array.isArray(m.ol)?[num(m.ol[0]),num(m.ol[1],-.3,.95),num(m.ol[2],0,2),num(m.ol[3],0,1),num(m.ol[4],-1,1),num(m.ol[5],0,1),num(m.ol[6],0,20)]:null;o.agachado=!!(o.ol&&o.ol[5]);if(anfitriao&&o.ol&&o.ol[6])ctx.invocarTomo((o.ol[6]|0)-1);o.alvo.set(num(m.x),num(m.y),num(m.z));o.r=num(m.r);o.rolar=num(m.rol,0,1);o.jogando=!!m.on;o.visto=0;o.luz.visible=!!m.luz;ctx.bikes.daRede(m.bk,o,()=>outros.get(id)===o);o.voz=m.v&&typeof m.v.p==='string'?{p:m.v.p.slice(0,64),m:!!m.v.m}:null;
   if(Array.isArray(m.pt)&&m.pt[2]!==o.pt){o.pt=m.pt[2];const c=ctx.casas.lista[m.pt[0]|0];if(c)ctx.casas.porta(c,!!m.pt[1])}
-  if(ARMAS[m.arma]){const a=o.b.raiz.userData.armas;for(const k in a)a[k].visible=k===m.arma}
-  if(o.golpe!==null&&m.g!==o.golpe&&DURA_GOLPE[m.tp]){golpear(o.b,m.tp,num(m.d,.2,3));if(m.tp==='feitico'){const mg=MAGIAS[m.mag|0];if(mg)ctx.explosao(o.h.position,mg.cor,o.r)}}o.golpe=m.g;
+  if(tem(ARMAS,m.arma)){const a=o.b.raiz.userData.armas;for(const k in a)a[k].visible=k===m.arma}
+  if(o.golpe!==null&&m.g!==o.golpe&&tem(DURA_GOLPE,m.tp)){golpear(o.b,m.tp,num(m.d,.2,3));if(m.tp==='feitico'){const mg=MAGIAS[m.mag|0];if(mg)ctx.explosao(o.h.position,mg.cor,o.r)}}o.golpe=m.g;
   const a=m.alma;if(o.alma&&(!a||a.tipo!==o.alma.tipo)){const e=o.alma.e;materializar(scene,e.b.raiz,'some',1);setTimeout(()=>ctx.remover(e),1100);o.alma=null}
-  if(a&&TIPOS[a.tipo]){if(!o.alma){const e=ctx.criar(a.tipo,1,num(a.x),num(a.z),true);o.alma={tipo:a.tipo,e,x:0,z:0,r:0,g:a.g}}const q=o.alma;q.x=num(a.x);q.z=num(a.z);q.r=num(a.r);if(a.g!==q.g){q.g=a.g;golpear(q.e.b)}}}
+  if(a&&tem(TIPOS,a.tipo)){if(!o.alma){const e=ctx.criar(a.tipo,1,num(a.x),num(a.z),true);o.alma={tipo:a.tipo,e,x:0,z:0,r:0,g:a.g}}const q=o.alma;q.x=num(a.x);q.z=num(a.z);q.r=num(a.r);if(a.g!==q.g){q.g=a.g;golpear(q.e.b)}}}
  // anfitrião: retrato de todas as criaturas
- const foto=()=>selvagens.map(e=>{if(!e.rid)e.rid=++contador;return[e.rid,e.tipo,e.nivel,r2(e.h.position.x),r2(e.h.position.z),r2(e.h.rotation.y),Math.round(e.vida),e.max,e.b.combo||0,e.b.tp||'',r2(e.dePe||0),e.estado||'',e.forca||0,r2(e.gelo||0),r2(e.tonto||0),r2(e.queima||0),e.rar||0,e.traco||'']});
- function receberFoto(l){const vistos=new Set();for(const c of l){const[id,tipo,nivel,x,z,r,vida,max,g,tp,dePe,estado,forca,gelo,tonto,queima,rar,traco]=c;if(!TIPOS[tipo]||sumidos.has(id))continue;vistos.add(id);let e=porId.get(id);
+ const foto=()=>selvagens.map(e=>{if(!e.rid)e.rid=++contador;return[e.rid,e.tipo,e.nivel,r2(e.h.position.x),r2(e.h.position.z),r2(e.h.rotation.y),Math.round(e.vida),e.max,e.b.combo||0,e.b.tp||'',r2(e.dePe||0),e.estado||'',e.forca||0,r2(e.gelo||0),r2(e.tonto||0),r2(e.queima||0),e.rar||0,e.traco||'',e.chefe===undefined?-1:e.chefe]});
+ function receberFoto(l){const vistos=new Set();for(const c of l){const[id,tipo,nivel,x,z,r,vida,max,g,tp,dePe,estado,forca,gelo,tonto,queima,rar,traco,chefe]=c;if(!tem(TIPOS,tipo)||sumidos.has(id))continue;vistos.add(id);let e=porId.get(id);
    if(!e){e=ctx.criar(tipo,num(nivel,1,99),num(x),num(z),false);e.rid=id;e.g=g;e.alvo={x,z};e.r=r;porId.set(id,e);selvagens.push(e)}
-   if(rar!==undefined&&e.rar!==num(rar,0,5))ctx.vestir(e,num(rar,0,5),String(traco));e.alvo.x=num(x);e.alvo.z=num(z);e.r=num(r);if(forca!==e.forca)e.fRede=num(forca,0,8);e.vidaRede=num(vida,0,1e6);e.maxRede=num(max,1,1e6);e.dePe=num(dePe,0,1);e.estado=String(estado);
+   if(rar!==undefined&&e.rar!==num(rar,0,5))ctx.vestir(e,num(rar,0,5),String(traco));
+   // chefe no convidado: só nome, tamanho e proibição de captura (recompensa continua com o anfitrião)
+   if(CHEFES[chefe]&&e.chefeRede===undefined){e.chefeRede=chefe;e.nome=CHEFES[chefe].nome;e.h.scale.setScalar(1.9+chefe*.25)}e.alvo.x=num(x);e.alvo.z=num(z);e.r=num(r);if(forca!==e.forca)e.fRede=num(forca,0,8);e.vidaRede=num(vida,0,1e6);e.maxRede=num(max,1,1e6);e.dePe=num(dePe,0,1);e.estado=String(estado);
    if(g!==e.g){e.g=g;if(DURA_GOLPE[tp])golpear(e.b,tp);else golpear(e.b)}
    e.gelo=Math.max(e.gelo||0,num(gelo,0,10));e.tonto=Math.max(e.tonto||0,num(tonto,0,10));e.queima=Math.max(e.queima||0,num(queima,0,10));e.sg=e.gelo;e.sf=e.queima;e.st=e.tonto}
   for(const[id,e]of porId)if(!vistos.has(id)){porId.delete(id);const i=selvagens.indexOf(e);if(i>=0){selvagens.splice(i,1);ctx.partir(e,false)}}}
  function receber(m){
   if(m.t==='ola'){meu=m.id;anfitriao=!!m.anfitriao;ligado=true;if(!anfitriao){for(const e of selvagens)ctx.remover(e);selvagens.length=0;grupos.length=0}ctx.aviso(anfitriao?'Sala aberta · você é o anfitrião':'Conectado à ilha do anfitrião',4)}
   else if(m.t==='eu')jogador(m.de,m);
-  else if(m.t==='troca'){if(!anfitriao&&ctx.embaralhar)ctx.embaralhar(m)}
   else if(m.t==='saiu')tirar(m.id);
   else if(m.t==='caiu'){tirar(m.id);ctx.aviso('O anfitrião saiu · recarregue a página quando ele voltar',8)}
   else if(anfitriao){const e=selvagens.find(x=>x.rid===m.id);if(!e)return;
    if(m.t==='golpe'||m.t==='estado'){e.gelo=Math.max(e.gelo||0,num(m.g,0,6));e.queima=Math.max(e.queima||0,num(m.f,0,6));e.tonto=Math.max(e.tonto||0,num(m.s,0,3));if(m.t==='golpe')ctx.ferir(e,num(m.q,0,400),m.m?{remoto:true}:null);else ctx.provocar(e)}
-   else if(m.t==='captura'){selvagens.splice(selvagens.indexOf(e),1);ctx.partir(e,true)}}
+   else if(m.t==='captura'&&e.chefe===undefined){selvagens.splice(selvagens.indexOf(e),1);ctx.partir(e,true)}}
   else if(m.t==='bichos'&&Array.isArray(m.l)){receberFoto(m.l);if(Array.isArray(m.h))ctx.relogio().acertar(m.h[0],m.h[1])}
   else if(m.t==='morte'){sumidos.set(m.id,4);const e=porId.get(m.id);if(!e)return;porId.delete(m.id);ctx.recompensa(e)}
   else if(m.t==='dano')ctx.ferirJogador(num(m.q,0,200))}

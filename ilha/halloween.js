@@ -152,23 +152,12 @@ function torre(g){const P=0x8a7264,t=0x4c2e26;caixa(g,2.2,2.2,2.2,P,0,1.1,0);cai
 // ---------- distribuição pela ilha ----------
 function assombrar(scene,prop,sitio,obstaculos){
  // monta um adereço virado ao acaso; col: [x,z,raio] no espaço do próprio adereço
- const por=(f,col,min=SEGURO+4,max=RAIO-12,folga=2)=>{let[x,z]=sitio(min,max,folga);for(let i=0;i<12&&folga>=3&&z>9&&Math.abs(x+Math.sin(z*.12)*2.5)<5;i++)[x,z]=sitio(min,max,folga);const g=prop(x,z,0),ry=R(0,6.283);g.rotation.y=ry;f(g,x,z);const w=(a,b)=>[x+Math.cos(ry)*a+Math.sin(ry)*b,z-Math.sin(ry)*a+Math.cos(ry)*b];for(const[a,b,r]of col){const[px,pz]=w(a,b);obstaculos.push({x:px,z:pz,r})}return{x,z,y:altura(x,z),w}};
+ const por=(f,col,min=SEGURO+4,max=NUCLEO-12,folga=2)=>{let[x,z]=sitio(min,max,folga);for(let i=0;i<12&&folga>=3&&z>9&&Math.abs(x+Math.sin(z*.12)*2.5)<5;i++)[x,z]=sitio(min,max,folga);const g=prop(x,z,0),ry=R(0,6.283);g.rotation.y=ry;f(g,x,z);const w=(a,b)=>[x+Math.cos(ry)*a+Math.sin(ry)*b,z-Math.sin(ry)*a+Math.cos(ry)*b];for(const[a,b,r]of col){const[px,pz]=w(a,b);obstaculos.push({x:px,z:pz,r})}return{x,z,y:altura(x,z),w}};
  const brilho=(q,a,y,b,esc,c,op)=>{const[x,z]=q.w(a,b);aura(scene,x,q.y+y,z,esc,c,op)};
- for(let i=0;i<5;i++){const q=por(torre,[[0,0,1.55]],SEGURO+14,RAIO-18,4);brilho(q,0,3.9,1.3,3.6,0xff7a20,.36)}
- for(let i=0;i<5;i++){const q=por(sala,[[-.6,-1,.6],[.6,-1,.6],[1.7,.5,.55],[-1.9,-1.35,.4],[1.8,-1.4,.55],[-.2,1.25,.45]],SEGURO+8,RAIO-16,3.5);brilho(q,0,1,0,2.6,0xffa030,.25)}
- for(let i=0;i<4;i++){const q=por(barraca,[[0,0,.75]],SEGURO+9,RAIO-16,3);brilho(q,0,1,0,2.6,0xff9030,.32)}
+ for(let i=0;i<5;i++){const q=por(torre,[[0,0,1.55]],SEGURO+14,NUCLEO-18,4);brilho(q,0,3.9,1.3,3.6,0xff7a20,.36)}
  // cemitérios cercados, com portão de pilares
  for(let n=0;n<3;n++){const q=por(g=>{for(let i=0;i<12;i++){const x=(i%4)*1.7-2.55,z=(i/4|0)*2.5-2.9;lapide(g,x,z);if((i+n)%3===0)cova(g,x,z+1.15)}gradil(g,-3.9,-4,3.9,-4);gradil(g,-3.9,-4,-3.9,4);gradil(g,3.9,-4,3.9,4);gradil(g,-3.9,4,-1.5,4);gradil(g,1.5,4,3.9,4);pilar(g,-1.25,4);pilar(g,1.25,4);gaiola(g,3,2.7);arvoreSeca(G(g,-3,0,2.6))},
-   [-3.9,-2.6,-1.3,0,1.3,2.6,3.9].map(a=>[a,-4,.55]).concat([-2.7,-1.35,0,1.35,2.7].flatMap(b=>[[-3.9,b,.55],[3.9,b,.55]]),[[-2.9,4,.55],[2.9,4,.55],[-1.25,4,.4],[1.25,4,.4],[3,2.7,.55],[-3,2.6,.4]],[0,1,2,3].flatMap(i=>[[i*1.7-2.55,-2.9,.35],[i*1.7-2.55,-.4,.35],[i*1.7-2.55,2.1,.35]])),SEGURO+12,RAIO-16,5);
+   [-3.9,-2.6,-1.3,0,1.3,2.6,3.9].map(a=>[a,-4,.55]).concat([-2.7,-1.35,0,1.35,2.7].flatMap(b=>[[-3.9,b,.55],[3.9,b,.55]]),[[-2.9,4,.55],[2.9,4,.55],[-1.25,4,.4],[1.25,4,.4],[3,2.7,.55],[-3,2.6,.4]],[0,1,2,3].flatMap(i=>[[i*1.7-2.55,-2.9,.35],[i*1.7-2.55,-.4,.35],[i*1.7-2.55,2.1,.35]])),SEGURO+12,NUCLEO-16,5);
   brilho(q,-1.25,2.3,4,1.4,0xffa020,.5);brilho(q,1.25,2.3,4,1.4,0xffa020,.5)}
- for(let i=0;i<30;i++){const q=por(aboboras,[],SEGURO+2,RAIO-10,1.2);brilho(q,0,.35,0,1.7,0xff9018,.35)}
- for(let i=0;i<16;i++)por(cerca,[[-1.2,0,.35],[-.4,0,.35],[.4,0,.35],[1.2,0,.35]]);
- for(let i=0;i<10;i++)por(banco,[[-.5,0,.45],[.5,0,.45]]);
- for(let i=0;i<6;i++){const q=por(g=>{mesa(g);cadeira(g,-.5,.8,3.14);cadeira(g,.55,-.8,.2);vassoura(g,1.05,0,.1,.3);chapeu(g,-1.15,0,.4)},[[-.45,0,.55],[.45,0,.55]]);brilho(q,-.45,1.2,0,1.4,0xffa028,.5)}
- for(let i=0;i<8;i++)por(lenha,[[-.35,0,.7],[.35,0,.7],[1.35,.25,.35]]);
- for(let i=0;i<7;i++){const q=por(bancada,[[-.75,-.1,.55],[0,-.1,.55],[.75,-.1,.55],[1.55,.1,.35],[-1.55,.2,.35]]);brilho(q,.95,1.2,-.1,1.4,0xffa028,.5)}
- for(let i=0;i<7;i++){const q=por(g=>{caldeirao(g,0,0);vassoura(g,.85,0,0,.45);chapeu(g,-.9,0,.3,um([0x6a50a0,0x2e2a40]));ossada(G(g,.2,0,1))},[[0,0,.65]]);brilho(q,0,1.15,0,2.2,0x60f050,.45)}
- for(let i=0;i<17;i++){const q=por(g=>{vela(g,0,0,0,.35);vela(g,.22,0,.1,.22);vela(g,-.12,0,.2,.16);caveira(g,-.25,0,-.1)},[],SEGURO+1,RAIO-8,.5);brilho(q,0,.45,0,1.3,0xffa028,.45)}
- for(let i=0;i<24;i++){const[x,z]=sitio(SEGURO+3,RAIO-10,1),g=prop(x,z,.2);poste(g,scene,x,altura(x,z),z)}
- for(let i=0;i<8;i++)por(g=>gaiola(g,0,0),[[0,0,.55]]);
+ for(let i=0;i<8;i++){const q=por(aboboras,[],SEGURO+2,NUCLEO-10,1.2);brilho(q,0,.35,0,1.7,0xff9018,.35)}
 }

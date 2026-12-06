@@ -16,7 +16,7 @@ function grama(scene,sitioLivre){const geo=new THREE.BufferGeometry(),p=[],c=[];
  const tempo={value:0},mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:1});
  mat.onBeforeCompile=s=>{s.uniforms.tempo=tempo;s.vertexShader='uniform float tempo;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vec3 base=instanceMatrix[3].xyz;float v=sin(tempo*1.7+base.x*.6+base.z*.45)+sin(tempo*3.1+base.x*1.9)*.4;transformed.x+=v*.09*position.y*position.y*3.;transformed.z+=v*.05*position.y*position.y*3.;')};
  const lotes=[],LADO=26,mapa=new Map(),o=new THREE.Object3D(),cor=new THREE.Color();
- for(let i=0;i<28000;i++){const a=R(0,6.283),d=Math.sqrt(Math.random())*(RAIO-5),x=Math.cos(a)*d,z=Math.sin(a)*d;if(altura(x,z)<.12||!sitioLivre(x,z))continue;const k=Math.floor(x/LADO)+','+Math.floor(z/LADO);let l=mapa.get(k);if(!l)mapa.set(k,l=[]);l.push([x,z])}
+ for(let i=0;i<110000;i++){const a=R(0,6.283),d=Math.sqrt(Math.random())*(RAIO-5),x=Math.cos(a)*d,z=Math.sin(a)*d;if(altura(x,z)<.12||!sitioLivre(x,z))continue;const k=Math.floor(x/LADO)+','+Math.floor(z/LADO);let l=mapa.get(k);if(!l)mapa.set(k,l=[]);l.push([x,z])}
  for(const[k,l]of mapa){const m=new THREE.InstancedMesh(geo.clone(),mat,l.length),[cx,cz]=k.split(',').map(n=>(+n+.5)*LADO);
   l.forEach(([x,z],i)=>{o.position.set(x,altura(x,z)-.03,z);o.rotation.set(0,R(0,6.3),0);const e=R(.6,1.35);o.scale.set(e,e*R(.7,1.4),e);o.updateMatrix();m.setMatrixAt(i,o.matrix);cor.setHex([0x586a70,0x6e5a90,0x45546a,0x7c5a84,0x525a80][Math.random()*5|0]);m.setColorAt(i,cor)});
   m.frustumCulled=false;m.receiveShadow=true;m.userData={x:cx,z:cz};scene.add(m);lotes.push(m)}
@@ -32,7 +32,7 @@ function comForca(s){s.uniforms.forcaAura=forcaAura;s.fragmentShader='uniform fl
 function aura(par,x,y,z,esc,cor,op=.6){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:texPonto,color:cor,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));s.material.onBeforeCompile=comForca;s.position.set(x,y,z);s.scale.set(esc,esc,1);s.userData.op=op;par.add(s);return s}
 
 // ---------- selos e manchas que acompanham o chão ----------
-const GLSL_ALTURA=`float relevoAlt(vec2 p){float d=length(p);float h=1.1+sin(p.x*.09)*cos(p.y*.07)*1.1+sin(p.x*.23+p.y*.17)*.35;h=1.+(h-1.)*clamp((d-14.)/10.,0.,1.);h=1.+(h-1.)*clamp(max((abs(p.x)-45.5)/9.,(abs(p.y+56.)-25.5)/9.),0.,1.);float b=clamp((d-131.)/16.,0.,1.);return h*(1.-b)-b*1.6;}`;
+const GLSL_ALTURA=`float relevoAlt(vec2 p){float d=length(p);float h=1.1+sin(p.x*.09)*cos(p.y*.07)*1.1+sin(p.x*.23+p.y*.17)*.35;h=1.+(h-1.)*clamp((d-14.)/10.,0.,1.);h=1.+(h-1.)*clamp(max((abs(p.x)-45.5)/9.,(abs(p.y+56.)-25.5)/9.),0.,1.);float b=clamp((d-306.)/16.,0.,1.);return h*(1.-b)-b*1.6;}`;
 function assentavel(m,eleva=.16){const u={uRelevo:{value:0},uTraco:{value:1},uEleva:{value:eleva}};m.material.userData.u=u;
  m.material.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
   s.vertexShader='uniform float uRelevo,uEleva;varying vec2 vSelo;\n'+GLSL_ALTURA+'\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSelo=position.xz;if(uRelevo>.5){vec4 w=modelMatrix*vec4(transformed,1.);transformed.y+=relevoAlt(w.xz)+uEleva-w.y;}');

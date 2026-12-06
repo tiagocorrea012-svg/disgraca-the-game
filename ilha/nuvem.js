@@ -21,7 +21,9 @@ window.nuvem=(function(){
  const comSessao=async(nome,dados,extra)=>{if(!conta)return{erro:'sessao'};const r=await rpc(nome,Object.assign({p_token:conta.token},dados),extra);if(r.erro==='sessao'){conta=null;gravar(CONTA,null);pintar();j.aviso(ERROS.sessao,5)}return r};
 
  // ---------- save ----------
- const local=()=>ler(HEROIS_CHAVE,vazio()),HEROIS_CHAVE='disgraca.herois';
+ const local=()=>ler(HEROIS_CHAVE,vazio()),HEROIS_CHAVE='disgraca.herois2';
+ // save da nuvem de outra temporada é ignorado (e substituído na próxima gravação); contas e amigos continuam
+ const TEMPORADA=2,daNuvem=s=>s&&s.v===TEMPORADA?s.herois:null;
  // junta dois conjuntos de sobreviventes: de cada um vale o jogado por último; apagado continua apagado
  function juntar(a,b){a=a||vazio();b=b||vazio();const apagados=[...new Set([...(a.apagados||[]),...(b.apagados||[])])].slice(-200),m=new Map();
   for(const h of[...(b.lista||[]),...(a.lista||[])]){if(!h||!h.id||apagados.includes(h.id))continue;const o=m.get(h.id);if(!o||(h.quando||0)>=(o.quando||0))m.set(h.id,h)}
@@ -29,14 +31,14 @@ window.nuvem=(function(){
   return{ativo,lista,apagados}}
  const resumo=h=>JSON.stringify(h);
  async function sincronizar(){if(!conta||salvando)return false;const h=local(),r0=resumo(h);if(r0===enviado)return true;salvando=true;
-  const r=await comSessao('dg_salvar',{p_save:{v:1,herois:h},p_versao:conta.versao});salvando=false;if(!conta)return false;
-  if(r.erro==='conflito'){conta.versao=r.versao;gravar(CONTA,conta);j.receberHerois(juntar(local(),r.save&&r.save.herois))}
+  const r=await comSessao('dg_salvar',{p_save:{v:TEMPORADA,herois:h},p_versao:conta.versao});salvando=false;if(!conta)return false;
+  if(r.erro==='conflito'){conta.versao=r.versao;gravar(CONTA,conta);j.receberHerois(juntar(local(),daNuvem(r.save)))}
   else if(!r.erro){conta.versao=r.versao;gravar(CONTA,conta);enviado=r0;estadoSave('Salvo na nuvem');return true}else estadoSave(texto(r));return false}
  async function baixar(){const r=await comSessao('dg_carregar',{});if(r.erro||!conta)return;
-  if(r.versao!==conta.versao){conta.versao=r.versao;gravar(CONTA,conta);j.receberHerois(juntar(local(),r.save&&r.save.herois))}else if(r.save)enviado=resumo(r.save.herois);
+  if(r.versao!==conta.versao){conta.versao=r.versao;gravar(CONTA,conta);j.receberHerois(juntar(local(),daNuvem(r.save)))}else if(daNuvem(r.save))enviado=resumo(daNuvem(r.save));
   sincronizar()}
  async function autenticar(criar,nome,pin){const r=await rpc(criar?'dg_criar':'dg_entrar',{p_nome:nome,p_pin:pin});if(r.erro)return r;
-  const dono=ler(DONO,null),meu=r.nome.toLowerCase(),nuvemH=r.save&&r.save.herois;
+  const dono=ler(DONO,null),meu=r.nome.toLowerCase(),nuvemH=daNuvem(r.save);
   // save sem dono (jogado antes de criar a conta) sobe junto; de outra conta não se mistura
   j.trocarHerois(!dono||dono===meu?juntar(local(),nuvemH):nuvemH||vazio());
   gravar(DONO,meu);conta={token:r.token,nome:r.nome,versao:r.versao};gravar(CONTA,conta);enviado='';await sincronizar();return r}
@@ -106,5 +108,5 @@ window.nuvem=(function(){
  const direto=sessao('disgraca.direto'),paraChamar=sessao('disgraca.chamar');sessao('disgraca.direto',null);sessao('disgraca.chamar',null);
  (async()=>{if(conta)await baixar();if(direto)j.continuar();await presenca();if(paraChamar&&window.SALA)setTimeout(()=>chamar(paraChamar),2500)})();
  setInterval(sincronizar,15000);setInterval(presenca,10000);
- addEventListener('pagehide',()=>{if(!conta)return;j.salvar();const h=local();if(resumo(h)!==enviado)rpc('dg_salvar',{p_token:conta.token,p_save:{v:1,herois:h},p_versao:conta.versao},{keepalive:true})});
+ addEventListener('pagehide',()=>{if(!conta)return;j.salvar();const h=local();if(resumo(h)!==enviado)rpc('dg_salvar',{p_token:conta.token,p_save:{v:TEMPORADA,herois:h},p_versao:conta.versao},{keepalive:true})});
  return{abrir,autenticar,sair,sincronizar,baixar,presenca,amizade,chamar,entrarSala,juntar,get conta(){return conta},get amigos(){return amigos},get chamados(){return chamados}}})();

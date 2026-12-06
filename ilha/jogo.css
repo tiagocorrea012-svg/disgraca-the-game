@@ -288,15 +288,84 @@ body.filme:has(#hud:not([hidden])) #camera{opacity:.35}
 
 #dissolve{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
 
-#cine{position:fixed;inset:0;pointer-events:none;z-index:6}
-#cine i{position:absolute;left:0;right:0;height:0;background:#05030a;transition:height 1s ease}
-#cine i:first-child{top:0}#cine i:nth-child(2){bottom:0}
-#cine p{position:absolute;left:0;right:0;bottom:12vh;margin:0;text-align:center;opacity:0;transition:opacity 1s;color:#f0e8ff;text-shadow:0 2px 14px #000}
-#cine p b{display:block;font:400 clamp(28px,5vw,58px) "Jolly Lodger",cursive;letter-spacing:.04em}
-#cine p span{display:block;font-size:13px;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
 #hud{transition:opacity .6s}
-body.cine #cine i{height:8vh}body.cine #cine p{opacity:1;transition-delay:.8s}body.cine #hud{opacity:0}
 
 #mcorpo .ico svg{width:34px;height:34px;vertical-align:middle;margin-right:10px}
 #mcorpo .itens .ico svg{display:block;margin:0 auto 4px}
 #mcorpo [data-ver] .ico{pointer-events:none}
+
+/* loja do mercador */
+#loja .caixa{width:min(860px,95vw);max-height:92vh;display:flex;flex-direction:column;text-align:left}
+#loja nav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#loja nav .botao{min-width:0;padding:8px 14px;font-size:10px}
+#lcorpo{display:flex;gap:14px;min-height:0;flex:1}
+#lgrade{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;align-content:start;overflow-y:auto;max-height:56vh;padding-right:4px}
+#loja .oferta{position:relative;pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:0;border-bottom:3px solid var(--rar);background:rgba(180,140,255,.09);color:var(--osso);font:600 12px/1.25 inherit;font-family:inherit;text-align:center;clip-path:var(--lasca)}
+#loja .oferta:hover,#loja .oferta.sel{background:rgba(180,140,255,.26)}
+#loja .oferta svg{width:44px;height:44px}#loja .oferta small{color:#ffd066;font-size:11px}
+#loja .oferta em{position:absolute;top:4px;right:6px;font-style:normal;font-size:9px;color:var(--nevoa)}
+#ldetalhe{width:250px;flex:none;overflow-y:auto;max-height:56vh;padding:12px;background:rgba(10,6,22,.7);clip-path:var(--lasca);text-align:center}
+#ldetalhe svg{width:74px;height:74px}#ldetalhe h3{margin:6px 0}#ldetalhe p{margin:6px 0;font-size:12px}
+#ldetalhe .mais{color:#7be08a;font-style:normal}#ldetalhe .menos{color:#ff8a8a;font-style:normal}
+#ldetalhe .quantia{display:flex;justify-content:center;align-items:center;gap:12px}#ldetalhe .quantia .botao{min-width:0;padding:6px 14px}
+#ldetalhe .total b{color:#ffd066}#ldetalhe .botao{pointer-events:auto}
+@media(max-width:640px){#lcorpo{flex-direction:column;overflow:auto}#ldetalhe{width:auto;max-height:none}#lgrade{max-height:none;flex:none}}
+
+/* mapa em papel: nas mãos do herói, com o mundo escurecido atrás */
+#bussola{display:none!important}
+#papel{padding:0;background:radial-gradient(ellipse at center,rgba(8,5,14,.45),rgba(4,2,8,.82))}
+#pmao{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#pmao:active{cursor:grabbing}
+.rodape-mapa{position:fixed;left:0;right:0;bottom:10px;display:flex;gap:16px;justify-content:center;align-items:center;font-size:13px;color:#d9c8a4;text-shadow:0 1px 3px #000}
+.rodape-mapa .botao{pointer-events:auto;width:auto}
+#breu{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:99;transition:opacity .19s}
+#breu.fechado{opacity:1}
+
+/* inventário em quadradinhos */
+#mochila .caixa{width:min(1040px,97vw)}
+.bolsa{display:grid;grid-template-columns:136px minmax(0,1fr) 250px;gap:14px;align-items:start}
+.bolsa .corpo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bolsa .vaga small{display:block;font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--nevoa);height:20px;line-height:10px}
+.bolsa .grade{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.cela{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(180,150,255,.22);background:rgba(10,6,22,.72);color:var(--osso);cursor:pointer;overflow:hidden}
+.cela.vazia{cursor:default;background:rgba(10,6,22,.4);border-color:rgba(180,150,255,.12)}
+button.cela{border-color:var(--rar);box-shadow:inset 0 -14px 18px -14px var(--rar)}
+button.cela:hover{background:rgba(70,48,120,.8)}
+.cela.sel{outline:2px solid var(--brasa);outline-offset:-2px;background:rgba(80,56,130,.85)}
+.cela.uso::before{content:'';position:absolute;top:3px;left:3px;width:6px;height:6px;background:var(--brasa)}
+.cela svg,.cela img,.cela .ico{width:66%;height:66%}
+.cela b{position:absolute;right:3px;bottom:2px;font-size:12px;text-shadow:0 1px 2px #000}
+.cela i{position:absolute;left:0;bottom:0;height:3px;background:#7cc86a}
+.cela span{display:none}
+.bolsa aside{background:rgba(10,6,22,.6);padding:12px;min-height:220px}
+.bolsa aside h3{margin:0 0 6px;font:400 22px/1.1 var(--titulo)}.bolsa aside p{margin:5px 0}
+.acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+@media(max-width:760px){.bolsa{grid-template-columns:1fr}.bolsa .corpo{grid-template-columns:repeat(8,1fr)}.bolsa .grade{grid-template-columns:repeat(6,1fr)}}
+
+/* menu inicial e pausa deitados: menos coluna, mais largura */
+#titulo{gap:14px}
+#titulo .logo{width:min(520px,80vw);max-height:38vh}
+#titulo nav{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:980px;gap:10px}
+.tela#titulo nav .botao{min-width:0;flex:0 0 auto;padding:11px 18px;font-size:11px}
+.tela#titulo nav #retomar,.tela#titulo nav #escolher,.tela#titulo nav #novo{flex-basis:250px;padding:17px 18px;font-size:14px}
+#titulo nav::after{content:'';order:1;flex-basis:100%;height:0}
+#titulo nav>:not(#retomar):not(#escolher):not(#novo){order:2}
+#pausa{flex-direction:row;flex-wrap:wrap;align-content:safe center;justify-content:center;gap:10px}
+#pausa>h2,#pausa>.controles,#pausa>.rotulo,#pausa>#qualidade{flex-basis:100%}
+#pausa>h2{order:-3;margin:0}
+#pausa>#continuar{order:-2;flex:0 0 260px}
+#pausa>#continuar~*{order:3}
+#pausa>.controles,#pausa>.rotulo,#pausa>#qualidade{order:5}
+#pausa>.controles{display:none;justify-content:center;grid-template-columns:repeat(6,auto)}
+#pausa.com-controles>.controles{display:grid}
+#pausa>#qualidade{margin-top:0}
+.tela#pausa>.botao{min-width:200px;flex:0 0 auto;margin:0}
+@media(max-width:900px){#pausa>.controles{grid-template-columns:repeat(2,auto)}}
+.cela{width:100%;box-sizing:border-box}
+.cela .ico{display:flex;align-items:center;justify-content:center;margin:0;background:none;border:0;padding:0}
+.cela .ico svg{width:100%;height:100%}
+#vidas{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#vidas div{position:absolute;left:0;top:0;width:76px;text-align:center}
+#vidas span{display:block;font-size:10px;font-weight:700;color:#f0e8ff;text-shadow:0 1px 2px #000}
+#vidas u{display:block;height:6px;background:rgba(8,4,14,.85);border:1px solid rgba(0,0,0,.9)}
+#vidas i{display:block;height:100%;background:#d8324a}
+#vidas .guarda u{border-color:#e8b040}#vidas .guarda i{background:#e8742c}

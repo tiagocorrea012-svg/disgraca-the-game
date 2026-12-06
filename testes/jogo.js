@@ -1,0 +1,66 @@
+'use strict';
+// Teste dentro do navegador. Abra o jogo por um servidor estático na raiz do projeto (ex.: python -m http.server),
+// entre em ilha/index.html numa janela anônima (o teste cria sobreviventes e mexe no save) e rode no console:
+//   fetch('../testes/jogo.js').then(r=>r.text()).then(eval)
+(async()=>{const j=window.jogo,J=j.J,r=[],erros=[];const ouvir=e=>erros.push(e.message);addEventListener('error',ouvir);
+ const diz=(ok,t,extra)=>r.push((ok?'ok    ':'FALHA ')+t+(extra!==undefined?' · '+extra:''));
+ const passa=(n,dt=.05)=>{for(let i=0;i<n;i++)j.atualizar(dt)};
+ try{j.congelar();if(!J.comecou){J.id=null;j.comecar()}j.ir('jogo');J.chegada=0;if(!J.adm)j.administrar();passa(100);
+  diz(j.selvagens.every(e=>Number.isFinite(e.h.position.x+e.h.position.y+e.h.position.z)),'criaturas em posições válidas',j.selvagens.length);
+  for(let m=0;m<MAGIAS.length;m++){j.magia.escolher(m);j.magia.lancar();passa(30)}diz(true,MAGIAS.length+' magias lançadas');
+  // chefes: a vida multiplicada precisa continuar depois dos primeiros quadros
+  j.heroi.position.set(0,1,3.4);const antes=new Set(j.selvagens);diz(j.ameacas.invocarChefe(),'chefe invocado');const b=j.selvagens.find(e=>!antes.has(e)&&e.chefe!==undefined);
+  const nasce=b.max;passa(60);diz(b.max===nasce&&b.vida>nasce*.9,'chefe mantém a vida de chefe',nasce+' → '+b.max);
+  diz(!j.capturar(b)&&j.selvagens.includes(b),'chefe não pode ser capturado');
+  // capela: nenhuma criatura hostil entra no santuário
+  for(const e of j.selvagens)e.furia=30;j.heroi.position.set(0,1,3);passa(200);diz(!j.selvagens.some(e=>Math.hypot(e.h.position.x,e.h.position.z)<SEGURO-.5),'santuário sem invasores');
+  // mapa fixo: a assinatura precisa ser igual em toda carga da página
+  const mapa=j.obstaculos.map(o=>o.x.toFixed(2)+','+o.z.toFixed(2)).join(';');const antigo=sessionStorage.getItem('disgraca.mapa');sessionStorage.setItem('disgraca.mapa',mapa);diz(!antigo||antigo===mapa,'mapa igual entre cargas',antigo?'comparado':'rode de novo após recarregar');
+  // save
+  J.essencia=J.essReal=321;j.administrar();J.essencia=321;J.pocoes=6;j.salvar();const d=JSON.parse(localStorage['disgraca.herois2']);const h=d.lista.find(q=>q.id===J.id);diz(h&&h.dados.essencia===321&&h.dados.pocoes===6,'save grava essência e poções');
+  J.essencia=0;J.pocoes=0;j.carregar(h.dados);diz(J.essencia===321&&J.pocoes===6,'save volta igual');
+  // tomos antigos: o save guarda o id de cada um
+  const T=j.tomos,lidos=()=>T.filter(k=>k.lido).map(k=>k.id).join();T.forEach(k=>k.lido=false);
+  j.carregar({v:2,tomosLidos:['tomo_07','tomo_03','tomo_99']});diz(lidos()==='tomo_03,tomo_07','save de tomos por id',lidos());
+  j.salvar();const s=JSON.parse(localStorage['disgraca.herois2']).lista.find(q=>q.id===J.id).dados;diz(s.tomosLidos.join()==='tomo_03,tomo_07','save grava os ids',s.tomosLidos.join());
+  // ouro: zumbi morto dá ouro e o save guarda
+  const o0=J.ouro,z=j.criar('zumbi',1,j.heroi.position.x+3,j.heroi.position.z,false);j.selvagens.push(z);j.matar(z);j.salvar();diz(J.ouro>o0&&JSON.parse(localStorage['disgraca.herois2']).lista.find(q=>q.id===J.id).dados.ouro===J.ouro,'zumbi dá ouro e o save guarda',J.ouro-o0);
+  // baús: abrir levanta a tampa e dá ouro
+  const bau=j.objetos.lista.find(q=>q.tipo==='bau'&&!q.estado),o1=J.ouro;j.heroi.position.set(bau.x+.9,bau.g.position.y,bau.z);diz(j.objetos.usar(j.heroi.position),'baú abre');passa(40);diz(bau.tampa.rotation.x<-1&&J.ouro>o1,'tampa levanta e vem ouro',J.ouro-o1);
+  // moto: montar, acelerar além da bicicleta, descer
+  const moto=j.bikes.lista.find(q=>q.moto);j.heroi.position.set(moto.x+.8,moto.y,moto.z);diz(j.bikes.usar()&&J.bike===moto,'monta na moto');let topo=0;const de=[moto.x,moto.z];for(const o of j.obstaculos)if(o.x<de[0]+2&&o.x>de[0]-40&&Math.abs(o.z-de[1])<3.5)o.r=0;for(let i=0;i<60;i++){j.bikes.guiar(.05,-1,0);topo=Math.max(topo,moto.vel);passa(1)}diz(topo>9.5&&Math.hypot(moto.x-de[0],moto.z-de[1])>5,'moto anda mais que a bicicleta',topo.toFixed(1)+' m/s, '+Math.hypot(moto.x-de[0],moto.z-de[1]).toFixed(1)+' m');j.bikes.usar();passa(40);diz(!J.bike&&['caindo','caida'].includes(moto.estado),'desce da moto',moto.estado);
+  // loja: comprar com ouro, faltar ouro, vender, e o mercador da porta do Armazém
+  J.adm=false;const L=j.loja;J.armas=['maos'];J.arma='maos';J.ouro=10;L.escolher('armas',3);diz(!L.negocio()&&J.ouro===10,'sem ouro não compra');
+  J.ouro=500;L.escolher('armas',3);diz(L.negocio()&&J.ouro===425&&J.arma==='facao','compra e empunha o facão',J.ouro);
+  J.pocoes=8;L.escolher('provisoes',0,5);diz(L.negocio()&&J.pocoes===9&&J.ouro===405,'poção respeita o limite',J.pocoes+' poções, '+J.ouro);
+  L.escolher('pecas',3);L.negocio();L.escolher('pecas',3);L.negocio();L.escolher('vender',0);const o2=J.ouro,n=j.equip.itens.length;diz(L.negocio()&&J.ouro>o2&&j.equip.itens.length===n-1,'vende peça sobrando',J.ouro-o2);
+  j.heroi.position.set(L.posicao.x+1.2,1,L.posicao.z);diz(L.usar()&&!document.querySelector('#loja').hidden&&document.querySelectorAll('#lgrade .oferta').length===9,'E perto do mercador abre a loja');j.ir('jogo');J.adm=true;
+  // mapa: cada região tem cenário, criaturas e baús, e dá para chegar andando pela trilha
+  const vazias=REGIOES.filter(q=>j.obstaculos.filter(o=>Math.hypot(o.x-q.x,o.z-q.z)<q.r).length<12||!j.grupos.some(g=>Math.hypot(g.x-q.x,g.z-q.z)<q.r)||j.objetos.lista.filter(o=>o.tipo==='bau'&&Math.hypot(o.x-q.x,o.z-q.z)<q.r).length<2).map(q=>q.id);diz(!vazias.length,REGIOES.length+' regiões com cenário, criaturas e baús',vazias.join());
+  const presas=[];for(const q of REGIOES){const L=Math.hypot(q.x,q.z);let ruim=0;for(let d=16;d<L-5;d+=2){const[x,z]=pontoTrilha(q,d);if(altura(x,z)<-.3||j.obstaculos.some(o=>!o.off&&!o.parede&&!o.baixo&&o.base===undefined&&Math.hypot(o.x-x,o.z-z)<o.r*.5))ruim++}if(ruim>6)presas.push(q.id+':'+ruim)}diz(!presas.length,'trilhas livres até as regiões',presas.join(' '));
+  // invocação: luz sobe do chão e some sozinha; nada de desenho no chão
+  const antesLuz=j.scene.children.length;j.selar(j.heroi.position.x,j.heroi.position.z+3,1.5,1.2);diz(j.scene.children.length===antesLuz+3&&typeof pentagrama==='undefined','invocação ergue coluna de luz');const novos=j.scene.children.slice(antesLuz);passa(40);diz(novos.every(o=>!o.parent||!o.visible),'a luz some depois',novos.filter(o=>o.parent&&o.visible).length+' restam');
+  // lista de lugares do master, placas, coleta e mapa em papel
+  const M=j.mapa,tem=n=>M.placas.some(p=>p.nome===n);diz(REGIOES.every(q=>tem(q.id))&&['capela','pouso','ponte','cabana0'].every(tem),'placas nos lugares',M.placas.length);
+  diz(['armazem','hotel'].every(t=>j.casas.lista.some(c=>c.tipo===t))&&M.nos.length===REGIOES.length*3,'armazém, hotel e pontos de coleta',M.nos.length);
+  const no=M.nos[0],antesM=j.rpg.estado.mat[no.mat]||0;j.heroi.position.set(no.x+1.2,1,no.z);diz(M.usar()&&(j.rpg.estado.mat[no.mat]||0)>antesM&&!M.usar(),'coleta uma vez e esgota',no.mat);
+  j.ir('jogo');dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM'}));const cv=document.querySelector('#pcv'),cores=new Set();const px=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=0;i<px.length;i+=4004)cores.add(px[i]>>4);
+  diz(!document.querySelector('#papel').hidden&&cores.size>5&&getComputedStyle(document.querySelector('#bussola')).display==='none','M abre o mapa em papel, sem radar na tela',cores.size+' tons');dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM'}));M.mao.aproximar(2);M.mao.desenhar();diz(M.mao.zoom>1.5&&document.querySelector('#pmao').width>100,'mapa na mão com zoom',M.mao.zoom.toFixed(1)+'x');dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM'}));await new Promise(r=>setTimeout(r,900));diz(document.querySelector('#papel').hidden,'M guarda o mapa');
+  j.ir('jogo');dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));diz(!document.querySelector('#pausa').hidden,'Esc pausa');
+  // inventário em grade, largar coisas e besta
+  j.ir('jogo');J.pocoes=3;j.rpg.abrir('maos');const B=j.bolsa,celas=()=>document.querySelectorAll('#mcorpo .grade .cela').length;diz(B&&celas()>=40,'inventário em quadradinhos',celas());
+  const E2=j.equip,p=E2.adquirir('capuz_cacador')||E2.itens.find(i=>i.base==='capuz_cacador'),antesN=E2.itens.length;B.escolher('p'+p.id);j.rpg.abrir('maos');document.querySelector('#mcorpo [data-faz=largar]').click();diz(E2.itens.length===antesN-1&&E2.quedas.some(q=>q.i===p),'largar peça no chão');
+  B.escolher('pocao');j.rpg.abrir('maos');document.querySelector('#mcorpo [data-faz=largarpocao]').click();diz(J.pocoes===2,'largar poção',J.pocoes);j.ir('jogo');passa(40);diz(J.pocoes===2&&E2.itens.length===antesN-1,'o largado não volta sozinho');
+  j.rpg.estado.mat.virote=0;const b2=E2.adquirir('besta');diz(b2&&j.rpg.estado.mat.virote===12&&!!ARMAS.besta&&!!j.eu().raiz.userData.armas.besta,'besta com virotes');
+  // revólver: gasta balas, enche o tambor e dispara
+  j.ir('jogo');j.rpg.estado.mat.bala=0;const rv=j.equip.adquirir('revolver');diz(rv&&j.rpg.estado.mat.bala===12&&!!j.eu().raiz.userData.armas.revolver,'revólver com balas');
+  J.armas=['maos','revolver'];J.magia=0;j.magia.empunhar('revolver');J.adm=false;J.tambores={};J.recarga=0;J.atq=0;J.chegada=0;j.heroi.position.set(0,1,20);j.atacar();passa(30);diz(J.tambores.revolver===6&&j.rpg.estado.mat.bala===6,'enche o tambor',J.tambores.revolver+'/'+j.rpg.estado.mat.bala);J.recarga=0;J.atq=0;J.fila=false;passa(10);j.atacar();passa(30);diz(J.tambores.revolver<6,'dispara e gasta do tambor',J.tambores.revolver);J.adm=true;
+  // armas espalhadas com guardas, escopeta/rifle/bazuca e vida sobre a cabeça
+  const sem=ARMAS_NO_MAPA.filter(a=>!j.magia.itens.some(i=>i.tipo===a.arma&&Math.hypot(i.x,i.z)>100)||!j.grupos.some(g=>g.guarda===a.arma)).map(a=>a.arma);diz(!sem.length,'armas longe e vigiadas',sem.join());
+  for(const arma of['escopeta','rifle','bazuca']){J.adm=true;J.armas=['maos',arma];j.magia.empunhar(arma);j.olhar(0);J.tambores={[arma]:ARMAS[arma].tambor};J.recarga=0;J.combo=0;J.rolar=0;J.atq=0;J.fila=false;passa(30);J.atq=0;J.recarga=0;J.chegada=0;j.heroi.position.set(30,altura(30,40),40);j.heroi.rotation.y=0;const al=j.criar('carrasco',9,30,43,false);j.selvagens.push(al);j.fortalecer(al);const v0=al.vida;j.atacar();passa(45);diz(al.vida<v0,arma+' fere',Math.round(v0-al.vida));const k=j.selvagens.indexOf(al);if(k>=0){j.selvagens.splice(k,1);al.h.parent.remove(al.h)}}
+  const al2=j.criar('zumbi',3,31,44,false);j.selvagens.push(al2);j.ir('jogo');j.heroi.position.set(31,altura(31,39),39);j.olhar(0);passa(60);diz(!!document.querySelector('#vidas span')&&j.vidas.atualizar()>0,'vida sobre a cabeça',j.vidas.atualizar());
+  // save ilegível vai para uma cópia
+  const guardado=localStorage['disgraca.teste'];localStorage['disgraca.teste']='{quebrado';diz(guardar.ler('disgraca.teste',7)===7&&localStorage['disgraca.teste.corrompido']==='{quebrado','save ilegível é preservado');localStorage.removeItem('disgraca.teste');localStorage.removeItem('disgraca.teste.corrompido');
+ }catch(e){diz(false,'exceção',e.stack.slice(0,400))}
+ removeEventListener('error',ouvir);diz(!erros.length,'sem erros na página',erros.slice(0,5).join(' | ')||undefined);
+ const t=r.join('\n');console.log(t);return t})()

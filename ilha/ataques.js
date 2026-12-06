@@ -18,7 +18,7 @@ function criarAtaques(ctx){const{scene,heroi,J,casas,aplicar,andar,perseguir,enc
  function projetil(e,a,cor,mult,{desvio=0,raio=1.35,poca,extra}={}){const de=mao(e),para=corpo(a);if(desvio){const dx=para.x-de.x,dz=para.z-de.z,c=Math.cos(desvio),s=Math.sin(desvio);para.x=de.x+dx*c-dz*s;para.z=de.z+dx*s+dz*c}
   lancarOrbe(scene,de,para,p=>{poca?poca(p):magia.explosaoDe(p,cor,10,3,.5);cair(e,a,p,raio,mult,false,extra)},cor)}
  // marca no chão que estoura depois de um instante
- function praga(e,a,cor,mult,espera){const q=pos(a),x=q.x,z=q.z,m=pentagrama(1.7,cor);m.position.set(x,altura(x,z)+.15,z);scene.add(m);tocar('praga',q);
+ function praga(e,a,cor,mult,espera){const q=pos(a),x=q.x,z=q.z,m=luzChao(1.7,cor);m.position.set(x,altura(x,z)+.15,z);scene.add(m);tocar('praga',q);
   marcas.push({t:0,dura:espera,m,f(){const p=new THREE.Vector3(x,altura(x,z)+.4,z);magia.explosaoDe(p,cor,24,6,1);magia.onda({x,z},cor,2.4,.5);tocar('explosao',p,.8);cair(e,a,p,1.75,mult,true)}})}
  // onda de choque que corre pelo chão: pule por cima dela
  function choque(e,cor,raio,mult){const x=e.h.position.x,z=e.h.position.z,alvos=['heroi'];magia.onda({x,z},cor,raio,.65);magia.onda({x,z},0xffffff,raio*.8,.65);tocar('pesado',e.h.position);tocar('explosao',e.h.position,.5);if(volDe(e.h.position)>.55)J.tranco=Math.max(J.tranco||0,.25);

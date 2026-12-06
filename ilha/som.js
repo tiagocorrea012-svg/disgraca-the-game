@@ -94,7 +94,12 @@ const SUSTOS=[
 const mistura={};
 // sorteia sem repetir a última escolha daquela lista
 function escolher(chave,l){let i=Math.random()*l.length|0;if(l.length>1&&i===mistura[chave])i=(i+1+(Math.random()*(l.length-1)|0))%l.length;mistura[chave]=i;return l[i]}
-function susto(dur=1.3){if(!c||mudo)return;const g=rota(1.5,0,.5),w=c.createWaveShaper(),e=c.createGain();w.curve=curva();e.gain.value=.85;e.connect(w);w.connect(g);const f=escolher('susto',SUSTOS);f(e,dur);pancada(g,1.1);
+// sustos gravados (ilha/sustos); sem eles (arquivo aberto direto, sem rede) ficam só os sintetizados
+const GRAVADOS=[];let pediu=false;
+function carregarSustos(){if(pediu||!c)return;pediu=true;for(let i=0;i<8;i++)fetch('sustos/'+i+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(b=>GRAVADOS.push(b)).catch(()=>{})}
+function gravado(dest,dur){const s=c.createBufferSource(),g=c.createGain(),t=c.currentTime;s.buffer=escolher('gravado',GRAVADOS);g.gain.setValueAtTime(.8,t);g.gain.setValueAtTime(.8,t+dur);g.gain.linearRampToValueAtTime(.0001,t+dur+.5);s.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.55)}
+function susto(dur=1.3){if(!c||mudo)return;const g=rota(1.5,0,.5),w=c.createWaveShaper(),e=c.createGain();w.curve=curva();e.gain.value=.85;e.connect(w);w.connect(g);let f;
+ if(GRAVADOS.length&&Math.random()<.7){gravado(rota(1,0,.2),dur);f={name:'gravado'}}else{f=escolher('susto',SUSTOS);f(e,dur)}pancada(g,1.1);
  // o resto do mundo emudece por um instante
  mus.gain.cancelScheduledValues(c.currentTime);mus.gain.setValueAtTime(.15,c.currentTime);mus.gain.setTargetAtTime(.8,c.currentTime+dur,1.2);return f.name}
 // ---------- efeitos ----------
@@ -134,6 +139,8 @@ const EFEITOS={
  montar:[d=>{tom({dest:d,tipo:'triangle',f:260,ate:200,d:.12,v:.2});for(let i=0;i<6;i++)chiado({dest:d,f:R_(2500,4200),q:9,d:.015,v:.16,at:.08+i*.045})}],
  corrente:[d=>{for(let i=0;i<4;i++)chiado({dest:d,f:R_(2200,3600),q:11,d:.012,v:.13,at:i*R_(.04,.055)})},d=>{chiado({dest:d,f:R_(700,950),q:8,d:.07,v:.1});for(let i=0;i<3;i++)chiado({dest:d,f:R_(3000,4800),q:12,d:.01,v:.12,at:.02+i*.06})},d=>{if(Math.random()<.35)tom({dest:d,tipo:'sawtooth',f:R_(900,1100),ate:R_(1250,1500),d:.13,v:.05,filtro:'bandpass',corte:2200,q:14});chiado({dest:d,f:R_(2000,3000),q:10,d:.016,v:.13})}],
  // trim-trim, fom-fom e a corneta rouca
+ motor:[d=>{tom({dest:d,tipo:'sawtooth',f:R_(52,60),ate:38,d:.12,v:.34,a:.004,corte:420,q:5});chiado({dest:d,f:R_(120,170),q:2,d:.06,v:.18})}],
+ motorliga:[d=>{for(let i=0;i<5;i++)tom({dest:d,tipo:'sawtooth',f:34+i*9,ate:30+i*8,d:.16,v:.4,at:i*.09,a:.01,corte:500,q:6});chiado({dest:d,f:300,q:1.5,d:.35,v:.2,at:.4})}],
  buzina:[d=>{for(const at of[0,.09,.18,.42,.51,.6]){tom({dest:d,tipo:'triangle',f:2090,d:.22,v:.24,at,a:.002});tom({dest:d,f:3150,d:.16,v:.1,at,a:.002})}},d=>{for(const[at,f]of[[0,330],[.27,262]])for(const k of[1,1.5])tom({dest:d,tipo:'sawtooth',f:f*k,ate:f*k*.94,d:.22,v:.28/k,at,a:.02,corte:1700,q:5})},d=>{tom({dest:d,tipo:'square',f:196,ate:233,d:.5,v:.3,a:.05,vib:31,prof:.06,filtro:'bandpass',corte:1100,q:2});chiado({dest:d,f:900,q:3,d:.45,v:.12,a:.08})}],
  bikecai:[d=>{pancada(d,.8);metal(d,.35,.55);for(const at of[0,.23,.37])tom({dest:d,tipo:'triangle',f:R_(1850,2150),d:.35,v:.17,at,a:.002});for(let i=0;i<14;i++)chiado({dest:d,f:R_(2500,4500),q:10,d:.012,v:.14,at:.45+i*(.04+i*.006)})}],
  bikeergue:[d=>{metal(d,.14,.4);chiado({dest:d,f:600,ate:1400,q:2,d:.4,v:.18,a:.1})}],
@@ -229,9 +236,9 @@ function atualizar(dt,perigo){if(!c)return;calarPrantos();nivel+=(perigo-nivel)*
   else if(k<.3){const f=[110,116.5,164.8,155.6][Math.random()*4|0];tom({dest:d,tipo:'triangle',f:f*2,d:3,v:.07,a:.02});tom({dest:d,f:f*4.02,d:2,v:.03})}else if(k<.55){tom({dest:d,f:R_(330,420),ate:R_(250,300),d:.5,v:.06,a:.1,vib:8});tom({dest:d,f:R_(330,400),ate:260,d:.6,v:.05,at:.65,a:.1,vib:8})}
   else if(k<.8){for(let i=0;i<N_(5,11);i++)tom({dest:d,f:R_(4100,4600),d:.03,v:.035,at:i*.075})}else chiado({dest:d,f:R_(250,500),ate:R_(700,1300),q:8,d:2.6,v:.09,a:1.3})}}
 function alternar(){mudo=!mudo;if(c)c.geral.gain.setTargetAtTime(mudo?0:.85,c.currentTime,.1);return mudo}
-return{iniciar,tocar,voz,atualizar,alternar,assombro,susto,pranto,SUSTOS:SUSTOS.length,get lista(){return{efeitos:Object.keys(EFEITOS),vozes:Object.keys(VOZES),noite:NOITE.length}},
+return{carregarSustos,get gravados(){return GRAVADOS.length},iniciar,tocar,voz,atualizar,alternar,assombro,susto,pranto,SUSTOS:SUSTOS.length,get lista(){return{efeitos:Object.keys(EFEITOS),vozes:Object.keys(VOZES),noite:NOITE.length}},
  // usado nos testes: toca cada versão de cada som uma vez
  ensaio(){if(!c)iniciar();let n=0;const d=()=>rota(.01,0,0);for(const k in EFEITOS)for(const f of[].concat(EFEITOS[k])){f(d());n++}for(const k in VOZES)for(const f of VOZES[k]){f(d());n++}for(const[f]of NOITE){f(d());n++}for(const f of SUSTOS){f(d(),1.2);n++}for(const f of CHOROS){f(d(),1);n++}return n},
  get tensao(){return nivel},get ligado(){return!!c}}})();
-for(const e of['pointerdown','keydown'])addEventListener(e,()=>som.iniciar());
+for(const e of['pointerdown','keydown'])addEventListener(e,()=>{som.iniciar();som.carregarSustos()});
 addEventListener('click',e=>{if(e.target.closest&&e.target.closest('button'))som.tocar('clique',.7)});

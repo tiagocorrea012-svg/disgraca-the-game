@@ -2,6 +2,8 @@
 // Bicicletas: pegar, pedalar (cansa depois de um tempo), buzinar, largar no chão e levantar de novo.
 // Estados: apoiada (no descanso) · montada · caindo · caida · levantando · remota (com outro jogador).
 const BIKE={vel:9.4,velCansado:4.2,folego:10,descanso:7,levantar:3,deitada:1.45,roda:.35};
+// moto custom: bem mais rápida, sem fôlego; faz barulho e continua derrubável
+const MOTO={vel:16.5,acel:8,freio:19,rola:3.4};
 const _ka=new THREE.Vector3(),_kb=new THREE.Vector3(),_kc=new THREE.Vector3(),_kd=new THREE.Vector3(),_ku=new THREE.Vector3(),_kq=new THREE.Quaternion(),_kp=new THREE.Quaternion();
 // braço ou perna de duas partes alcançando um ponto do mundo; o joelho ou cotovelo dobra para o lado de "polo"
 function alcancar(a,b,c,alvo,polo){const pai=a.parent;pai.updateWorldMatrix(true,false);
@@ -39,13 +41,44 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
   b.rt.rotation.x=b.rf.rotation.x=b.giro;b.dir.rotation.y=b.virar;b.coroa.rotation.x=b.pedal;for(const[p,braco]of b.pedais)p.rotation.x=-(b.pedal+braco.rotation.x);b.descanso.visible=b.estado==='apoiada'}
  const solo=(x,z,y)=>{const c=chaoDe(x,z,y);return Math.max(c,-.5)};
  // ---------- onde há bicicletas ----------
+ // (as motos entram depois, no fim da lista: o número de cada uma precisa ser o mesmo nos dois computadores)
  const CORES=[0xc03a30,0x2a8a8a,0x8a48b0,0xc89028,0x4a8a3a,0x3a5ab8];
  nova(7.3,5.4,.12,CORES[0]);// encostada na capela
  for(const[x,z,r]of[[-15.2,-57.3,1.45],[-23.4,-50.6,2.9],[12.4,-52.4,-1.3]])nova(cidX(x),cidZ(z),r,CORES[lista.length%6]);
  casas.lista.filter(c=>c.nome==='Cabana').forEach((c,i)=>{if(i%2)return;const q=c.mundo(c.w/2+.75,.2);nova(q.x,q.z,c.ry+R(-.2,.2),CORES[lista.length%6])});
+ // ---------- a moto: mesma física de queda e rede da bicicleta ----------
+ const farol=new THREE.SpotLight(0xffe6b8,0,26,.52,.55,1.2);scene.add(farol,farol.target);
+ function novaMoto(x,z,ry,cor){const g=G(scene,x,0,z),tip=G(g);g.rotation.y=ry;const CR=0xc4c8d6,PR=0x17141c,CO=0x4a2c1e,cil_=(p,r1,r2,h,s,c,x,y,z)=>tubo(p,r1,r2,h,s,c,x,y,z),v=(p,a,b,r,c)=>vara(p,a,b,r,r,c,7);
+  const roda_=(p,y,z)=>{const r=G(p,0,y,z),gira=G(r);peca(gira,new THREE.TorusGeometry(.268,.087,8,18),F(PR)).rotation.y=1.5708;peca(gira,new THREE.TorusGeometry(.19,.016,5,18),F(CR)).rotation.y=1.5708;for(let i=0;i<7;i++)caixa(gira,.014,.38,.02,CR,0,0,0).rotation.x=i*Math.PI/7;girar(cil_(gira,.065,.065,.17,8,0x6a6e80,0,0,0),0,0,1.5708);return gira};
+  const paralama=(p,y,z,arco,ini)=>{const m=peca(p,new THREE.TorusGeometry(.405,.052,4,14,arco),F(cor));m.position.set(0,y,z);m.rotation.set(0,-1.5708,0);m.rotateZ(ini);m.scale.z=2.1;return m};
+  const rt=roda_(tip,.355,-.64);paralama(tip,.355,-.64,2.1,.75);
+  // quadro, tanque em gota, banco baixo e encosto
+  v(tip,[0,.62,.36],[0,.3,.2],.035,PR);v(tip,[0,.66,.34],[0,.6,-.3],.04,PR);v(tip,[0,.3,.2],[0,.3,-.2],.035,PR);for(const s of[-.12,.12]){v(tip,[s,.3,-.18],[s,.355,-.64],.028,PR);v(tip,[s,.62,-.28],[s,.36,-.63],.024,CR)}
+  const tq=bola(tip,.19,cor,0,.735,.13,1);tq.scale.set(.92,.72,1.75);caixa(tip,.045,.012,.46,CR,0,.874,.13);cil_(tip,.038,.045,.04,8,CR,0,.882,.2);
+  caixa(tip,.27,.085,.36,PR,0,.665,-.22);caixa(tip,.22,.1,.14,PR,0,.74,-.43).rotation.x=-.25;caixa(tip,.17,.07,.2,CO,0,.72,-.62);v(tip,[0,.7,-.46],[0,1.0,-.55],.016,CR);caixa(tip,.19,.13,.05,PR,0,1.0,-.56);
+  // motor em V com aletas, filtro de ar e dois escapamentos
+  caixa(tip,.23,.19,.36,0x2b2832,0,.36,.0);girar(cil_(tip,.12,.12,.27,12,0x6a6e80,0,.35,-.05),0,0,1.5708);
+  for(const s of[-1,1]){const c=G(tip,0,.43,s*.08);c.rotation.x=s*.46;cil_(c,.062,.068,.22,9,0x34303c,0,.1,0);for(let i=0;i<5;i++)cil_(c,.095,.095,.012,10,0x8c90a0,0,.04+i*.038,0);cil_(c,.075,.065,.045,9,CR,0,.235,0)}
+  girar(cil_(tip,.088,.088,.07,12,CR,.17,.47,.01),0,0,1.5708);for(const[y,z2]of[[.3,.17],[.21,.07]]){v(tip,[.14,.45,z2],[.17,y,z2-.14],.027,CR);v(tip,[.17,y,z2-.14],[.19,y+.015,-.86],.04,CR);girar(cil_(tip,.046,.046,.08,9,PR,.19,y+.016,-.89),1.5708,0,0)}
+  // alforjes de couro, lanterna traseira, placa em branco e pedaleiras
+  for(const s of[-1,1]){caixa(tip,.11,.24,.33,CO,s*.23,.5,-.64);caixa(tip,.12,.07,.35,0x38200f,s*.232,.625,-.64);caixa(tip,.02,.07,.03,0xc8a050,s*.292,.57,-.58);v(tip,[0,.3,.22],[s*.22,.3,.25],.016,CR);girar(cil_(tip,.026,.026,.11,8,PR,s*.23,.3,.25),0,0,1.5708)}
+  peca(tip,new THREE.BoxGeometry(.09,.055,.035),E(0xff2a20,1.8),0,.7,-1.04);caixa(tip,.16,.09,.012,0xd8d4c8,0,.6,-1.06);
+  // dianteira: garfo longo, guidão alto, retrovisores e farol
+  const dir=G(tip,0,0,.44),rf=roda_(dir,.355,.35);paralama(dir,.355,.35,1.7,.55);
+  for(const s of[-.1,.1]){v(dir,[s,.93,-.04],[s,.355,.35],.027,CR);v(dir,[s,.93,-.04],[s,.74,.09],.039,PR)}caixa(dir,.27,.05,.09,CR,0,.93,-.04);
+  const guidao=G(dir,0,1.09,-.2);for(const s of[-1,1]){v(dir,[s*.08,.94,-.04],[s*.13,1.09,-.2],.018,CR);v(guidao,[s*.13,0,0],[s*.33,.01,-.04],.017,CR);girar(cil_(guidao,.027,.027,.12,7,PR,s*.35,.012,-.046),0,0,1.5708);v(guidao,[s*.24,.005,-.01],[s*.3,.13,.03],.008,CR);girar(cil_(guidao,.045,.045,.018,10,CR,s*.3,.14,.03),1.5708,0,0)}girar(cil_(guidao,.017,.017,.28,6,CR,0,0,0),0,0,1.5708);
+  girar(cil_(dir,.1,.07,.14,12,cor,0,.8,.16),1.5708,0,0);peca(dir,new THREE.CylinderGeometry(.082,.082,.025,12),E(0xffe6b0,2),0,.8,.236).rotation.x=1.5708;const brilho=aura(dir,0,.8,.3,.75,0xffd890,0);
+  const coroa=G(tip);const descanso=vara(tip,[-.12,.3,-.05],[-.3,.02,-.12],.016,.016,0x34343e,4),chao=casas.piso(x,z,altura(x,z)+.6);
+  const b={id:lista.length,moto:true,ronco:0,brilho,g,tip,rt,rf,dir,guidao,coroa,pedais:[],descanso,x,z,ry,y:chao!==null?chao:altura(x,z),estado:'apoiada',ang:.13,va:0,lado:1,vel:0,giro:0,pedal:0,virar:0,inclina:0,k:0,dono:null,bateu:false};
+  lista.push(b);desenhar(b);return b}
+ // o farol da cena segue a moto que estiver rodando mais perto
+ function iluminar(){let m=null,md=40;for(const b of lista)if(b.moto&&(b.estado==='montada'||b.estado==='remota')){const d=Math.hypot(b.x-hp.x,b.z-hp.z);if(d<md){md=d;m=b}}
+  for(const b of lista)if(b.moto)b.brilho.material.opacity=b.estado==='montada'||b.estado==='remota'?.55:0;
+  farol.intensity=m?2.4:0;if(!m)return;const sx=Math.sin(m.ry),sz=Math.cos(m.ry);farol.position.set(m.x+sx*.9,m.y+.95,m.z+sz*.9);farol.target.position.set(m.x+sx*9,m.y+.2,m.z+sz*9)}
  // ---------- ações ----------
+ novaMoto(-7.6,5.6,-.3,0x8a1822);novaMoto(cidX(14.6),cidZ(-52),-1.5,0x232029);
  const perto=p=>{let m=null,md=1.7;for(const b of lista){if(b.estado==='montada'||b.estado==='remota'||b.estado==='levantando')continue;const d=Math.hypot(b.x-p.x,b.z-p.z);if(d<md&&Math.abs(b.y-p.y)<1.6){md=d;m=b}}return m};
- function montar(b){montada=ultima=b;J.bike=b;seq++;b.estado='montada';b.vel=0;b.virar=0;b.inclina=0;hp.x=b.x;hp.z=b.z;heroi.rotation.y=b.ry;J.vel.set(0,0);J.rolar=J.alt=J.vy=J.conj=J.ler=0;J.bater=J.fila=false;J.apagadaK=Math.min(J.apagadaK,1);som.tocar('montar',.8)}
+ function montar(b){montada=ultima=b;J.bike=b;seq++;b.estado='montada';b.vel=0;b.virar=0;b.inclina=0;hp.x=b.x;hp.z=b.z;heroi.rotation.y=b.ry;J.vel.set(0,0);J.rolar=J.alt=J.vy=J.conj=J.ler=0;J.bater=J.fila=false;J.apagadaK=Math.min(J.apagadaK,1);som.tocar(b.moto?'motorliga':'montar',.8)}
  // larga a bicicleta: ela tomba, quica e fica no chão; o herói sai pelo outro lado
  function derrubar(forte){const b=montada;if(!b)return;montada=null;J.bike=null;seq++;b.estado='caindo';b.lado=b.inclina>.04?1:b.inclina<-.04?-1:1;b.ang=Math.abs(b.inclina);b.va=forte?3.4:1.1;b.bateu=false;b.vel*=forte?.7:.45;
   // ela cai para um lado, ele sai pelo outro
@@ -55,28 +88,30 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
  function cancelar(){const b=levantando;if(!b)return;levantando=null;seq++;b.estado='caindo';b.va=.6;b.bateu=false}
  function usar(){if(montada){derrubar(false);return true}if(levantando)return true;const b=perto(hp);if(!b)return false;
   if(b.estado==='apoiada')montar(b);else comecarLevantar(b);return true}
- function dica(){if(montada)return'<kbd>E</kbd> Descer da bicicleta · <kbd>B</kbd> buzina';if(levantando)return'';const b=perto(hp);return!b?'':b.estado==='apoiada'?'<kbd>E</kbd> Pegar a bicicleta':'<kbd>E</kbd> Levantar a bicicleta'}
+ function dica(){if(montada)return'<kbd>E</kbd> Descer da '+nomeDe(montada)+' · <kbd>B</kbd> buzina';if(levantando)return'';const b=perto(hp);return!b?'':'<kbd>E</kbd> '+(b.estado==='apoiada'?'Pegar a ':'Levantar a ')+nomeDe(b)}
+ const nomeDe=b=>b.moto?'moto':'bicicleta';
  function buzinar(){if(!montada||buzinaT>0)return false;buzinaT=.4;som.tocar('buzina',1);return true}
  // ---------- pedalada: o herói vai junto ----------
- function guiar(dt,mx,mz){const b=montada;if(!b)return 0;const quer=mx||mz;let diff=0,taxa=0,max=cansado>0?BIKE.velCansado:BIKE.vel;
+ function guiar(dt,mx,mz){const b=montada;if(!b)return 0;const quer=mx||mz,moto=b.moto;let diff=0,taxa=0,max=moto?MOTO.vel:cansado>0?BIKE.velCansado:BIKE.vel;
   if(J.lento>0)max*=.6;if(altura(hp.x,hp.z)<0&&casas.piso(hp.x,hp.z,hp.y)===null)max*=.45;
   if(quer){const alvo=Math.atan2(mx,mz);diff=Math.atan2(Math.sin(alvo-b.ry),Math.cos(alvo-b.ry));
-   if(Math.abs(diff)>2.35&&b.vel>2.2){b.vel=Math.max(0,b.vel-15*dt);diff=0}// puxar para trás freia
-   else{const lim=b.vel>4?2.5:4.2;taxa=Math.max(-lim,Math.min(lim,diff*4.5));b.ry+=taxa*dt;const m=max*Math.max(.3,Math.cos(diff*.55));b.vel+=b.vel<m?Math.min(m-b.vel,(cansado>0?3:6.2)*dt):Math.max(m-b.vel,-7*dt)}}
-  else b.vel=Math.max(0,b.vel-2.6*dt);
+   if(Math.abs(diff)>2.35&&b.vel>2.2){b.vel=Math.max(0,b.vel-(moto?MOTO.freio:15)*dt);diff=0}// puxar para trás freia
+   else{const lim=moto?(b.vel>9?1.65:3.2):b.vel>4?2.5:4.2;taxa=Math.max(-lim,Math.min(lim,diff*4.5));b.ry+=taxa*dt;const m=max*Math.max(.3,Math.cos(diff*.55));b.vel+=b.vel<m?Math.min(m-b.vel,(moto?MOTO.acel:cansado>0?3:6.2)*dt):Math.max(m-b.vel,-(moto?11:7)*dt)}}
+  else b.vel=Math.max(0,b.vel-(moto?MOTO.rola:2.6)*dt);
   const passo=b.vel*dt,ax=hp.x,az=hp.z,nx=ax+Math.sin(b.ry)*passo,nz=az+Math.cos(b.ry)*passo;
   if(pisavel(nx,nz)&&!casas.dentro({x:nx,z:nz})){hp.x=nx;hp.z=nz}else b.vel*=.2;empurrar(hp,.55);
   const andou=Math.hypot(hp.x-ax,hp.z-az);if(passo>.01&&andou<passo*.4&&b.vel>3.5){som.tocar('madeira',.9);J.tranco=.18;b.vel*=.3}
   b.x=hp.x;b.z=hp.z;b.y=solo(hp.x,hp.z,b.y);heroi.rotation.y=b.ry;
   b.giro+=andou/BIKE.roda;b.virar+=(Math.max(-.55,Math.min(.55,diff*.8))-b.virar)*Math.min(1,dt*9);b.inclina+=(Math.max(-.3,Math.min(.3,-taxa*b.vel*.022))-b.inclina)*Math.min(1,dt*7);
-  if(quer&&b.vel>.2){const antes=b.pedal;b.pedal+=andou/BIKE.roda*.55+dt*.6;if(Math.floor(b.pedal/Math.PI)!==Math.floor(antes/Math.PI))som.tocar('corrente',.35+b.vel*.04)}
+  if(moto){if((b.ronco-=dt)<=0){b.ronco=Math.max(.075,.21-b.vel*.0085);som.tocar('motor',.3+b.vel*.022)}}
+  else if(quer&&b.vel>.2){const antes=b.pedal;b.pedal+=andou/BIKE.roda*.55+dt*.6;if(Math.floor(b.pedal/Math.PI)!==Math.floor(antes/Math.PI))som.tocar('corrente',.35+b.vel*.04)}
   // fôlego: dez segundos em velocidade normal e as pernas pesam por sete
-  if(cansado<=0){if(quer&&b.vel>6){cansaco+=J.adm?0:dt;if(cansaco>=BIKE.folego){cansado=BIKE.descanso;ofego=0;aviso('As pernas pesam · recupere o fôlego',3)}}else if(b.vel<3)cansaco=Math.max(0,cansaco-dt*1.6)}
+  if(moto){}else if(cansado<=0){if(quer&&b.vel>6){cansaco+=J.adm?0:dt;if(cansaco>=BIKE.folego){cansado=BIKE.descanso;ofego=0;aviso('As pernas pesam · recupere o fôlego',3)}}else if(b.vel<3)cansaco=Math.max(0,cansaco-dt*1.6)}
   return andou/Math.max(dt,1e-4)}
  // ---------- poses do sobrevivente ----------
  const _t=new THREE.Vector3(),_p=new THREE.Vector3(),_h=new THREE.Vector3(),_w=new THREE.Quaternion();
  const mundoDe=(o,x,y,z)=>o.localToWorld(_t.set(x,y,z)),direcao=(b,x,y,z)=>_p.set(x,y,z).applyQuaternion(b.g.getWorldQuaternion(_w));
- function pose(boneco_,b,t){const rg=boneco_.rg;if(!rg)return;const forte=Math.min(1,b.vel/BIKE.vel),cansa=cansado>0&&b===montada?1:0;
+ function pose(boneco_,b,t){const rg=boneco_.rg;if(!rg)return;if(b.moto)return posePilotar(boneco_,b,t);const forte=Math.min(1,b.vel/BIKE.vel),cansa=cansado>0&&b===montada?1:0;
   boneco_.h.rotation.z=b.inclina;rg.spine.rotation.x+=.42+forte*.2+cansa*(.18+Math.sin(t*7)*.06);rg.spine.rotation.z+=Math.sin(b.pedal)*.05*forte;rg.head.rotation.x-=.36+forte*.14-cansa*.25;rg.chest.rotation.y+=b.virar*.25;
   boneco_.eixo.position.set(0,.85,0);boneco_.eixo.rotation.set(0,0,0);boneco_.h.updateWorldMatrix(true,true);b.g.updateWorldMatrix(true,true);
   const sobe=Math.abs(Math.sin(b.pedal))*.022*forte;mundoDe(b.tip,0,1.0+sobe,-.22);rg.hips.getWorldPosition(_h);
@@ -84,6 +119,13 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
   for(const[perna,s]of[[rg.legL,-1],[rg.legR,1]]){const a=b.pedal+(s>0?Math.PI:0);mundoDe(b.tip,s*.14,.38+Math.cos(a)*.15+.1,-.08+Math.sin(a)*.15);
    alcancar(perna.hp,perna.kn,perna.ft,_t,direcao(b,s*.12,.2,1));perna.kn.getWorldQuaternion(_w).invert();perna.ft.quaternion.copy(_w.multiply(b.g.getWorldQuaternion(new THREE.Quaternion())))}
   for(const[braco,s]of[[rg.armL,-1],[rg.armR,1]]){mundoDe(b.guidao,s*.24,.03,0);alcancar(braco.sh,braco.el,braco.hn,_t,direcao(b,s,-.7,-.45))}}
+ // pilotando: tronco quase reto, pés à frente nas pedaleiras, mãos no guidão alto
+ function posePilotar(boneco_,b,t){const rg=boneco_.rg,f=Math.min(1,b.vel/MOTO.vel),treme=Math.sin(t*47)*.006*(.3+f);
+  boneco_.h.rotation.z=b.inclina;rg.spine.rotation.x+=.1+f*.28;rg.head.rotation.x-=.08+f*.24;rg.chest.rotation.y+=b.virar*.2;
+  boneco_.eixo.position.set(0,.85,0);boneco_.eixo.rotation.set(0,0,0);boneco_.h.updateWorldMatrix(true,true);b.g.updateWorldMatrix(true,true);
+  mundoDe(b.tip,0,.8+treme,-.24);rg.hips.getWorldPosition(_h);const alvo=boneco_.h.worldToLocal(_t.clone()),atual=boneco_.h.worldToLocal(_h);boneco_.eixo.position.add(alvo.sub(atual));boneco_.h.updateWorldMatrix(false,true);
+  for(const[perna,s]of[[rg.legL,-1],[rg.legR,1]]){mundoDe(b.tip,s*.23,.37,.27);alcancar(perna.hp,perna.kn,perna.ft,_t,direcao(b,s*.35,.7,.5));perna.kn.getWorldQuaternion(_w).invert();perna.ft.quaternion.copy(_w.multiply(b.g.getWorldQuaternion(new THREE.Quaternion())))}
+  for(const[braco,s]of[[rg.armL,-1],[rg.armR,1]]){mundoDe(b.guidao,s*.33,.03,-.04);alcancar(braco.sh,braco.el,braco.hn,_t,direcao(b,s,-.6,-.4))}}
  function poseErguer(boneco_,b,t){const rg=boneco_.rg;if(!rg)return;const baixo=Math.max(0,Math.min(1,b.ang/BIKE.deitada)),entra=Math.min(1,b.k/.16),c=entra*(.18+baixo*.82),forca=b.k>.18&&b.k<.74?1:0,trem=Math.sin(t*37)*.025*forca;
   rg.hips.position.y-=.5*c;for(const[p,s]of[[rg.legL,-1],[rg.legR,1]]){p.hp.rotation.x-=1.2*c+(s>0?.15*forca:-.1*forca);p.kn.rotation.x+=1.95*c;p.ft.rotation.x-=.72*c;p.hp.rotation.z+=s*.16*c}
   rg.spine.rotation.x+=.85*c+trem;rg.head.rotation.x-=.5*c-forca*.12;rg.head.rotation.z+=trem*2;rg.chest.rotation.z+=trem;
@@ -113,10 +155,10 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
    if(b.estado==='caindo'||b.estado==='caida'){b.giro+=b.va*dt*3+(b.rodando=(b.rodando===undefined||b.estado==='caindo'&&!b.bateu?7:b.rodando*Math.exp(-dt*.9)))*dt}else b.rodando=undefined;
    if(b.estado==='remota'){const o=b.dono;if(!o||!o.vivo()){b.estado='caida';b.ang=BIKE.deitada;b.dono=null}else{const p=o.h.position,d=Math.hypot(p.x-b.x,p.z-b.z),r=o.h.rotation.y,vira=Math.atan2(Math.sin(r-b.ry),Math.cos(r-b.ry))/Math.max(dt,1e-3);b.vel=d/Math.max(dt,1e-3);b.x=p.x;b.z=p.z;b.y=p.y;b.ry=r;b.giro+=d/BIKE.roda;b.pedal+=d/BIKE.roda*.55;b.inclina+=(Math.max(-.3,Math.min(.3,-vira*b.vel*.02))-b.inclina)*Math.min(1,dt*6)}}
    const longe=Math.abs(b.x-hp.x)>48||Math.abs(b.z-hp.z)>48;b.g.visible=!longe;if(!longe)desenhar(b)}
-  hud()}
+  iluminar();hud()}
  // barra de fôlego da pedalada
  const el=document.createElement('div');el.id='pedal';el.innerHTML='<div class="rotulo"></div><div class="trilho"><i></i></div>';el.hidden=true;document.querySelector('#hud').appendChild(el);let htmlHud='';
- function hud(){const ver=!!montada||cansado>0;if(el.hidden===ver)el.hidden=!ver;if(!ver)return;el.classList.toggle('cansado',cansado>0);
+ function hud(){const ver=!!montada&&!montada.moto||cansado>0;if(el.hidden===ver)el.hidden=!ver;if(!ver)return;el.classList.toggle('cansado',cansado>0);
   const txt=cansado>0?'Sem fôlego · '+Math.ceil(cansado)+'s':'Fôlego da pedalada';if(txt!==htmlHud)el.firstChild.textContent=htmlHud=txt;el.lastChild.firstChild.style.width=Math.round((cansado>0?1-cansado/BIKE.descanso:1-cansaco/BIKE.folego)*100)+'%'}
  // ---------- online ----------
  const r2=v=>Math.round(v*100)/100;
@@ -129,4 +171,4 @@ function criarBicicletas({scene,casas,heroi,J,aviso,pisavel,empurrar,chaoDe,part
  function reiniciar(){if(levantando)cancelar();if(montada)derrubar(false)}
  return{lista,usar,dica,perto,guiar,pose,poseErguer,atualizar,buzinar,derrubar,reiniciar,paraRede,daRede,
   vestir(b){eu_=b},get montada(){return montada},get levantando(){return levantando},get cansado(){return cansado},get cansaco(){return cansaco},
-  canal(){return levantando?['Levantando a bicicleta · '+Math.max(1,Math.ceil((1-levantando.k)*BIKE.levantar))+'s',levantando.k]:null}}}
+  canal(){return levantando?['Levantando a '+nomeDe(levantando)+' · '+Math.max(1,Math.ceil((1-levantando.k)*BIKE.levantar))+'s',levantando.k]:null}}}

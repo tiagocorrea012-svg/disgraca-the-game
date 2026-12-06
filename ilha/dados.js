@@ -16,7 +16,21 @@ const TRACOS={
  couraca:['Couraça','recebe menos dano'],
  explosivo:['Instável','explode ao morrer'],
  apagador:['Apagador','sopra a sua luz quando chega perto']};
+// armas fora da capela: região, deslocamento do centro, munição que vem junto e quem vigia [tipo, quantos, nível]
+const ARMAS_NO_MAPA=[
+ {arma:'facao',em:'espantalhos',d:[-12,-10],guardas:[['zumbi',2,5]]},
+ {arma:'machado',em:'acampamento',d:[6,-6],guardas:[['zumbi',3,6]]},
+ {arma:'besta',em:'cemiterio',d:[8,6],municao:16,guardas:[['esqueleto',4,8]]},
+ {arma:'cajado',em:'floresta',d:[-10,8],guardas:[['aranha',4,9],['bruxa',1,10]]},
+ {arma:'revolver',em:'sangue',d:[-8,9],municao:18,guardas:[['fantasma',3,11],['chorona',1,11]]},
+ {arma:'grimorio',em:'ruinas',d:[7,7],guardas:[['mumia',3,11],['vampiro',2,12]]},
+ {arma:'escopeta',em:'ruinas',d:[-11,-8],municao:12,guardas:[['lobisomem',3,13],['lenhador',1,13]]},
+ {arma:'rifle',em:'mirante',d:[-6,-6],municao:15,guardas:[['enfermeira',3,15],['remendado',2,15],['vampiro',1,16]]},
+ {arma:'bazuca',em:'ossario',d:[0,-9],municao:4,guardas:[['carrasco',2,18],['demonio',2,19],['lobisomem',2,17]]}];
 const MATERIAIS={
+ cartucho:['Cartucho',1],foguete:['Foguete',3],
+ bala:['Bala',1],
+ virote:['Virote',0],
  carne:['Carne podre',0],osso:['Osso antigo',0],seda:['Seda negra',0],ferro:['Ferro enferrujado',1],couro:['Couro maldito',1],
  essencia:['Essência elemental',2],po:['Pó espectral',2],alma:['Fragmento de alma',3],cristal:['Cristal amaldiçoado',3],sangue:['Cristal de sangue',4],selo:['Selo de captura',2],selo_maior:['Selo maior',4],nucleo:['Núcleo de chefe',5]};
 // o que cada criatura deixa: [material, chance]
@@ -26,6 +40,10 @@ const SAQUE={zumbi:[['carne',.65]],esqueleto:[['osso',.7]],aranha:[['seda',.7]],
  demonio:[['essencia',.8],['alma',.25]],carrasco:[['ferro',.9],['alma',.2]]};
 // fabricação rápida na mochila
 const RECEITAS=[
+ {id:'bala',nome:'Balas (6)',desc:'Munição do revólver',qtd:6,custo:{ferro:2,po:1}},
+ {id:'cartucho',nome:'Cartuchos (4)',desc:'Munição da escopeta',qtd:4,custo:{ferro:2,osso:1}},
+ {id:'foguete',nome:'Foguete',desc:'Munição da bazuca',custo:{ferro:4,po:2,cristal:1}},
+ {id:'virote',nome:'Virotes (8)',desc:'Munição da besta',qtd:8,custo:{ferro:1,osso:1}},
  {id:'selo',nome:'Selo de captura',desc:'Necessário para prender almas raras e épicas',custo:{osso:2,seda:1}},
  {id:'selo_maior',nome:'Selo maior',desc:'Prende almas lendárias e abissais',custo:{alma:1,cristal:1,po:2}},
  {id:'pocao',nome:'Poção',desc:'Cura vida e mana',custo:{carne:2,seda:1}},
@@ -50,10 +68,18 @@ const BALANCO={
  corrupcao:{escuro:.32,noite:.035,entidade:.22,sangue:.14,capela:-1.6,dia:-.09,pocao:-8,elixir:-35,altar:-30,custoAltar:25,porMagia:{nova:3,meteoro:1.5},entidades:['fantasma','chorona','demonio','bruxa']},
  luaDeSangue:{aPartirDoDia:2,chance:.22,garantidaCada:5,intervalo:24,extras:6,percepcao:1.45,raridade:2.4,saque:2,essencia:1.5,chanceCristal:.35}};
 
+// ouro: cai dos zumbis (multiplica pela raridade) e vem nos baús
+const PREMIO_OURO={zumbi:[4,9],bau:[15,35],bauMaldito:[60,110]};
+const sortearOuro=([a,b],k=1)=>Math.round((a+Math.random()*(b-a))*k);
+// loja do mercador: preços em ouro; o comércio arcano é em essência; venda: preço por raridade
+const LOJA={armas:[['pau',15],['faca',30],['taco',45],['facao',75],['machado',140],['besta',180],['revolver',320],['cajado',200],['grimorio',230]],
+ pecas:[['capuz_cacador',70],['couro_cacador',110],['botas_cacador',60],['amuleto_osso',80],['amuleto_vela',90],['anel_ferro',85],['anel_corvo',120]],
+ pocao:20,arcano:[['selo',60],['alma',90],['cristal',120],['selo_maior',220]],
+ venda:{peca:[8,18,40,90,200,450],material:[2,4,9,18,35]}};
 // ---------- equipamentos ----------
 // base: [nome, lugar, atributo principal, valor comum, conjunto]
 const PECAS={
- faca:['Faquinha','arma','dano',0],pau:['Pedaço de pau','arma','dano',0],taco:['Bastão de beisebol','arma','dano',0],facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
+ faca:['Faquinha','arma','dano',0],pau:['Pedaço de pau','arma','dano',0],taco:['Bastão de beisebol','arma','dano',0],facao:['Facão','arma','dano',0],machado:['Machado','arma','dano',0],besta:['Besta','arma','dano',0],revolver:['Revólver','arma','dano',0],escopeta:['Escopeta 12','arma','dano',0],rifle:['Rifle de caça','arma','dano',0],bazuca:['Bazuca','arma','dano',0],cajado:['Cajado','arma','dano',0],grimorio:['Grimório','arma','dano',0],
  capuz_cacador:['Capuz de Caçador','cabeca','crit',.02,'cacador'],couro_cacador:['Gibão de Caçador','peito','defesa',.05,'cacador'],botas_cacador:['Botas de Caçador','botas','vel',.025,'cacador'],
  mascara_coveiro:['Máscara de Coveiro','cabeca','vida',12,'coveiro'],casaco_coveiro:['Casaco de Coveiro','peito','vida',22,'coveiro'],botas_coveiro:['Coturnos de Coveiro','botas','defesa',.03,'coveiro'],
  veu_vigilia:['Véu da Vigília','cabeca','mana',14,'vigilia'],manto_vigilia:['Manto da Vigília','peito','espirito',.1,'vigilia'],sandalias_vigilia:['Sandálias da Vigília','botas','mana',10,'vigilia'],

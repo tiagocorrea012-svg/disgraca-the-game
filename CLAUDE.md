@@ -25,12 +25,12 @@ Gênero: sobrevivência com captura de criaturas, no espírito de Palworld, mas 
 
 ### Versão 3 (atual)
 - Novos: `estudio.html` + `estudio.js` (apresentação, animações por criatura e layout da interface), `ilha/config.js` (dados compartilhados), `ilha/efeitos.js` (partículas ao surgir e sumir). Cópias anteriores em `versoes/` (`v3/` é o estado com formas arredondadas, rejeitado).
-- Save automático no navegador (`disgraca.save`); ajustes do Estúdio em `disgraca.animacoes` e `disgraca.ui`. Tecla U: modo administrador.
+- Save automático no navegador (`disgraca.herois2`); ajustes do Estúdio em `disgraca.animacoes` e `disgraca.ui`. Tecla U: modo administrador.
 - **Estética aprovada: quadrada, low-poly flat; refinar só acrescentando detalhes** (bloco `DETALHES` no fim de `criaturas.js`). Não arredondar.
 - Física em `anim.js` (`fisica`): pernas sem cruzar, pé mais baixo no chão, braços e itens afastados de cabeça e tronco. Nas poses, braço esquerdo abre com `z` negativo e direito com `z` positivo; o mesmo vale para as pernas.
 - v5 (cópia anterior em `versoes/v4/`): personagens com quinas chanfradas, ícosaedros pontudos e texturas pintadas (`PONTA` em `criaturas.js`, só nos personagens); sangue é decalque com textura.
 - Golpes com arma usam `POSES_GOLPE` em `anim.js`: pose absoluta do braço e direção da arma (`userData.arma`, lâmina no eixo +y). Carrasco arrasta o machado (`userData.repouso`). Vampiro lança orbe de sangue (alcance 5), aranha ferroa e deixa veneno, lobisomem corre de quatro, balão com mola. Efeitos em `efeitos.js` (glifos ao surgir, `efeitoGolpe`).
-- Câmera suave com tremor de câmera na mão e desfoque de movimento (opção no Estúdio). Vários sobreviventes salvos com nome, nível e posição em `disgraca.herois`.
+- Câmera suave com tremor de câmera na mão e desfoque de movimento (opção no Estúdio). Vários sobreviventes salvos com nome, nível e posição em `disgraca.herois2`.
 - Terror: névoa densa (menor dentro da capela), pouca luz ambiente; lamparina do herói ilumina em volta e à frente (F apaga).
 
 ## Identidade visual (`identidade/`)
@@ -128,3 +128,18 @@ Basta abrir o HTML no navegador. Se preferir um servidor: `npx serve .` ou `pyth
 - v24: troca de cenario mostra tomada externa com zoom lento (dissolver/filmar em jogo.js).
 - v25: magias so por livros espalhados (J.sabidas, save 'mg'); sem 2 tomos no dia a magia fica selada no amanhecer (diario.selada).
 - v26: uma arma por mao (J.armas = maos + ate 2; pegar com as duas cheias larga a da direita); Tab abre o inventario (rpg.js abas maos/magias, jogo.js inventario/mexer).
+
+## Documento mestre e Fase 0 (05/12/2026)
+- O usuário entregou um documento mestre (campanha em 8 capítulos, trabalho por fases, relatório de 8 itens por fase, respostas em português). Fase 0 = auditoria e correções: ver AUDITORIA.md.
+- Nesta etapa: não publicar (sem push) nem mexer no banco sem autorização; isso vale acima do "publicar sempre". Parar em 90% do limite do plano e avisar.
+- Testes: `node testes/verificar.js`; no navegador, `testes/jogo.js` (instruções no topo). Online local: `ENDERECO=127.0.0.1 SEM_NAVEGADOR=1 PORTA=8123 node servidor.js` e duas abas.
+- Multiplicadores de vida de uma criatura ficam em `e.vezes` (fortalecer recalcula `e.max`).
+
+## Troca de cenário removida; mapa fixo (05/12/2026)
+- embaralha.js apagado (junto com a câmera externa da troca). Não recriar sem o usuário pedir.
+- comSemente (online.js) usa a semente fixa ILHA: mesmo mapa no solo e no online. Plano de pontos de interesse em MAPA.md.
+- Usuário prefere Steam/PC; protótipo em Godot ainda não iniciado.
+- Protótipo em Godot 4.7.2 criado em Desktop\Disgraça The Game\prototipo (ver LEIAME.md de lá). Aguarda o usuário jogar e decidir a migração.
+
+## Saves (05/12/2026)
+Temporada 2: chave local `disgraca.herois2`, nuvem `{v:2,herois}`. Ignorar saves antigos foi decisão do usuário. Tomos antigos salvos por id (`tomosLidos`).

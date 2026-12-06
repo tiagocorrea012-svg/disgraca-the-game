@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),AJ='disgraca.animacoes',UI='disgraca.ui';
 const FICHAS=Object.assign({heroi:['O Sobrevivente'],heroina:['A Sobrevivente']},TIPOS),CHAVES=Object.keys(FICHAS);
 const estiloDe=k=>k==='heroina'?'heroi':k;
-const _hs=guardar.ler('disgraca.herois',null),_ha=_hs&&_hs.lista.find(x=>x.id===_hs.ativo);const visual=Object.assign({quem:0,blusa:1,short:0},_ha&&_ha.visual);
+const _hs=guardar.ler('disgraca.herois2',null),_ha=_hs&&_hs.lista.find(x=>x.id===_hs.ativo);const visual=Object.assign({quem:0,blusa:1,short:0},_ha&&_ha.visual);
 
 // ---------- abas ----------
 function aba(n){for(const b of document.querySelectorAll('#abas button'))b.classList.toggle('on',b.dataset.aba===n);

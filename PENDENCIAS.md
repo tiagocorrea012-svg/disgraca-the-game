@@ -10,6 +10,14 @@
 
 Ordem sugerida: 1, 2, 3 e 4, 5, 6, 7.
 
+## Fase 0 (auditoria, 05/12/2026): feita só no computador, SEM commit e SEM publicar
+Detalhes em AUDITORIA.md. Falta o usuário: testar luta de chefe, testar online em dois aparelhos e autorizar a publicação.
+
+## Decisão de 05/12/2026 (vale acima do que está abaixo)
+- Troca de cenário REMOVIDA do jogo (item 1 e "PRIMEIRO ao continuar" cancelados).
+- A ilha agora é fixa (semente única). Próximo: mapa com pontos de interesse, ver MAPA.md (aguarda aprovação).
+- Godot / Steam em avaliação.
+
 ## Estado em v29
 Feitos: 1 (troca invisivel), 2 parcial (assento), 3 (fundacao), 6 parcial (chama na mao), 7 parcial (icones no Tab).
 Faltam: tetos (4), mao em 1a pessoa (5), outras magias, conferir visualmente chao e fundacoes.
@@ -17,3 +25,59 @@ Faltam: tetos (4), mao em 1a pessoa (5), outras magias, conferir visualmente cha
 ## PRIMEIRO ao continuar
 Troca de mapa: a cidade tem que sumir. A mesma casa (jogador sem sair do lugar, troca invisivel com a porta fechada) passa a ficar no meio do nada, com o cenario novo em volta; esconder cidade, outras casas, props, obstaculos e luzes ao redor.
 Depois: mao em 1a pessoa (virar e trazer para dentro da tela), tetos, medicao do chao.
+
+## 2026-12-05 · volta ao jogo web
+- Decisão do usuário: voltar a investir na versão web; o protótipo Godot fica parado.
+- Sustos gravados em `ilha/sustos/` (8 mp3, vindos de disgraca-comparacao/sfx). **Conferir origem e licença antes de publicar ou vender.**
+- Câmera: leve inclinação ao virar, somada ao balanço que já existia.
+- Steam: empacotar com Electron quando autorizado (precisa de download).
+
+## 2026-12-05 · decisões do usuário (valem acima do que está antes)
+- **Funcionalidades primeiro, lore depois.** Capítulos, diálogos, cinemáticas e final ficam para o fim.
+- **Todos começam do zero** a partir da próxima publicação: o navegador usa `disgraca.herois2` e a nuvem `{v:2}`. Saves antigos são ignorados (na nuvem, substituídos quando a pessoa jogar); contas e amigos ficam. Nada publicado ainda.
+- Tomos antigos agora são salvos por id (`tomo_01`…`tomo_08`, em mundo.js). Nunca reaproveitar um id.
+- Ordem sugerida das funcionalidades (a confirmar): 1. volumes separados (música, ambiente, efeitos, voz); 2. ouro e mercador com loja visual; 3. armas novas (besta primeiro); 4. magias com visual melhor e mão em 1ª pessoa; 5. moto; 6. mapa maior com pontos de interesse (MAPA.md).
+
+## Conferência de 05/12/2026 (local)
+Passou: sala online (PeerJS) com duas abas, 67 criaturas espelhadas, golpe do convidado chega ao anfitrião, saída ao trocar de página; site publicado igual ao commit f981db6; banco responde (leitura com sessão inválida).
+Não testado: voz, dois computadores, login real, celular.
+Observado: aba fechada à força pode ficar como "jogador fantasma" na sala por um tempo (código igual ao publicado).
+
+## 2026-12-05 · funcionalidades do master (sem a lore), feito localmente, SEM commit e SEM publicar
+Feito e testado (testes/jogo.js: 28 itens ok): ouro (zumbis e baús), loja visual do mercador (ilha/loja.js, porta do Armazém Geral), baús 3D novos, 5 cenas novas no chão, moto custom (2), mapa com raio 320 (cerca de 5x a área; miolo igual) e 8 regiões (ilha/regioes.js) com trilhas, criaturas e baús, grade de colisão, pentagramas removidos (círculo e coluna de luz; emblema redesenhado).
+Pedidos do usuário: tirar qualquer pentagrama (público variado); mapa "do tamanho do terrestre do Vice City antigo", com desenho bom; pontos de interesse com puzzles depois.
+Falta: mapa do tamanho do Vice City (exige carregar o mundo por pedaços; desenhar ilhas, pontes e distritos antes) · armas novas (besta, revólver, escopeta, rifle, bazuca) · fases dos 3 chefes · visual das magias, mão em 1ª pessoa, tetos · conferir visual de tudo jogando · online com dois aparelhos depois destas mudanças · desempenho em celular.
+Lore (capítulos, diálogos, cinemáticas, final): por último.
+
+## Mapa em papel, placas e lugares da lista do master
+Feito (testado no navegador por log; visual não conferido, online não retestado):
+- Mapa em papel na tecla M e no botão "Mapa" da pausa; radar da tela escondido; som passou para F9.
+- Placas: poste com setas na capela, entrada das 8 regiões, Pouso das Almas, casas isoladas e ponte.
+- 24 pontos de coleta (3 por região, reaparecem em 150 s), arenas com braseiros (cemitério, sangue, ossário) e ponte final fechada.
+Falta: chefes ligados às arenas, uso da ponte final, puzzles nos lugares e a ampliação no porte de Vice City.
+
+## Mapa preenchido (decisão do usuário: não precisa ser do tamanho de Vice City, e sim bem cheio)
+Feito e conferido no navegador com imagens (online não retestado):
+- Trilhas sinuosas, anel de estradas, rua interna e tochas pelo caminho; 8 capelinhas com os tomos.
+- Sítios montados na beira das estradas (ilha/lugares.js); móveis soltos no mato, círculos de pedra e anéis de luz removidos.
+- Mata no anel de fora, mais criaturas andarilhas e mais fauna; baús só em capelinhas, sítios e regiões, com tampa corrigida.
+- Placas com aspecto velho; mapa nas mãos (M) com escurecida, zoom na roda e arraste. Teste no navegador pode usar imagens (liberado pelo usuário).
+
+## Menus, inventário e besta
+Feito e testado no navegador (online não retestado; nada publicado):
+- Menu inicial e pausa deitados; lista de controles atrás do botão "Controles".
+- Inventário em quadradinhos (ilha/inventario.js) com corpo, grade e ficha: empunhar/vestir, largar, melhorar, reparar, desmontar, jogar fora.
+- Besta (loja por 180 de ouro, 12 virotes na compra; virotes se fabricam com 1 ferro + 1 osso = 8).
+- Peça ou poção largada no chão não é salva: some ao recarregar.
+Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados às arenas; visuais das magias; mão em primeira pessoa.
+
+## Revólver (testado no navegador por log; modelo e som não conferidos; nada publicado)
+- Loja por 320 de ouro, com 12 balas. Tambor de 6, recarga automática de 1,5 s; o tambor vai no save.
+- Balas se fabricam com 2 ferro + 1 pó = 6. O som do tiro é provisório.
+- Próximo: escopeta, rifle, bazuca; chefes com fases; visuais das magias; mão em primeira pessoa.
+
+## Armas completas e vida sobre os inimigos
+- Escopeta 12, rifle de caça e bazuca, com munição própria (cartucho, foguete) fabricável na mochila.
+- Cada arma aparece num lugar diferente; as melhores ficam mais longe e vigiadas por inimigos de nível mais alto.
+- Vida e nível escritos sobre a cabeça dos inimigos próximos (guardas em laranja).
+- Falta: testar online em dois aparelhos; munição das três armas novas não é vendida na loja.

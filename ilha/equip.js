@@ -61,6 +61,8 @@ function criarEquip(ctx){
   const caixa=new THREE.Mesh(new THREE.OctahedronGeometry(.17,0),new THREE.MeshBasicMaterial({color:r.cor}));caixa.position.y=.6;g.add(caixa);
   const raio=new THREE.Mesh(new THREE.CylinderGeometry(.03,.1,2.6,6,1,true),new THREE.MeshBasicMaterial({color:r.cor,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));raio.position.y=1.3;g.add(raio);
   aura(g,0,.6,0,1.3,r.cor,.5);scene.add(g);quedas.push({g,caixa,i,t:0});if(quedas.length>14)tirar(0);return i}
+ function soltar(id){const i=achar(id);if(!i)return false;for(const k in uso)if(uso[k]===id)delete uso[k];itens=itens.filter(x=>x!==i);if(sel===id)sel=null;const y=heroi.rotation.y,x=heroi.position.x+Math.sin(y)*1.2,z=heroi.position.z+Math.cos(y)*1.2;
+  largar(x,z,i.rar,i.base);const q=quedas[quedas.length-1];q.i=i;q.preso=true;som.tocar('pegar',.6);aviso(nome(i)+' largado no chão',1.8);mudou();return true}
  function tirar(k){const q=quedas.splice(k,1)[0];scene.remove(q.g)}
  function recolher(k){const{i}=quedas[k];tirar(k);if(!guardar_(i)){ctx.coleta('Mochila cheia · '+nome(i)+' desmontado',RARIDADES[i.rar].css);return}
   som.tocar('pegar');ctx.coleta('Equipamento: '+nome(i)+' ('+RARIDADES[i.rar].nome+')',RARIDADES[i.rar].css);if(i.rar>=2)ctx.registrar('Achou '+nome(i)+' ('+RARIDADES[i.rar].nome+')');
@@ -82,7 +84,7 @@ function criarEquip(ctx){
   if(!ctx.noite())guardaNoite=false;
   if(atual().vigor)J.vigor=Math.min(100,J.vigor+17*atual().vigor*dt);
   if(atual().especiais.abismo&&Math.hypot(heroi.position.x,heroi.position.z)>SEGURO)ctx.corromper(.09*dt);
-  for(let k=quedas.length-1;k>=0;k--){const q=quedas[k];q.t+=dt;q.caixa.rotation.y+=dt*2;q.caixa.position.y=.6+Math.sin(t*3+k)*.1;const d=Math.hypot(q.g.position.x-heroi.position.x,q.g.position.z-heroi.position.z);q.g.visible=d<50;if(q.t>.8&&d<1.3)recolher(k);else if(q.t>300&&d>40)tirar(k)}}
+  for(let k=quedas.length-1;k>=0;k--){const q=quedas[k];q.t+=dt;q.caixa.rotation.y+=dt*2;q.caixa.position.y=.6+Math.sin(t*3+k)*.1;const d=Math.hypot(q.g.position.x-heroi.position.x,q.g.position.z-heroi.position.z);q.g.visible=d<50;if(q.preso&&d>2.2)q.preso=false;if(!q.preso&&q.t>.8&&d<1.3)recolher(k);else if(q.t>300&&d>40)tirar(k)}}
 
  // ---------- tela ----------
  const pct=v=>(Math.round(v*1000)/10).toString().replace('.',',')+'%';
@@ -103,10 +105,17 @@ function criarEquip(ctx){
  function clique(el){const b=el.closest('[data-ver],button');if(!b)return false;const d=b.dataset;
   if(d.ver)sel=sel===+d.ver?null:+d.ver;else if(d.eq)equipar(+d.eq);else if(d.up)melhorar(+d.up);else if(d.rep)reparar(+d.rep);else if(d.des){if(b.textContent!=='Confirmar'){b.textContent='Confirmar';return null}desmontar(+d.des)}else if(d.enc)encantar(+d.id,d.enc);else if(d.forja!==undefined)forjar();else return false;return true}
 
+ // ---------- comércio ----------
+ const cheia=()=>itens.length>=Q.mochila;
+ function adquirir(base){if(cheia()||!PECAS[base])return null;const i=nova(base,0);itens.push(i);if(base==='besta'||base==='revolver'){const m=ctx.materiais(),b=base==='besta'?'virote':'bala';m[b]=(m[b]||0)+12}if(!achar(uso[chave(i)]))uso[chave(i)]=i.id;mudou();return i}
+ function remover(id){const i=achar(id);if(!i||emUso(i))return false;itens=itens.filter(x=>x!==i);if(sel===id)sel=null;mudou();return true}
+ const noLugar=base=>achar(uso[chave({base})]);
+
  // ---------- salvamento ----------
  const salvar=()=>({seq,uso:Object.assign({},uso),itens:itens.map(i=>[i.id,i.base,i.rar,i.nv,i.dur,i.af,i.enc,i.esp])});
  function carregar(d){itens=[];uso={};seq=0;sel=null;armaVista=null;while(quedas.length)tirar(0);
   if(d&&Array.isArray(d.itens)){for(const[id,base,rar,nv,dur,af,enc,esp]of d.itens.slice(0,Q.mochila+4)){if(!PECAS[base])continue;const r=Math.max(0,Math.min(5,rar|0));itens.push({id:id|0,base,rar:r,nv:Math.max(0,Math.min(Q.melhoriaMax,nv|0)),dur:Math.max(0,Math.min(Q.durabilidade[r],+dur||0)),af:(Array.isArray(af)?af:[]).filter(a=>AFIXOS[a[0]]&&Number.isFinite(a[1])),enc:ENCANTOS[enc]?enc:null,esp:ESPECIAIS[esp]?esp:null});seq=Math.max(seq,id|0)}
    for(const[k,id]of Object.entries(d.uso||{}))if(achar(id))uso[k]=id}
   B_=null;sincronizar()}
- return{salvar,carregar,atualizar,bonus:atual,mudou,golpe,apanhou,morte,bau,largar,salvarDaMorte,html,clique,equipar,melhorar,reparar,encantar,desmontar,forjar,get itens(){return itens},get uso(){return uso},quedas}}
+ const podeForjar=()=>tem({essencia:25,mat:{ferro:3,couro:2}})&&itens.length<Q.mochila;
+ return{soltar,tem,textoCusto,custoMelhoria,custoReparo,podeForjar,cheia,adquirir,remover,noLugar,emUso,nome,linhas,atributo,salvar,carregar,atualizar,bonus:atual,mudou,golpe,apanhou,morte,bau,largar,salvarDaMorte,html,clique,equipar,melhorar,reparar,encantar,desmontar,forjar,get itens(){return itens},get uso(){return uso},quedas}}
