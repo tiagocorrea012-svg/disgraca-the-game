@@ -54,8 +54,9 @@ function criarMapa(ctx){const{scene,heroi,J,casas,obstaculos,aviso}=ctx,placas=[
  placa('ponte',3.8,PONTE.z0-5,Math.PI,['PONTE FINAL','fechada']);
 
  const achar=()=>nos.find(n=>!n.volta&&Math.hypot(n.x-heroi.position.x,n.z-heroi.position.z)<1.9);
- function usar(){const n=achar();if(!n)return false;const m=ctx.materiais(),q=1+(Math.random()<.35);m[n.mat]=Math.min(999,(m[n.mat]||0)+q);n.volta=150;n.brotos.visible=n.halo.visible=false;som.tocar('pegar');ctx.coleta(q+'× '+MATERIAIS[n.mat][0],RARIDADES[MATERIAIS[n.mat][1]].css);ctx.salvar();return true}
- const dica=()=>{const n=achar();return n?'<kbd>E</kbd> Coletar '+MATERIAIS[n.mat][0]:''};
+ const placaPerto=()=>placas.find(p=>Math.hypot(p.x-heroi.position.x,p.z-heroi.position.z)<2.7);
+ function usar(){const n=achar();if(!n){const p=placaPerto();return!!(p&&ctx.cena&&ctx.cena(p.nome))}const m=ctx.materiais(),q=1+(Math.random()<.35);m[n.mat]=Math.min(999,(m[n.mat]||0)+q);n.volta=150;n.brotos.visible=n.halo.visible=false;som.tocar('pegar');ctx.coleta(q+'× '+MATERIAIS[n.mat][0],RARIDADES[MATERIAIS[n.mat][1]].css);ctx.salvar();return true}
+ const dica=()=>{const n=achar();return n?'<kbd>E</kbd> Coletar '+MATERIAIS[n.mat][0]:placaPerto()?'<kbd>E</kbd> Observar o lugar':''};
  function atualizar(dt){const hp=heroi.position;for(const n of nos){if(n.volta&&(n.volta-=dt)<=0){n.volta=0;n.brotos.visible=n.halo.visible=true}n.g.visible=Math.hypot(n.x-hp.x,n.z-hp.z)<55}for(const p of placas)p.g.visible=Math.hypot(p.x-hp.x,p.z-hp.z)<60}
 
  // ---------- o mapa em papel ----------

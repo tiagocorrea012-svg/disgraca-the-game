@@ -68,6 +68,8 @@
   {J.adm=true;j.ir('jogo');j.magia.empunhar('serra');diz(J.arma==='serra'&&!!ARMAS.serra,'empunha a motosserra');j.magia.escolher(0);const m1=J.modo;j.magia.escolher(0);diz(m1==='magia'&&J.modo==='arma','apertar a magia de novo guarda',m1+' → '+J.modo);
   J.adm=false;J.cao=false;const c=j.cao;c.atualizar(.05);j.heroi.position.set(c.g.position.x+.8,c.g.position.y,c.g.position.z);j.rpg.estado.mat.osso=9;c.usar();const nao=!J.cao;j.rpg.estado.mat.osso=12;c.usar();diz(nao&&J.cao&&j.rpg.estado.mat.osso===2,'cão exige 10 ossos',j.rpg.estado.mat.osso);
   J.adm=true;j.heroi.position.x+=14;passa(80);const dc=Math.hypot(c.g.position.x-j.heroi.position.x,c.g.position.z-j.heroi.position.z);diz(dc<6,'cão acompanha',dc.toFixed(1)+' m');}
+  // placas: a cena aérea abre, mostra pontos só na primeira visita e devolve a câmera
+  {j.ir('jogo');J.visto=[];const p=j.mapa.placas.find(q=>q.nome==='cemiterio');j.heroi.position.set(p.x+.6,altura(p.x,p.z),p.z+.6);passa(2);const abriu=j.mapa.usar()&&j.cinema.ativo,n=j.cinema.marcas;passa(60);j.cinema.pular();j.cinema.iniciar('cemiterio');const n2=j.cinema.marcas;passa(240);diz(abriu&&n>=2&&n2===0&&!j.cinema.ativo,'placa abre a cena aérea',n+' pontos, depois '+n2);}
   // save ilegível vai para uma cópia
   const guardado=localStorage['disgraca.teste'];localStorage['disgraca.teste']='{quebrado';diz(guardar.ler('disgraca.teste',7)===7&&localStorage['disgraca.teste.corrompido']==='{quebrado','save ilegível é preservado');localStorage.removeItem('disgraca.teste');localStorage.removeItem('disgraca.teste.corrompido');
  }catch(e){diz(false,'exceção',e.stack.slice(0,400))}

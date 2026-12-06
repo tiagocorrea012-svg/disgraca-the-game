@@ -395,3 +395,20 @@ button.cela:hover{background:rgba(70,48,120,.8)}
 .tela#pausa>.botao{font-size:11.5px}
 .tela#pausa>#continuar{font-size:15px;color:#fff}
 #diario,#rito,#objetivo,#alvo,#bussola{display:none!important}
+
+/* cena aérea das placas */
+body.cinema #hud,body.cinema #barra,body.cinema #dica,body.cinema #aviso,body.cinema #mira,body.cinema .toque{visibility:hidden!important}
+#cine{position:fixed;inset:0;z-index:60;color:#efe8ff;cursor:pointer;overflow:hidden}
+#cine[hidden]{display:none}
+#cine .faixa{position:absolute;left:0;right:0;height:0;background:#050309;transition:height .8s ease}
+#cine .cima{top:0}#cine .baixo{bottom:0}
+#cine.on .faixa{height:11vh}
+#cine .texto{position:absolute;left:5vw;bottom:14vh;max-width:min(560px,80vw);text-shadow:0 2px 10px #000,0 0 3px #000;opacity:0;transform:translateY(14px);transition:opacity 1.2s .5s,transform 1.2s .5s}
+#cine.on .texto{opacity:1;transform:none}
+#cine h2{font-family:var(--titulo);font-weight:400;font-size:clamp(34px,6vw,64px);margin:0 0 6px;line-height:1}
+#cine p{margin:3px 0;font-size:clamp(13px,1.6vw,17px);line-height:1.5}
+#cine small{position:absolute;right:3vw;bottom:4vh;opacity:.7;font-size:12px;letter-spacing:.08em}
+#cine .pontos b{position:absolute;transform:translate(-50%,-100%);font:500 12px var(--fonte);letter-spacing:.06em;white-space:nowrap;padding:5px 10px;background:rgba(14,8,30,.78);border:1px solid rgba(190,165,255,.55);opacity:0;transition:opacity .8s}
+#cine .pontos b::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:16px;background:rgba(190,165,255,.7)}
+#cine.on .pontos b{opacity:1}
+#cine.fim{opacity:0;transition:opacity .85s}
