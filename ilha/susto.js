@@ -18,9 +18,9 @@ function criarSustos(ctx){const{J,heroi,selvagens}=ctx;
   cam.position.set(alvo.x+d*.08,alvo.y-d*.16,alvo.z+d);cam.lookAt(alvo);rRet.render(cena,cam);
   const c=document.createElement('canvas');c.width=c.height=640;c.getContext('2d').drawImage(rRet.domElement,0,0,640,640);rRet.setSize(128,128);m.traverse(o=>{if(o.geometry)o.geometry.dispose()});
   return caras[tipo]=c}
- function assustar(e){if(ativo)return;const dura=R(1.15,1.5);ativo={t:0,dura,img:cara(e.tipo),lado:Math.random()<.5?-1:1};
+ function assustar(e){if(ativo||J.etapa<99)return;const dura=R(1.15,1.5);ativo={t:0,dura,img:cara(e.tipo),lado:Math.random()<.5?-1:1};
   tela.width=Math.min(960,innerWidth);tela.height=Math.round(tela.width*innerHeight/innerWidth);tela.hidden=false;
-  som.susto(dura);J.tranco=.55;J.tens=Math.max(J.tens,.85);espera=R(PAUSA_SUSTO[0],PAUSA_SUSTO[1]);
+  som.susto(dura);J.tranco=.55;J.tens=Math.max(J.tens,.85);espera=R(PAUSA_SUSTO[0],PAUSA_SUSTO[1])/Math.max(.2,MIX.sustos);
   // o susto não vira golpe de graça: quem está perto hesita enquanto a tela está tomada
   for(const o of selvagens)if(Math.hypot(o.h.position.x-heroi.position.x,o.h.position.z-heroi.position.z)<6)o.recarga=Math.max(o.recarga,dura+.5)}
  function pintar(){const a=ativo,W=tela.width,H=tela.height,k=a.t/a.dura;

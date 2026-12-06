@@ -158,3 +158,11 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 | 14 Final | 75 | última oração abre a ponte, travessia caminhável, CIN_010 e textos finais; falta a cena 3D do quarto e créditos completos |
 | 15 Otimização/testes | 60 | bateria de 66 testes no navegador; falta teste de progressão longa e com jogadores reais |
 Média aproximada: ~77%. Não testado: online (campanha não sincroniza), celular real, ritmo de jogo longo.
+
+## Rodada de 06/12 (parte 2): correções de abertura e física
+- Objetivo só em texto: sem seta, sem distância, sem dica de local (jornada e campanha).
+- Bug achado: o fundo do menu rodava o mundo com o save do último personagem (etapa 99) e acordava criaturas antes do personagem novo existir. Agora `dormirTudo()` ao criar personagem; nada nasce antes do facão (teste "nada nasce antes do facão").
+- Sustos desligados durante a jornada; controle "Sustos" (intensidade) no mixer da pausa; dicas curtas de controle nas etapas.
+- Portas: a folha gira para o lado oposto a quem abre (de fora abre para dentro); não fecha com alguém (jogador ou criatura) na passagem ou no arco da folha. Limitação: uma folha aberta ainda pode atravessar móvel do outro lado.
+- Itens: auditoria de 58 itens (nenhum dentro de obstáculo, na água ou flutuando); o facão do armazém agora fica no ponto mais livre da casa (folga 1,67 m). Poções dentro de casas podem ficar encostadas em móveis por design.
+- Ainda pendente (sem lore): sons direcionais, arena própria dos chefes, bússola (descartada por ser "estilo Ubisoft"), sincronizar campanha no online, conferir tetos e mão em 1ª pessoa.

@@ -79,6 +79,12 @@
   diz(MISSOES.every(m=>CAPITULOS[m.cap])&&new Set(MISSOES.map(m=>m.id)).size===MISSOES.length,'missões com IDs únicos e capítulo válido',MISSOES.length+' missões');
   diz(Object.keys(CENAS_CIN).length===10,'10 cenas do master em dados','');j.cinema.evento('memoria1');diz(j.cinema.ativo&&J.cenas.includes('memoria1'),'cena CIN_006 toca uma vez','');j.cinema.terminar();diz(j.cinema.evento('memoria1')===false,'cena não repete','');
   j.ameacas.carregar({chefes:0});j.administrar();j.ameacas.invocarChefe();const bo=j.selvagens.find(e=>e.chefe!==undefined);if(bo){const n=j.selvagens.length;bo.vida=bo.max*.5;for(let i=0;i<5;i++)j.atualizar(.05);diz(bo.fase===1&&j.selvagens.length>n,'chefe muda de fase e chama aliados',bo.fase+' / +'+(j.selvagens.length-n))}J.adm=false;
-  diz(typeof som.mix==='function'&&document.querySelectorAll('#mixer input').length===3,'mixer de áudio na pausa','');J.etapa=etapa0}
+  diz(typeof som.mix==='function'&&document.querySelectorAll('#mixer input').length===4,'mixer de áudio na pausa','');
+  {const C=j.casas,sal=C.lista.find(c=>c.nome==='SALOON DO ENFORCADO'),h=j.heroi.position;if(sal.aberta)C.porta(sal,false,true);const fora=sal.mundo(0,sal.d/2+1.3);h.set(fora.x,sal.y,fora.z);C.usar(h);for(let i=0;i<40;i++)j.atualizar(.05);
+   const l=(()=>{const v=new THREE.Vector3(),m=sal.eixo.children.find(k=>k.isMesh);sal.eixo.updateWorldMatrix(true,true);m.getWorldPosition(v);return C.local(sal,{x:v.x,z:v.z}).v-sal.d/2})();diz(sal.aberta&&l<0,'porta aberta de fora gira para dentro, longe de quem abriu',l.toFixed(2));
+   const pas=sal.mundo(0,sal.d/2+.3);h.set(pas.x,sal.y,pas.z);C.usar(h);diz(sal.aberta,'porta não fecha com alguém na passagem','');const lon=sal.mundo(0,sal.d/2+1.35);h.set(lon.x,sal.y,lon.z);C.usar(h);diz(!sal.aberta,'porta fecha com a passagem livre','')}
+  {const f=j.magia.itens.find(i=>i.tipo==='facao'&&j.casas.dentro({x:i.x,z:i.z}));let m=9;for(const ob of j.obstaculos)if(!ob.off){const d=Math.hypot(ob.x-f.x,ob.z-f.z)-(ob.r||0);if(d<m)m=d}diz(!!f&&m>.9,'facão no armazém com folga dos móveis',m.toFixed(2)+' m')}
+  {j.dormirTudo();for(let i=0;i<200;i++)j.atualizar(.05);J.etapa=0;J.graca=0;const hp=j.heroi.position;hp.set(0,0,cidZ(-30));for(let i=0;i<300;i++)j.atualizar(.05);diz(j.selvagens.filter(e=>!e.alma&&!(e.grupo&&e.grupo.temporario)).length===0,'nada nasce antes do facão','')}
+  J.etapa=etapa0}
  removeEventListener('error',ouvir);diz(!erros.length,'sem erros na página',erros.slice(0,5).join(' | ')||undefined);
  const t=r.join('\n');console.log(t);return t})()

@@ -63,7 +63,7 @@ const bauzinho=(g,u,v)=>{caixa(g,.7,.4,.45,MAD,u,.27,v);caixa(g,.74,.14,.49,MAD2
 // ---------- construção ----------
 function erguer(scene,prop,obstaculos,def){const{x,z,ry,w,d,tipo}=def,andares=tipo==='hotel'?2:1;
  let y=-9;for(const u of[-w*ESCALA/2,0,w*ESCALA/2])for(const v of[-d*ESCALA/2,0,d*ESCALA/2])y=Math.max(y,altura(x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v));
- const E_=ESCALA,c={s:E_,id:CASAS.length,tipo,nome:def.nome,x,z,ry,w,d,y,andares,cos:Math.cos(ry),sin:Math.sin(ry),aberta:false,k:0,portas:[],pocoes:[],espera:0};CASAS.push(c);
+ const E_=ESCALA,c={lado:1,s:E_,id:CASAS.length,tipo,nome:def.nome,x,z,ry,w,d,y,andares,cos:Math.cos(ry),sin:Math.sin(ry),aberta:false,k:0,portas:[],pocoes:[],espera:0};CASAS.push(c);
  const mundo=(u,v)=>({x:x+(c.cos*u+c.sin*v)*E_,z:z+(c.cos*v-c.sin*u)*E_});c.mundo=mundo;
  const g=prop(x,z,0);g.position.y=y;g.rotation.y=ry;g.scale.setScalar(E_);
  const parte=()=>{const o=G(scene,x,y,z);o.rotation.y=ry;o.scale.setScalar(E_);return o};const alto=andares>1?parte():null,teto=parte();
@@ -219,7 +219,9 @@ function criarCasasVivas(scene,obstaculos){
  const ultimo={x:0,z:0};let seq=0,aviso_=null;
  const perto=p=>CASAS.find(c=>{const f=frente(c);return Math.hypot(f.x-p.x,f.z-p.z)<2.4&&(p.y===undefined||p.y-c.y<2.1)});
  const dica=p=>{const c=perto(p);return c?'<kbd>E</kbd> '+(c.aberta?'Fechar':'Abrir')+' a porta':''};
- function usar(p){const c=perto(p);if(!c)return false;porta(c,!c.aberta);api.ultima=[c.id,c.aberta?1:0,Date.now()%1e7+(++seq)];return true}
+ const zonaPorta=(c,p)=>{if(p.y!==undefined&&p.y-c.y>2.2)return false;const l=local(c,p);if(Math.abs(l.u)>VAO/2+.35)return false;const r=l.v-c.d/2;return Math.abs(r)<.55||(c.lado>0?(r<0&&r>-1.75):(r>0&&r<1.75))};
+ function usar(p){const c=perto(p);if(!c)return false;if(c.aberta&&(zonaPorta(c,p)||(api.ocupado&&api.ocupado(c)))){if(api.recusa)api.recusa();return true}
+  if(!c.aberta){const l=local(c,p);c.lado=l.v>c.d/2?1:-1}porta(c,!c.aberta);api.ultima=[c.id,c.aberta?1:0,Date.now()%1e7+(++seq)];return true}
  // poções esquecidas lá dentro
  let magia=null;
  function abastecer(c){const n=Math.random()<.45?0:Math.random()<.75?1:2;for(let i=0;i<n;i++){const alto=c.andares>1&&i===0,u=R(-c.w/2+1.2,c.andares>1?c.w/2-2.8:c.w/2-1.2),v=alto?R(0,1):R(-.2,c.d/2-1.1),p=c.mundo(u,v),it=magia.item('pocao',p.x,p.z,false,c.y+(alto?ANDAR*c.s:0)+.75);it.casa=c;c.pocoes.push(it)}}
@@ -227,7 +229,7 @@ function criarCasasVivas(scene,obstaculos){
  // pontos de luz reais, poucos, sempre nos lumes mais próximos
  const focos=[0,1,2,3].map(()=>{const l=new THREE.PointLight(0xffffff,0,12.5,1.6);scene.add(l);return{l,alvo:null,k:0}});let rever=0,quantos=4;
  function atualizar(dt,t,hp,noite=1){ultimo.x=hp.x;ultimo.z=hp.z;const aqui=dentro(hp);
-  for(const c of CASAS){c.k+=((c.aberta?1:0)-c.k)*Math.min(1,dt*7);c.eixo.rotation.y=-c.k*1.95;const d=Math.hypot(c.x-hp.x,c.z-hp.z),v=d<48;c.pivo.visible=v;
+  for(const c of CASAS){c.k+=((c.aberta?1:0)-c.k)*Math.min(1,dt*7);c.eixo.rotation.y=c.k*1.95*c.lado;const d=Math.hypot(c.x-hp.x,c.z-hp.z),v=d<48;c.pivo.visible=v;
    const meu=aqui===c,cima=meu&&nivel(c,hp)===1;const tapa=!meu||api.primeira;for(const m of c.malhasTeto)m.visible=v&&tapa;for(const m of c.malhasAlto)m.visible=v&&(tapa||cima);if(c.soltos)for(const m of c.soltos)m.visible=v&&tapa;
    if(magia){c.pocoes=c.pocoes.filter(i=>!i.saindo);if(!c.pocoes.length&&d>45){if((c.espera+=dt)>110){c.espera=0;abastecer(c)}}else c.espera=0}}
   if((rever-=dt)<=0){rever=.35;const l=LUMES.filter(q=>Math.hypot(q.x-hp.x,q.z-hp.z)<24&&(!q.casa||aqui===q.casa||Math.hypot(q.x-hp.x,q.z-hp.z)<13)).sort((a,b)=>Math.hypot(a.x-hp.x,a.z-hp.z)-(a.casa===aqui&&aqui?9:0)-(Math.hypot(b.x-hp.x,b.z-hp.z)-(b.casa===aqui&&aqui?9:0))).slice(0,quantos);
@@ -235,5 +237,5 @@ function criarCasasVivas(scene,obstaculos){
   for(const f of focos){f.k+=((f.alvo?1:0)-f.k)*Math.min(1,dt*5);const q=f.alvo;if(!q){f.l.intensity*=f.k;continue}const falha=Math.sin(t*23+q.fase)*Math.sin(t*7.1+q.fase*2)>.78?1-q.treme*1.7:1;f.l.intensity=q.forca*f.k*(1+Math.sin(t*9+q.fase)*q.treme*.35)*Math.max(.08,falha)*(q.casa?1:.35+noite*.65)}}
  // há parede, porta fechada ou um andar inteiro entre os dois pontos?
  function separa(p,q){const a=dentro(p),b=dentro(q);if(a===b)return !!a&&!!a.escada&&p.y!==undefined&&q.y!==undefined&&Math.abs(p.y-q.y)>2.2;if(a&&b)return true;const c=a||b;if(!c.aberta)return true;const f=frente(c);return !(Math.hypot(p.x-f.x,p.z-f.z)<2.5&&Math.hypot(q.x-f.x,q.z-f.z)<2.5)}
- const api={separa,lista:CASAS,local,dentro,dentroDe,nivel,abrigado,piso,rumo,ateAPorta,frente,porta,dica,usar,perto,ligar,atualizar,ultima:null,primeira:false,poucas(n){quantos=Math.min(4,Math.max(2,n+1));focos.forEach((f,i)=>f.l.visible=i<quantos)}};
+ const api={zonaPorta,separa,lista:CASAS,local,dentro,dentroDe,nivel,abrigado,piso,rumo,ateAPorta,frente,porta,dica,usar,perto,ligar,atualizar,ultima:null,primeira:false,poucas(n){quantos=Math.min(4,Math.max(2,n+1));focos.forEach((f,i)=>f.l.visible=i<quantos)}};
  return api}
