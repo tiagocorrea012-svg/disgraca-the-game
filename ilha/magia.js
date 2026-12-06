@@ -127,7 +127,15 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   const it={tipo,g,corpo,auras,selo,x,z,t:R(0,9),k:solto?0:1,saindo:0};itens.push(it);return it}
  item('faca',-4.6,6.8);for(const[x,z]of DESPERTARES)item('pau',x+1.1,z+2.2);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));
  {const arm=ctx.casas.lista.find(c=>c.nome==='ARMAZÉM GERAL');if(arm){let p=arm.mundo(1.6,.5),melhor=-9;for(let u=-arm.w/2+1.3;u<=arm.w/2-1.3;u+=.4)for(let v=-arm.d/2+1.3;v<=arm.d/2-1.5;v+=.4){const q=arm.mundo(u,v);let m=9;for(const o of ctx.obstaculos)if(!o.off){const d=Math.hypot(o.x-q.x,o.z-q.z)-(o.r||0);if(d<m)m=d}const sc=Math.min(m,1.6)-Math.abs(v)*.04;if(sc>melhor){melhor=sc;p=q}}FACAO_CASA={x:p.x,z:p.z};item('facao',p.x,p.z,false,arm.y+1.05)}}
- for(const a of ARMAS_NO_MAPA){const q=REGIOES.find(r=>r.id===a.em),[x,z]=pousoArma(q.x+a.d[0],q.z+a.d[1]),it=item(a.arma,x,z);it.municao=a.municao||0}
+ // cada arma espalhada repousa num suporte (toco, expositor, caixote ou pedra) e só se pega com E
+ function suporte(x,z,arma){const g=new THREE.Group(),y=Math.max(0,altura(x,z)),M=(c,r=1)=>new THREE.MeshStandardMaterial({color:c,flatShading:true,roughness:r}),add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o};
+  g.position.set(x,y,z);g.rotation.y=Math.random()*6.28;scene.add(g);let h;
+  if(['machado','serra','facao'].includes(arma)){h=.55;add(new THREE.CylinderGeometry(.36,.44,h,7),M(0x5a3c26),0,h/2-.02,0);add(new THREE.CylinderGeometry(.33,.33,.04,7),M(0x8a6444),0,h,0)}
+  else if(['besta','rifle','escopeta'].includes(arma)){h=1.0;add(new THREE.BoxGeometry(1.1,.08,.5),M(0x4a3222),0,.04,0);for(const s of[-1,1])add(new THREE.BoxGeometry(.08,h,.08),M(0x5a3c26),s*.45,h/2,0);add(new THREE.BoxGeometry(1.0,.06,.14),M(0x6a4a30),0,h-.04,0);add(new THREE.BoxGeometry(1.0,.06,.14),M(0x6a4a30),0,h*.55,0)}
+  else if(['revolver','bazuca'].includes(arma)){h=.6;add(new THREE.BoxGeometry(.8,h,.6),M(0x5a4a2a),0,h/2,0);for(const s of[-1,1])add(new THREE.BoxGeometry(.06,h+.02,.62),M(0x2e2e36,.6),s*.26,h/2,0);add(new THREE.BoxGeometry(.82,.04,.62),M(0x3a3a44,.6),0,h,0)}
+  else{h=.8;add(new THREE.CylinderGeometry(.42,.52,h,6),M(0x5a566e),0,h/2,0);add(new THREE.CylinderGeometry(.46,.46,.06,6),M(0x7a7694),0,h,0)}
+  ctx.obstaculos.push({x,z,r:.55,baixo:true});return h}
+ for(const a of ARMAS_NO_MAPA){const q=REGIOES.find(r=>r.id===a.em),[x,z]=pousoArma(q.x+a.d[0],q.z+a.d[1]),h=suporte(x,z,a.arma),it=item(a.arma,x,z,false,Math.max(0,altura(x,z))+h+.32);it.municao=a.municao||0}
 // um livro por magia, espalhados pela ilha
  function pouso(x,z){for(let r=0;r<10;r+=.8)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&!ctx.casas.dentro({x:px,z:pz})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.6))return[px,pz]}return[x,z]}
  function pousoArma(x,z){for(let r=0;r<14;r+=.8)for(let a=0;a<6.28;a+=.6){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.8))return[px,pz]}return[x,z]}

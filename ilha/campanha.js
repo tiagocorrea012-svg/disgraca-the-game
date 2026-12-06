@@ -17,7 +17,7 @@ function criarCampanha(ctx){const{camera,heroi,J,aviso,casas}=ctx,v=new THREE.Ve
   case'abates':return e.abates>=a;case'chefes':return e.chefes>=a;case'arma':return J.armas.includes(a);case'lidos':return e.lidos>=a;
   case'sabidas':return J.sabidas.length>=a;case'almas':return e.almas>=a;case'dia':return e.dias>=a;case'ouro':return J.ouro>=a;case'cao':return!!J.cao;
   case'vistos':return(J.visto||[]).length>=a;case'visto':return(J.visto||[]).includes(a);case'mat':return(e.mat[a]|0)>=b;case'aura':return rankAura(J.aura||0)>=a;
-  case'oracoes':return(J.oracoes|0)>=a;case'orou':return e.orou&&(J.oracoes|0)>0&&e.chefes>=3;case'essencia':return J.essencia>=a}return false}
+  case'bilhetes':return(J.bilhetes||[]).length>=a;case'oracoes':return(J.oracoes|0)>=a;case'orou':return e.orou&&(J.oracoes|0)>0&&e.chefes>=3;case'essencia':return J.essencia>=a}return false}
  const pronta=m=>m.cond.every(vale);
  // a missão principal da vez: a primeira ainda não feita (as anteriores têm de estar feitas)
  const atual=()=>MISSOES.find(m=>m.tipo==='principal'&&!ok(m.id));

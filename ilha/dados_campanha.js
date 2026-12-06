@@ -36,6 +36,7 @@ const MISSOES=[
  {id:'s_cartografo',cap:2,nome:'Sem lugar escondido',tipo:'secundaria',obj:'Leia as placas das 8 regiões',desc:'Conheça tudo antes de partir.',cond:[['vistos',8]],premio:{ouro:80}},
  {id:'s_colecao',cap:3,nome:'Coleção de fragmentos',tipo:'secundaria',obj:'Prenda 3 almas',desc:'Fragmentos fortes viram companheiros.',cond:[['almas',3]],premio:{essencia:60}},
  {id:'s_cacador',cap:3,nome:'Caçador do pesadelo',tipo:'secundaria',obj:'Derrube 50 criaturas',desc:'Cada abate alimenta a aura.',cond:[['abates',50]],premio:{ouro:80}},
+ {id:'s_memorias',cap:2,nome:'Arqueólogo do pesadelo',tipo:'secundaria',obj:'Leia 12 bilhetes espalhados pelos lugares',desc:'Cada casa e cada canto guarda uma lembrança do que foi.',cond:[['bilhetes',12]],premio:{essencia:70}},
  {id:'s_rico',cap:4,nome:'Bolso cheio',tipo:'secundaria',obj:'Junte 300 de ouro',desc:'Arma boa custa caro.',cond:[['ouro',300]],premio:{essencia:50}}];
 // Cenas em tempo real (CIN_xxx): câmera sobrevoa o ponto; "em:'heroi'" usa o jogador. Duração do master.
 const CENAS_CIN={

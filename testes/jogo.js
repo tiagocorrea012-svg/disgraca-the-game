@@ -85,6 +85,14 @@
    const pas=sal.mundo(0,sal.d/2+.3);h.set(pas.x,sal.y,pas.z);C.usar(h);diz(sal.aberta,'porta não fecha com alguém na passagem','');const lon=sal.mundo(0,sal.d/2+1.35);h.set(lon.x,sal.y,lon.z);C.usar(h);diz(!sal.aberta,'porta fecha com a passagem livre','')}
   {const f=j.magia.itens.find(i=>i.tipo==='facao'&&j.casas.dentro({x:i.x,z:i.z}));let m=9;for(const ob of j.obstaculos)if(!ob.off){const d=Math.hypot(ob.x-f.x,ob.z-f.z)-(ob.r||0);if(d<m)m=d}diz(!!f&&m>.9,'facão no armazém com folga dos móveis',m.toFixed(2)+' m')}
   {j.dormirTudo();for(let i=0;i<200;i++)j.atualizar(.05);J.etapa=0;J.graca=0;const hp=j.heroi.position;hp.set(0,0,cidZ(-30));for(let i=0;i<300;i++)j.atualizar(.05);diz(j.selvagens.filter(e=>!e.alma&&!(e.grupo&&e.grupo.temporario)).length===0,'nada nasce antes do facão','')}
+  {const A=j.armarios,H=j.historias,hp=j.heroi.position,tipos={};for(const a of A.lista)tipos[a.conteudo]=(tipos[a.conteudo]||0)+1;
+   diz(A.lista.length>=j.casas.lista.length&&tipos.teia>0&&(tipos.bala||0)+(tipos.cartucho||0)+(tipos.virote||0)>0,'armários: um por casa, uns com munição e outros com teia',JSON.stringify(tipos));
+   const a=A.lista.find(a=>a.conteudo!=='teia'&&!a.aberto);hp.set(a.ponto.x,a.g.position.y,a.ponto.z);const mat0=Object.assign({},j.rpg.estado.mat);const ab=J.armarios.length;const u=A.usar();diz(u&&a.aberto&&J.armarios.length===ab+1&&(j.rpg.estado.mat[a.conteudo]|0)>(mat0[a.conteudo]|0),'armário abre com E e dá munição',a.conteudo);
+   diz(!A.usar()&&J.armarios.length===ab+1,'armário aberto não dá munição de novo','');const q=A.lista.find(a=>a.conteudo==='teia'&&!a.aberto);hp.set(q.ponto.x,q.g.position.y,q.ponto.z);diz(A.usar()&&q.aberto,'armário de teia abre vazio','');
+   const nomes=['ARMAZÉM GERAL','FUNERÁRIA PAZ ETERNA','ESCOLA VELHA'].every(n=>H.notas.some(k=>k.casa&&k.casa.nome===n));diz(H.notas.length>=60&&nomes,'bilhetes em casas, regiões e cantos',H.notas.length+'');
+   let bom=0;for(const n of H.notas){hp.set(n.x+.9,n.y,n.z);if(H.dica().includes('<kbd>E</kbd>')&&H.usar()&&H.aberta===n)bom++;H.fechar()}diz(bom===H.notas.length,'todo bilhete pode ser lido com E',bom+'/'+H.notas.length);
+   diz(H.emissores.length>=60,'cada lugar tem seu ar próprio (partículas)',H.emissores.length+'');
+   const base=ARMAS_NO_MAPA.every(m=>{const i=j.magia.itens.find(it=>it.tipo===m.arma&&Math.hypot(it.g.position.x-(REGIOES.find(r=>r.id===m.em).x+m.d[0]),it.g.position.z-(REGIOES.find(r=>r.id===m.em).z+m.d[1]))<12);return i&&i.g.position.y>Math.max(0,altura(i.g.position.x,i.g.position.z))+.5});diz(base,'armas do mapa ficam em suportes, para pegar com E','')}
   J.etapa=etapa0}
  removeEventListener('error',ouvir);diz(!erros.length,'sem erros na página',erros.slice(0,5).join(' | ')||undefined);
  const t=r.join('\n');console.log(t);return t})()

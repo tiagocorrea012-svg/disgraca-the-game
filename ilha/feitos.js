@@ -20,6 +20,7 @@ const CONQUISTAS=[
  ['mago','Aprendiz','Aprenda 4 magias',e=>e.J.sabidas.length>=4],
  ['viajante','Viajante','Observe 5 lugares pelas placas',e=>(e.J.visto||[]).length>=5],
  ['cartografo','Sem lugar escondido','Observe todas as 8 regiões',e=>REGIOES.every(q=>(e.J.visto||[]).includes(q.id))],
+ ['bilhetes','Arqueólogo do pesadelo','Leia 20 bilhetes dos lugares',e=>(e.J.bilhetes||[]).length>=20],
  ['serra','Lenhador','Empunhe a motosserra',e=>e.J.armas.includes('serra')],
  ['artilheiro','Artilharia pesada','Carregue a bazuca',e=>e.J.armas.includes('bazuca')],
  ['rico','Bolso cheio','Junte 300 de ouro',e=>e.J.ouro>=300],

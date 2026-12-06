@@ -516,3 +516,9 @@ body:has(.tela:not([hidden])) #jornada,body:has(#hud[hidden]) #jornada,body:has(
 #final p{font:500 clamp(18px,3vw,30px)/1.4 Cinzel,Georgia,serif;letter-spacing:.06em;color:#f2eaff;max-width:760px;opacity:0;transition:opacity 1.4s;margin:0}#final p.ver{opacity:1}
 #mixer{grid-column:1/-1;display:flex;gap:clamp(8px,2vw,22px);justify-content:center;align-items:center;flex-wrap:wrap;font:600 clamp(9px,1.6vh,11px) var(--fonte);letter-spacing:.14em;text-transform:uppercase;color:#a99fcc;margin:clamp(2px,1vh,10px) 0}
 #mixer label{display:flex;align-items:center;gap:6px}#mixer input{width:clamp(60px,9vw,110px);accent-color:#b48cff;padding:0;border:0;background:transparent}
+
+#bilhete{position:fixed;left:50%;bottom:17%;transform:translate(-50%,10px);width:min(520px,86vw);padding:16px 22px 12px;text-align:center;color:#e8dcc0;background:linear-gradient(#0000,#0c0810cc 30%,#0c0810cc 70%,#0000);opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s ease;z-index:30}
+#bilhete.on{opacity:1;transform:translate(-50%,0)}
+#bilhete small{display:block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#c8a878;padding-bottom:7px;margin-bottom:9px;border-bottom:1px solid #c8a87855}
+#bilhete p{margin:0;font-size:15px;line-height:1.55;font-style:italic}
+#bilhete i{display:block;margin-top:9px;font-size:10px;letter-spacing:.2em;opacity:.45;font-style:normal;text-transform:uppercase}
