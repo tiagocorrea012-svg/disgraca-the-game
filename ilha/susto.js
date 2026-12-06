@@ -40,8 +40,8 @@ function criarSustos(ctx){const{J,heroi,selvagens}=ctx;
   const medo=perto?1-pd/RAIO_MEDO:0;
   // a borda da tela pulsa mais depressa quanto mais perto
   pulso+=dt*(1.1+medo*2.4);const bate=Math.pow(Math.max(0,Math.sin(pulso*6.283)),6);raio.style.opacity=perto?(.18+medo*.5)*(.45+bate*.55):0;
-  espera-=dt;relogio+=dt;if(relogio<1)return medo;relogio=0;
-  if(ligado&&perto&&espera<=0&&!ativo&&Math.random()<CHANCE_SUSTO)assustar(perto);return medo}
+  espera-=dt*(J.agachado?2.4:1);relogio+=dt;if(relogio<1)return medo;relogio=0;
+  if(ligado&&perto&&espera<=0&&!ativo&&Math.random()<CHANCE_SUSTO*(J.agachado?2.8:1))assustar(perto);return medo}
  function alternar(){ligado=!ligado;guardar.gravar('disgraca.sustos',ligado);if(!ligado)parar();botao()}
  const b=document.createElement('button');b.className='botao fraco';b.id='sustos';b.onclick=alternar;const pausa=document.querySelector('#pausa');pausa.insertBefore(b,pausa.querySelector('#continuar'));
  function botao(){b.textContent='Sustos: '+(ligado?'ligados':'desligados')}botao();

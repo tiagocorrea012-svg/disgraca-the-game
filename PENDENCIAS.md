@@ -95,3 +95,13 @@ Próximo do master: revólver, escopeta, rifle, bazuca; chefes com fases ligados
 - Inimigos: contornam obstáculos, cercam pelos lados, lembram onde viram o jogador e vasculham, ouvem tiros (besta é silenciosa) e voltam ao posto.
 - Mapa em pergaminho rasgado e queimado, com manchas, anotações e sangue. Pausa em grade compacta.
 - Falta: capelinhas e sítios em terreno inclinado; testar online em dois aparelhos; testes/jogo.js falha "mapa igual" na primeira carga depois de mudar o mapa.
+
+## Tela limpa, teto da capela e despertar
+- Fontes anteriores de volta (a fonte nova fica só no logo). HUD sem painéis de tomos, rito, distâncias, local e barra no topo; chance de captura vai sobre a cabeça ao conjurar.
+- Capela com forro, vigas, empenas e telhado (o telhado some quando se está dentro).
+- Personagem novo e quem morre despertam num de quatro cantos afastados (DESPERTARES em ilha/lugares.js), com maca, cruzes, tocha e um pau.
+- Sustos mais frequentes quando agachado.
+
+## Próxima rodada de modelagem (ainda não revisado em imagem)
+- Interiores das casas e do hotel, fauna, moto, bicicleta, cenários das regiões, arenas, ponte final e posto do mercador.
+- Dar função e mais complexidade aos locais (entradas, objetivos, risco e recompensa).

@@ -389,3 +389,9 @@ button.cela:hover{background:rgba(70,48,120,.8)}
 #pausa>.rotulo{margin-top:12px;text-align:center}
 #pausa>.controles{justify-self:center;max-width:min(920px,92vw);grid-template-columns:repeat(4,auto);font-size:12px}
 @media(max-width:720px){#pausa:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}.tela#pausa>#sair{grid-column:1/-1}#pausa>.controles{grid-template-columns:repeat(2,auto)}}
+
+/* letras de volta ao padrão anterior; tela limpa: sem painéis de missão, distâncias ou barra de inimigo no topo */
+.botao{font:500 13px var(--fonte);letter-spacing:.24em}
+.tela#pausa>.botao{font-size:11.5px}
+.tela#pausa>#continuar{font-size:15px;color:#fff}
+#diario,#rito,#objetivo,#alvo,#bussola{display:none!important}

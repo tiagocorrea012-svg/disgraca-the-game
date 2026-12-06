@@ -18,7 +18,17 @@ const CENAS={
  bruxa:{nome:'fogo das bruxas',pecas:[[0,0,0,g=>{caldeirao(g,0,0);vassoura(g,.85,0,0,.45);chapeu(g,-.9,0,.3,0x6a50a0);return .65}],[-2.8,-1.8,0,g=>{gaiola(g,0,0);return .55}],[2.8,-1.6,0,g=>{gaiola(g,0,0);return .55}],[0,-3.6,0,g=>{arvoreSeca(g);return .45}],[1.8,1.8,0,g=>{vela(g,0,0,0,.35);vela(g,.25,0,.1,.2);caveira(g,-.25,0,-.1);return[]}]],bau:[-1.8,-3.4],luz:[0,1.1,0,0x60f050,2.8]},
  fazenda:{nome:'roça',pecas:[[-3,-2,.1,g=>ADERECOS[2](g)],[2.5,-2.5,0,g=>{espantalho(g);return .3}],[4.6,.4,.8,g=>ADERECOS[8](g)],[0,.5,0,g=>{aboboras(g);return[]}],[-1.8,2.4,0,g=>{aboboras(g);return[]}],[3.4,3.6,0,g=>{cerca(g);return[[0,0,.4]]}]],bau:[-.6,-4.2],luz:[0,.4,.5,0xff8a18,2.2]}};
 
+// onde o herói desperta: cantos afastados da ilha
+const DESPERTARES=[[26,108],[48,-120],[-83,-99],[-126,27]];
+// maca virada, lençol manchado, cruzes tortas, mala aberta e uma tocha quase no fim
+function despertarModelo(g){const F2=ferro(0x4a4650),M=tabua(0x4a3426);
+ for(const x of[-.45,.45]){peca(g,new THREE.BoxGeometry(.06,.07,1.95),F2,x,.4,0);for(const z of[-.9,.9])peca(g,cil(.03,.03,.4,5),F2,x,.2,z);for(const z of[-.98,.98])peca(g,cil(.025,.025,.5,5),F2,x,.62,z)}
+ for(const z of[-.98,.98])peca(g,new THREE.BoxGeometry(.96,.05,.05),F2,0,.86,z);caixa(g,.86,.12,1.88,0x8a8474,0,.46,0);caixa(g,.62,.12,.38,0xb4ae9c,0,.56,-.68).rotation.y=.12;caixa(g,.9,.04,.8,0x5e1a1c,.04,.53,.34).rotation.y=-.08;caixa(g,.05,.34,.7,0x5e1a1c,.47,.38,.4).rotation.z=.12;
+ for(const[x,z,t]of[[-1.7,-1.5,.16],[-2.2,-.5,-.22],[1.9,-1.7,.3]]){const c=G(g,x,0,z);c.rotation.z=t;caixa(c,.1,.95,.08,0x5c4030,0,.47,0);caixa(c,.46,.09,.07,0x5c4030,0,.7,0);for(let i=0;i<5;i++)caixa(g,.22,.09,.18,0x3a2c24,x+(i-2)*.2,.03,z+.34+(i%2)*.14).rotation.y=i}
+ peca(g,new THREE.BoxGeometry(.62,.2,.42),M,1.35,.1,.75).rotation.y=.5;peca(g,new THREE.BoxGeometry(.62,.06,.42),M,1.62,.25,.58).rotation.set(0,.5,-1.15);for(let i=0;i<6;i++)caixa(g,.2,.012,.14,0xc8c0a8,.75+Math.sin(i*2.3)*.8,.02,1.25+Math.cos(i*1.7)*.5).rotation.y=i*1.3;
+ const t=G(g,-1.25,0,1.15);tocha(t)}
 function construirLugares(scene,prop,obstaculos){
+ for(const[x,z]of DESPERTARES){const g=prop(x,z,0);g.position.y=altura(x,z);despertarModelo(g);obstaculos.push({x,z,r:.75,baixo:true});const a=aura(scene,x-1.25,altura(x,z)+2.4,z+1.15,3.2,0xff8a30,.5)}
  CANTOS.length=0;const baus=[],longe=[],chamas=(x,y,z,t,c,op)=>{const a=aura(scene,x,y,z,t,c,op);if(a)longe.push(a)};
  const livre=(x,z,r)=>altura(x,z)>.5&&!naCidade(x,z,r)&&!obstaculos.some(o=>Math.hypot(o.x-x,o.z-z)<o.r+r);
  const rotas=ESTRADAS.concat(REGIOES.map(q=>{const L=Math.hypot(q.x,q.z),l=[];for(let d=14;d<L-q.r*.6;d+=3)l.push(pontoTrilha(q,d));return l}));

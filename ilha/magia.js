@@ -124,7 +124,7 @@ function criarMagia(ctx){const{scene,heroi,J}=ctx;
   const auras=[aura(g,0,.1,0,tipo==='pocao'?1.1:1.9,cor,.55),aura(g,0,.1,0,tipo==='pocao'?.45:.8,0xffffff,.3)];
   const selo=luzChao(tipo==='pocao'?.45:.95,cor);selo.position.set(x,Math.max(0,altura(x,z))+.14,z);if(y===undefined)scene.add(selo);
   const it={tipo,g,corpo,auras,selo,x,z,t:R(0,9),k:solto?0:1,saindo:0};itens.push(it);return it}
- item('faca',-4.6,6.8);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));
+ item('faca',-4.6,6.8);for(const[x,z]of DESPERTARES)item('pau',x+1.1,z+2.2);item('pau',-12,14);item('taco',cidX(-6),cidZ(-52));
  for(const a of ARMAS_NO_MAPA){const q=REGIOES.find(r=>r.id===a.em),[x,z]=pousoArma(q.x+a.d[0],q.z+a.d[1]),it=item(a.arma,x,z);it.municao=a.municao||0}
 // um livro por magia, espalhados pela ilha
  function pouso(x,z){for(let r=0;r<10;r+=.8)for(let a=0;a<6.28;a+=.7){const px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(altura(px,pz)>.35&&!ctx.casas.dentro({x:px,z:pz})&&ctx.obstaculos.every(o=>o.off||Math.hypot(o.x-px,o.z-pz)>(o.r||0)+.6))return[px,pz]}return[x,z]}

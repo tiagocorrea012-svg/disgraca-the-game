@@ -125,6 +125,15 @@ function construirMundo(scene){
  add(cap,Box(.2,1.5,.2),ouro,0,6,8.1,glow(0x6a5420,1));add(cap,Box(.85,.2,.2),ouro,0,6.25,8.1,glow(0x6a5420,1));
  add(cap,Box(2.6,4.4,2.6),PE,-4.6,6,-6.6);add(cap,Cone(2.1,3.4,4),0x1d262a,-4.6,9.9,-6.6).rotation.y=Math.PI/4;add(cap,Cone(.38,.55,7),ouro,-4.6,6.6,-5.15,{metalness:.7,roughness:.4});
  for(const z of[-6,-2,2,6]){for(const s of[-1,1])add(cap,Box(6.7,.18,.22),MAD,s*2.95,4.75,z).rotation.z=s*-.33}add(cap,Box(.25,.25,15),MAD,0,5.75,0);
+ // forro de tábuas (visto de baixo), telhado (visto de fora) e empenas
+ const forro=G(scene,0,1,0),telhadoCap=G(scene,0,1,0);
+ {const ang=Math.atan2(2.27,6.5),L=Math.hypot(6.5,2.27),face=(g,s,dy,cima,mat)=>{const q=new THREE.PlaneGeometry(L,16.6,1,1);q.rotateX(cima?-Math.PI/2:Math.PI/2);const m=new THREE.Mesh(q,mat);m.position.set(s*3.25,4.84+dy,0);m.rotation.z=-s*ang;m.castShadow=false;m.receiveShadow=true;g.add(m);return m};
+  for(const s of[-1,1]){face(forro,s,.1,false,MT('madeira',0x5c3c2a));face(telhadoCap,s,.16,true,MT('madeira',0x3a2430));
+   for(let z=-7;z<=7;z+=1.75){const v=add(forro,Box(L,.07,.09),0x2e1e14,s*3.25,4.9,z);v.rotation.z=-s*ang;v.castShadow=false}
+   for(let i=1;i<6;i++){const x=s*i*1.08,t=add(telhadoCap,Box(.1,.08,16.7),0x241620,x,5.99-i*1.08*.349+.04,0);t.rotation.z=-s*ang;t.castShadow=false}}
+  add(telhadoCap,Box(.34,.2,16.9),0x241620,0,6.1,0);
+  for(const z of[-8,8]){const f=new THREE.Shape([new THREE.Vector2(-6.2,3.65),new THREE.Vector2(6.2,3.65),new THREE.Vector2(0,5.95)]),m=new THREE.Mesh(new THREE.ShapeGeometry(f),MT('pedra',0x585274).clone());m.material.side=THREE.DoubleSide;m.position.z=z;forro.add(m)}
+  for(const z of[-4,0,4]){add(forro,Box(11.6,.2,.24),0x3a2a1e,0,3.85,z);add(forro,Box(.2,1.9,.2),0x3a2a1e,0,4.85,z)}}
  // bancos
  for(const z of[-1.2,1.2,3.6])for(const s of[-1,1]){const b=G(cap,s*3.1,0,z);add(b,Box(3,.1,.55),MAD,0,.5,0);add(b,Box(3,.7,.08),MAD,0,.85,.28);for(const k of[-1.4,0,1.4])add(b,Box(.1,.52,.55),0x2c1f15,k,.26,0);
   for(const k of[-1,0,1])obstaculos.push({x:s*3.1+k,z,r:.45,baixo:true})}
@@ -161,6 +170,7 @@ function construirMundo(scene){
  const brasas=[];{const mt=new THREE.MeshBasicMaterial({color:0xb090ff,transparent:true,opacity:.7});for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.TetrahedronGeometry(.025),mt);m.position.set(R(-16,16),R(.3,4),R(-16,16));scene.add(m);brasas.push(m)}}
 
  function atualizar(t,dt,p){const Q=scene.userData.q||{chunk:42,nuvens:170,grama:1},dia=scene.userData.dia||0,abrigo=(Math.abs(p.x)<6&&Math.abs(p.z)<8)||!!(scene.userData.dentro);
+  telhadoCap.visible=!(Math.abs(p.x)<6.6&&Math.abs(p.z)<9.5);
   scene.fog.density+=((abrigo?.048-.016*dia:.082-.016*dia)-scene.fog.density)*Math.min(1,dt*1.5);
   forcaAura.value=.62-.44*dia;
   if(Math.abs(dia-diaK)>.004){diaK=dia;const m=(alvo,k)=>alvo.copy(CORES[k][0]).lerp(CORES[k][1],dia);m(scene.fog.color,'nevoa');m(scene.background,'fundo');m(hemi.color,'alto');m(hemi.groundColor,'baixo');m(lua.color,'astro');for(const n of nuvens)m(n.material.color,'fumaca');m(brasas[0].material.color,'cinza');hemi.intensity=.4+.42*dia;lua.intensity=.56-.08*dia;ceu.material.uniforms.dia.value=dia;disco.visible=dia<.5;disco.scale.setScalar(1-dia)}
